@@ -1,0 +1,44 @@
+// כל ההגדרות של הקורס במקום אחד.
+// אפשר לשנות כל ערך גם דרך Environment Variables ב-Vercel, בלי לגעת בקוד.
+
+const env = process.env;
+
+export const config = {
+  courseName: 'קורס הנחיית הורים',
+
+  // מספר המקומות בקורס
+  maxSeats: Number(env.MAX_SEATS || 15),
+
+  // מאיזה מספר נרשמות מופיע "נותרו מקומות אחרונים" (10 = כשנשארו 5 מקומות או פחות)
+  lastSeatsFrom: Number(env.LAST_SEATS_FROM || 10),
+
+  // תאריך ושעת סגירת ההרשמה (שעון ישראל). אחרי המועד הטפסים נסגרים.
+  deadline: env.REG_DEADLINE || '2026-12-15T21:00:00+02:00',
+
+  // לאן יגיעו ההודעות על נרשמות ועל בקשות לשיחה
+  adminEmail: env.ADMIN_EMAIL || env.GMAIL_USER,
+
+  // חשבון הג'ימייל ששולח את המיילים
+  gmailUser: env.GMAIL_USER,
+  gmailAppPassword: env.GMAIL_APP_PASSWORD,
+  senderName: env.SENDER_NAME || 'חנה שרה מישקובסקי - הנחיית הורים',
+
+  // חיבור ל-Redis (Upstash). השמות הראשונים נוצרים אוטומטית כשמחברים דרך Vercel.
+  redisUrl: env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL,
+  redisToken: env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN,
+
+  // לבדיקות בלבד: מדפיס מיילים ללוג במקום לשלוח
+  mailDryRun: env.MAIL_DRY_RUN === '1',
+};
+
+// שמות המפתחות ב-Redis - כך יופיעו במסך הנתונים של Upstash
+export const KEYS = {
+  registrations: 'course:registrations', // נרשמות (Hash: מייל -> פרטים)
+  waitlist: 'course:waitlist',           // רשימת המתנה (Hash: מייל -> פרטים)
+  callbacks: 'course:callbacks',         // בקשות לשיחה חוזרת (List)
+};
+
+export function isClosed(now = Date.now()) {
+  const t = Date.parse(config.deadline);
+  return Number.isFinite(t) && now >= t;
+}

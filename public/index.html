@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>קורס הנחיית הורים | להוביל בנחת, זה בטבע שלך!</title>
+<meta name="description" content="קורס הנחיית הורים עם חנה שרה מישקובסקי, יועצת ומנחת הורים מוסמכת. 15 מפגשים שבועיים במרכז צעירים קרית אתא. מחיר מסובסד 880 ₪.">
+<meta name="theme-color" content="#3f6670">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/hero.jpg">
+<style>
+  :root{
+    --ink:#24363b; --muted:#5d6f74;
+    --teal-900:#20414a; --teal-700:#3f6670; --teal-500:#5d8a91; --teal-100:#e3eeee;
+    --sand:#f5f1e6; --sand-2:#ece5d2; --paper:#fffdf8;
+    --gold:#e3a83a; --gold-deep:#b9811a; --gold-soft:#fbefd2;
+    --danger:#b3412e; --ok:#2f7a55;
+    --radius:18px;
+    --shadow:0 10px 30px -12px rgba(32,65,74,.35);
+    --display:'Secular One','Assistant',system-ui,sans-serif;
+    --body:'Assistant',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  form{position:relative}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--sand);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+  h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:center;color:#fff;overflow:hidden;isolation:isolate}
+  .hero__img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:30% 55%}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(270deg,rgba(26,56,64,.82) 0%,rgba(32,65,74,.55) 38%,rgba(32,65,74,0) 70%)}
+  .bsd{position:absolute;top:14px;inset-inline-start:18px;font-size:15px;opacity:.9}
+  .hero__content{max-width:660px;padding:90px 0 70px}
+  .hero h1{font-size:clamp(44px,7vw,78px);letter-spacing:-.5px;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+  .hero .tagline{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);line-height:1.15;margin:8px 0 26px;color:#fff8e6;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+  .opening{display:inline-block;background:rgba(63,102,112,.92);border-radius:14px;padding:14px 20px;font-size:19px;line-height:1.45;box-shadow:var(--shadow)}
+  .opening b{color:#fff}
+  .opening small{display:block;font-weight:700;color:var(--gold-soft);margin-top:4px;font-size:17px}
+  .status-pill{display:none;margin-top:18px;align-items:center;gap:8px;background:var(--gold);color:#3b2a06;font-weight:800;border-radius:999px;padding:8px 18px;font-size:17px;box-shadow:var(--shadow)}
+  .status-pill.show{display:inline-flex}
+  .status-pill .dot{width:9px;height:9px;border-radius:50%;background:#3b2a06;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;border-radius:999px;padding:14px 28px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn--gold{background:var(--gold);color:#2d2004;box-shadow:0 8px 22px -8px rgba(185,129,26,.8)}
+  .btn--gold:hover{background:#eab54f}
+  .btn--ghost{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.8);backdrop-filter:blur(4px)}
+  .btn--ghost:hover{background:rgba(255,255,255,.22)}
+  .btn[disabled]{opacity:.6;cursor:wait}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:72px 0}
+  .eyebrow{display:inline-block;background:var(--teal-700);color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;padding:5px 14px;border-radius:8px;margin-bottom:14px}
+  .section-title{font-size:clamp(32px,4.4vw,44px);color:var(--teal-900);margin-bottom:10px}
+  .lead{color:var(--muted);font-size:19px;max-width:620px;margin:0}
+
+  .learn{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+  .learn__card{background:var(--paper);border-radius:var(--radius);padding:26px 24px 24px;box-shadow:var(--shadow);border-top:5px solid var(--gold)}
+  .learn__verb{font-family:var(--display);font-size:30px;color:var(--teal-700);display:flex;align-items:center;gap:6px}
+  .learn__verb::after{content:"‹";color:var(--gold);font-size:30px;line-height:1}
+  .learn__card p{margin:8px 0 0;font-size:19px}
+
+  .details{background:var(--teal-900);color:#eef5f5}
+  .details .section-title{color:#fff}
+  .details .lead{color:#b9d0d2}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+  .fact{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:20px;display:flex;gap:14px;align-items:flex-start}
+  .fact svg{flex:none;width:34px;height:34px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .fact b{display:block;color:#fff;font-size:19px}
+  .fact span{color:#c6dadb;font-size:17px}
+  .fact a{color:var(--gold-soft);font-weight:700}
+  .price-note{margin-top:22px;background:var(--gold-soft);color:#4a3708;border-radius:14px;padding:16px 20px;font-weight:600;display:flex;gap:10px;align-items:center}
+  .price-note svg{flex:none;width:24px;height:24px;stroke:var(--gold-deep);fill:none;stroke-width:2}
+
+  /* ---------- FORMS ---------- */
+  .signup{background:linear-gradient(180deg,var(--sand) 0%,var(--sand-2) 100%)}
+  .signup__grid{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:start}
+  .tabs{display:flex;background:#fff;border-radius:999px;padding:5px;gap:4px;box-shadow:0 2px 10px -4px rgba(32,65,74,.25);margin-bottom:18px}
+  .tab{flex:1;border:0;background:transparent;font:inherit;font-weight:800;font-size:17px;color:var(--muted);padding:11px 10px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+  .tab[aria-selected="true"]{background:var(--teal-700);color:#fff}
+  .card{background:var(--paper);border-radius:22px;box-shadow:var(--shadow);padding:30px}
+  .card h3{font-size:28px;color:var(--teal-900);margin-bottom:4px}
+  .card .sub{color:var(--muted);margin:0 0 20px;font-size:17px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:700;margin-bottom:6px;font-size:17px}
+  .field input{width:100%;font:inherit;font-size:18px;padding:13px 16px;border-radius:12px;border:1.5px solid #d6d0bf;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  .field input:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(93,138,145,.18)}
+  .field input[aria-invalid="true"]{border-color:var(--danger)}
+  .field input[type="tel"],.field input[type="email"]{direction:ltr;text-align:right}
+  .err{color:var(--danger);font-size:15px;font-weight:600;margin-top:4px;min-height:0}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;color:var(--muted);margin:6px 0 20px;cursor:pointer}
+  .consent input{width:20px;height:20px;margin-top:3px;accent-color:var(--teal-700);flex:none}
+  .hp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
+  .form-error{background:#fbe9e5;color:var(--danger);border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:14px;display:none}
+  .form-error.show{display:block}
+  .full-note{display:none;background:var(--gold-soft);color:#4a3708;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-weight:600}
+  .is-full .full-note{display:block}
+  .card .btn{width:100%}
+  .spinner{width:18px;height:18px;border:3px solid rgba(45,32,4,.25);border-top-color:#2d2004;border-radius:50%;animation:spin .8s linear infinite;display:none}
+  .loading .spinner{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .result{text-align:center;padding:16px 4px}
+  .result__icon{width:70px;height:70px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center}
+  .result__icon svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .result--ok .result__icon{background:var(--ok)}
+  .result--info .result__icon{background:var(--gold-deep)}
+  .result h3{margin-bottom:8px}
+  .result p{color:var(--muted);margin:0 auto 6px;max-width:380px}
+  .linkish{background:none;border:0;color:var(--teal-700);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin-top:12px}
+
+  .closed-box{display:none}
+  body.is-closed .closed-box{display:block}
+  body.is-closed .forms{display:none}
+
+  .instructor{display:flex;flex-direction:column;gap:16px}
+  .badge-name{font-family:var(--display);font-size:clamp(34px,4vw,44px);color:var(--teal-900);line-height:1.05}
+  .badge-title{color:var(--teal-700);font-weight:700;font-size:19px}
+  .contact-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;color:var(--teal-900);box-shadow:0 2px 10px -4px rgba(32,65,74,.3)}
+  .chip svg{width:20px;height:20px;fill:none;stroke:var(--teal-700);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .quote{border-inline-start:4px solid var(--gold);padding:4px 16px;margin:8px 0 0;font-size:20px;color:var(--ink)}
+
+  footer{background:#fff;padding:30px 0;color:var(--muted);font-size:15px}
+  .footer__row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .partners{display:flex;align-items:center;gap:14px}
+  .partners img{height:62px;width:auto}
+
+  .sticky-cta{display:none}
+
+  @media (max-width:860px){
+    .learn,.facts{grid-template-columns:1fr}
+    .signup__grid{grid-template-columns:1fr;gap:28px}
+    .instructor{order:2}
+  }
+  @media (max-width:640px){
+    body{font-size:17px}
+    section{padding:54px 0}
+    .hero{display:block;min-height:0;background:var(--teal-900)}
+    .hero__img{position:relative;z-index:0;height:54svh;min-height:330px;object-position:28% 62%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+    .hero::before{display:none}
+    .bsd{z-index:1;color:#fff}
+    .hero__content{padding:0 0 34px;margin-top:-34px;position:relative}
+    .opening{font-size:17px;padding:12px 16px}
+    .cta-row .btn{flex:1 1 100%}
+    .card{padding:24px 18px}
+    .sticky-cta{position:fixed;inset-inline:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;display:flex;transform:translateY(140%);transition:transform .3s ease}
+    .sticky-cta.show{transform:none}
+    .sticky-cta .btn{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <img class="hero__img" src="assets/hero.jpg" alt="" aria-hidden="true">
+  <span class="bsd">בס"ד</span>
+  <div class="wrap">
+    <div class="hero__content">
+      <h1>קורס הנחיית הורים</h1>
+      <p class="tagline">להוביל בנחת,<br>זה בטבע שלך!</p>
+      <div class="opening">
+        <b>נפתחת קבוצה חדשה מיד לאחר חנוכה</b><br>
+        יום שלישי, ה' בטבת · 15/12 · בשעה 21:00
+        <small>מהרי להירשם - מספר המקומות מוגבל!</small>
+      </div>
+      <div><span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">נותרו מקומות אחרונים!</span></span></div>
+      <div class="cta-row">
+        <a class="btn btn--gold" href="#signup" data-open="register" id="heroRegister">להרשמה לקורס</a>
+        <a class="btn btn--ghost" href="#signup" data-open="callback">השאירי פרטים ונחזור אלייך</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== WHAT YOU'LL GAIN ===== -->
+  <section>
+    <div class="wrap">
+      <span class="eyebrow">בקורס</span>
+      <h2 class="section-title">מה מחכה לך בקורס?</h2>
+      <div class="learn">
+        <article class="learn__card">
+          <div class="learn__verb">תכירי</div>
+          <p>ביכולת הטבועה בך להוביל בסמכות נעימה</p>
+        </article>
+        <article class="learn__card">
+          <div class="learn__verb">תגלי</div>
+          <p>סודות מאחורי התנהגות האהובים שלך</p>
+        </article>
+        <article class="learn__card">
+          <div class="learn__verb">תביני</div>
+          <p>כי את האמא הטובה והמדויקת עבור ילדייך!</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DETAILS ===== -->
+  <section class="details" id="details">
+    <div class="wrap">
+      <h2 class="section-title">פרטי הקורס</h2>
+      <p class="lead">כל מה שצריך לדעת לפני ההרשמה.</p>
+      <div class="facts">
+        <div class="fact">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
+          <div><b>מתחילים ה' בטבת (15/12)</b><span>בימי שלישי בשעה 21:00</span></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <div><b>מרכז צעירים, קרית אתא</b><span>רח' מורדי הגטאות 24 · <a href="https://waze.com/ul?q=%D7%9E%D7%95%D7%A8%D7%93%D7%99%20%D7%94%D7%92%D7%98%D7%90%D7%95%D7%AA%2024%20%D7%A7%D7%A8%D7%99%D7%AA%20%D7%90%D7%AA%D7%90&navigate=yes" target="_blank" rel="noopener">ניווט בוויז</a></span></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13l-3-2-3 2-2-2-2 2-3-2-3 2z"/><path d="M8 9h8M8 13h5"/></svg>
+          <div><b>15 מפגשים שבועיים</b><span>קבוצה קטנה ואינטימית</span></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>
+          <div><b>כל מפגש עד שעה וחצי</b><span>בשעות הערב, אחרי שהבית נרגע</span></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+          <div><b>מחיר מסובסד: 880 ₪</b><span>לכל הקורס, בסבסוד עיריית קרית אתא</span></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.6 1 .6 2 0 3M12 2.5c-.6 1 .6 2 0 3"/></svg>
+          <div><b>כיבוד קל</b><span>בכל מפגש</span></div>
+        </div>
+      </div>
+      <div class="price-note">
+        <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        <span>אין צורך לשלם באתר - התשלום יוסדר בשיחה טלפונית לאחר ההרשמה.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SIGNUP ===== -->
+  <section class="signup" id="signup">
+    <div class="wrap signup__grid">
+
+      <div class="instructor">
+        <span class="eyebrow" style="align-self:flex-start">המנחה</span>
+        <div>
+          <div class="badge-name">חנה שרה מישקובסקי</div>
+          <div class="badge-title">יועצת ומנחת הורים מוסמכת</div>
+        </div>
+        <p class="quote">להוביל בנחת, זה בטבע שלך!</p>
+        <p style="margin:0;color:var(--muted)">יש לך שאלה לפני שנרשמים? אפשר להשאיר פרטים ונחזור אלייך.</p>
+        <div><a class="chip" href="#signup" data-open="callback">השאירי פרטים לשיחה חוזרת</a></div>
+      </div>
+
+      <div>
+        <div class="card closed-box">
+          <div class="result result--info">
+            <div class="result__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>ההרשמה לקבוצה זו נסגרה</h3>
+            <p>תודה על ההתעניינות! נשמח לראותך בקבוצות הבאות.</p>
+          </div>
+        </div>
+
+        <div class="forms">
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="true">הרשמה לקורס</button>
+            <button class="tab" role="tab" id="tab-callback" aria-controls="panel-callback" aria-selected="false">שיחה חוזרת</button>
+          </div>
+
+          <!-- הרשמה -->
+          <div class="card" id="panel-register" role="tabpanel" aria-labelledby="tab-register">
+            <form id="registerForm" novalidate>
+              <h3 id="regTitle">הרשמה לקורס</h3>
+              <p class="sub" id="regSub">מלאי את הפרטים ומקומך בקבוצה יישמר. נחזור אלייך להסדרת התשלום.</p>
+              <div class="full-note">כל המקומות בקבוצה נתפסו. אפשר להצטרף לרשימת ההמתנה, ואם יתפנה מקום ניצור איתך קשר.</div>
+              <div class="form-error" role="alert"></div>
+              <div class="field">
+                <label for="r-name">שם מלא</label>
+                <input id="r-name" name="name" autocomplete="name" required maxlength="80">
+                <div class="err" data-for="name"></div>
+              </div>
+              <div class="field">
+                <label for="r-phone">טלפון</label>
+                <input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="050-0000000">
+                <div class="err" data-for="phone"></div>
+              </div>
+              <div class="field">
+                <label for="r-email">כתובת מייל</label>
+                <input id="r-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="120" placeholder="name@example.com">
+                <div class="err" data-for="email"></div>
+              </div>
+              <div class="hp" aria-hidden="true"><label>אתר <input name="website" tabindex="-1" autocomplete="off"></label></div>
+              <label class="consent">
+                <input type="checkbox" name="consent">
+                <span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לקורס בלבד ולא יועברו לגורם אחר.</span>
+              </label>
+              <div class="err" data-for="consent" style="margin:-12px 0 14px"></div>
+              <button class="btn btn--gold" type="submit"><span class="spinner"></span><span class="btn-label" id="regBtn">להרשמה לקורס</span></button>
+            </form>
+          </div>
+
+          <!-- שיחה חוזרת -->
+          <div class="card" id="panel-callback" role="tabpanel" aria-labelledby="tab-callback" hidden>
+            <form id="callbackForm" novalidate>
+              <h3>השאירי פרטים ונחזור אלייך</h3>
+              <p class="sub">רוצה לשמוע עוד לפני שנרשמים? נשמח לחזור אלייך טלפונית.</p>
+              <div class="form-error" role="alert"></div>
+              <div class="field">
+                <label for="c-name">שם</label>
+                <input id="c-name" name="name" autocomplete="name" required maxlength="80">
+                <div class="err" data-for="name"></div>
+              </div>
+              <div class="field">
+                <label for="c-phone">טלפון</label>
+                <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="050-0000000">
+                <div class="err" data-for="phone"></div>
+              </div>
+              <div class="hp" aria-hidden="true"><label>אתר <input name="website" tabindex="-1" autocomplete="off"></label></div>
+              <label class="consent">
+                <input type="checkbox" name="consent">
+                <span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לקורס בלבד ולא יועברו לגורם אחר.</span>
+              </label>
+              <div class="err" data-for="consent" style="margin:-12px 0 14px"></div>
+              <button class="btn btn--gold" type="submit"><span class="spinner"></span><span class="btn-label">שליחת פרטים</span></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer__row">
+    <div class="partners">
+      <img src="assets/logo-rashut.png" alt="הרשות הלאומית לביטחון קהילתי">
+      <div>בשיתוף מרכז צעירים קרית אתא<br>והרשות הלאומית לביטחון קהילתי</div>
+    </div>
+    <div>הפרטים שנמסרים באתר נשמרים באופן מאובטח ודיסקרטי.</div>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta"><a class="btn btn--gold" href="#signup" data-open="register" id="stickyBtn">להרשמה לקורס</a></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const loadedAt = Date.now();
+  let state = 'open';
+
+  // ----- טאבים -----
+  function openTab(which) {
+    $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.id === 'tab-' + which)));
+    $('#panel-register').hidden = which !== 'register';
+    $('#panel-callback').hidden = which !== 'callback';
+  }
+  $$('.tab').forEach(t => t.addEventListener('click', () => openTab(t.id.replace('tab-', ''))));
+  $$('[data-open]').forEach(a => a.addEventListener('click', () => openTab(a.dataset.open)));
+
+  // ----- מצב ההרשמה -----
+  function applyState(s) {
+    state = s;
+    const pill = $('#statusPill');
+    pill.classList.remove('show');
+    if (s === 'closed') { document.body.classList.add('is-closed'); $('#heroRegister').textContent = 'ההרשמה נסגרה'; $('#stickyBtn').textContent = 'ההרשמה נסגרה'; return; }
+    if (s === 'last') { $('#statusText').textContent = 'נותרו מקומות אחרונים!'; pill.classList.add('show'); }
+    if (s === 'full') {
+      $('#statusText').textContent = 'הקבוצה מלאה - אפשר להצטרף לרשימת ההמתנה';
+      pill.classList.add('show');
+      $('#panel-register').classList.add('is-full');
+      $('#regTitle').textContent = 'הצטרפות לרשימת ההמתנה';
+      $('#regSub').textContent = 'מלאי את הפרטים ונעדכן אותך אם יתפנה מקום.';
+      $('#regBtn').textContent = 'הצטרפות לרשימת ההמתנה';
+      $('#heroRegister').textContent = 'הצטרפות לרשימת ההמתנה';
+      $('#stickyBtn').textContent = 'הצטרפות לרשימת ההמתנה';
+    }
+  }
+  fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(d => applyState(d.state || 'open')).catch(() => {});
+
+  // ----- ולידציה בצד הלקוח -----
+  const phoneOk = v => { let d = v.replace(/[^\d+]/g, ''); if (d.startsWith('+972')) d = '0' + d.slice(4); d = d.replace(/\D/g, ''); return /^0(5\d{8}|7\d{8}|[23489]\d{7})$/.test(d); };
+  const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
+  function validate(form) {
+    const errs = {};
+    const f = form.elements;
+    if (f.name.value.trim().length < 2) errs.name = 'נא למלא שם';
+    if (!phoneOk(f.phone.value)) errs.phone = 'מספר הטלפון אינו תקין';
+    if (f.email && !emailOk(f.email.value)) errs.email = 'כתובת המייל אינה תקינה';
+    if (!f.consent.checked) errs.consent = 'יש לאשר כדי להמשיך';
+    return errs;
+  }
+  function showErrors(form, errs) {
+    $$('.err', form).forEach(e => e.textContent = errs[e.dataset.for] || '');
+    $$('input', form).forEach(i => i.name && i.setAttribute('aria-invalid', errs[i.name] ? 'true' : 'false'));
+    const first = Object.keys(errs)[0];
+    if (first) form.elements[first]?.focus();
+  }
+  function formError(form, msg) { const box = $('.form-error', form); box.textContent = msg || ''; box.classList.toggle('show', !!msg); }
+
+  const icon = { ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>' };
+  function showResult(card, kind, title, text, again) {
+    card.innerHTML = `<div class="result result--${kind}"><div class="result__icon">${icon[kind]}</div><h3>${title}</h3><p>${text}</p>${again ? '<button class="linkish" type="button">חזרה לטופס</button>' : ''}</div>`;
+    if (again) $('.linkish', card).addEventListener('click', () => location.reload());
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function submit(form, url, onDone) {
+    formError(form, '');
+    const errs = validate(form);
+    showErrors(form, errs);
+    if (Object.keys(errs).length) return;
+    const btn = $('button[type=submit]', form);
+    btn.disabled = true; btn.classList.add('loading');
+    const f = form.elements;
+    const payload = { name: f.name.value, phone: f.phone.value, consent: f.consent.checked, website: f.website.value, t: loadedAt };
+    if (f.email) payload.email = f.email.value;
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json().catch(() => ({}));
+      if (data.code === 'INVALID') { showErrors(form, data.errors || {}); return; }
+      if (data.code === 'RATE') { formError(form, 'נשלחו יותר מדי בקשות. נסי שוב מאוחר יותר.'); return; }
+      if (data.code === 'CLOSED') { applyState('closed'); return; }
+      if (!res.ok || data.code === 'SERVER') { formError(form, 'משהו השתבש. נסי שוב בעוד רגע.'); return; }
+      onDone(data.code);
+    } catch {
+      formError(form, 'אין חיבור לאינטרנט כרגע. נסי שוב בעוד רגע.');
+    } finally {
+      btn.disabled = false; btn.classList.remove('loading');
+    }
+  }
+
+  $('#registerForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const card = $('#panel-register');
+    submit(e.target, '/api/register', code => {
+      if (code === 'OK') showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.');
+      else if (code === 'WAITLIST') showResult(card, 'info', 'נרשמת לרשימת ההמתנה', 'כל המקומות בקבוצה תפוסים. אם יתפנה מקום ניצור איתך קשר מיד. שלחנו לך מייל אישור.');
+      else if (code === 'DUPLICATE') showResult(card, 'info', 'כבר נרשמת לקורס', 'כתובת המייל הזו כבר רשומה לקורס, ואין צורך להירשם שוב.', true);
+      else if (code === 'DUPLICATE_WAITLIST') showResult(card, 'info', 'כבר נמצאת ברשימת ההמתנה', 'כתובת המייל הזו כבר רשומה ברשימת ההמתנה. ניצור קשר אם יתפנה מקום.', true);
+    });
+  });
+
+  $('#callbackForm').addEventListener('submit', e => {
+    e.preventDefault();
+    submit(e.target, '/api/callback', () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם.'));
+  });
+
+  // כפתור הרשמה צף במובייל - מופיע אחרי גלילה מה-Hero ונעלם ליד הטפסים
+  const sticky = $('#stickyCta');
+  const io = new IntersectionObserver(entries => {
+    const vis = Object.fromEntries(entries.map(e => [e.target.id || e.target.tagName, e.isIntersecting]));
+    if ('HEADER' in vis) sticky.dataset.hero = vis.HEADER;
+    if ('signup' in vis) sticky.dataset.signup = vis.signup;
+    sticky.classList.toggle('show', sticky.dataset.hero === 'false' && sticky.dataset.signup !== 'true' && state !== 'closed');
+  }, { threshold: 0.05 });
+  io.observe($('.hero')); io.observe($('#signup'));
+})();
+</script>
+</body>
+</html>
