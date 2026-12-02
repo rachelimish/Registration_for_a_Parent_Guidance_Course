@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/hero.jpg">
+<link rel="preload" as="image" href="assets/ducks-poster.jpg">
 <style>
   :root{
     --ink:#24363b; --muted:#5d6f74;
@@ -33,18 +33,21 @@
 
   /* ---------- HERO ---------- */
   .hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:center;color:#fff;overflow:hidden;isolation:isolate}
-  .hero__img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:30% 55%}
-  .hero::before{content:"";position:absolute;inset:0;z-index:-1;
-    background:linear-gradient(270deg,rgba(26,56,64,.82) 0%,rgba(32,65,74,.55) 38%,rgba(32,65,74,0) 70%)}
+  .hero{background:radial-gradient(110% 90% at 22% 45%,#46707a 0%,#24474f 55%,#1a363d 100%)}
+  .hero__img{position:absolute;z-index:0;left:max(3vw,calc((100vw - 1080px)/2 - 30px));top:50%;transform:translateY(-40%);
+    width:min(40vw,560px);aspect-ratio:888/630;height:auto;object-fit:cover;display:block;
+    border-radius:26px;box-shadow:0 34px 70px -28px rgba(0,0,0,.7),0 0 0 6px rgba(255,255,255,.07)}
+  .hero::before{display:none}
+  .hero .wrap{position:relative;z-index:1}
   .bsd{position:absolute;top:14px;inset-inline-start:18px;font-size:15px;opacity:.9}
-  .hero__content{max-width:660px;padding:110px 0 70px}
+  .hero__content{max-width:min(540px,46vw);padding:130px 0 80px}
   .logos{position:absolute;top:18px;left:22px;z-index:2;display:flex;align-items:center;gap:16px;
     background:rgba(255,255,255,.9);backdrop-filter:blur(6px);border-radius:16px;padding:10px 18px;box-shadow:0 8px 24px -10px rgba(20,45,52,.45)}
   .logos__inst{height:58px;width:auto}
   .logos__sep{width:1px;align-self:stretch;background:#c9d5d6}
   .logos__partner{height:50px;width:auto}
   .logos__partner--wide{height:42px}
-  .hero h1{font-size:clamp(44px,7vw,78px);letter-spacing:-.5px;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+  .hero h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-.5px;text-shadow:0 2px 18px rgba(0,0,0,.25)}
   .hero .tagline{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);line-height:1.15;margin:8px 0 26px;color:#fff8e6;text-shadow:0 2px 14px rgba(0,0,0,.25)}
   .opening{display:inline-block;background:rgba(63,102,112,.92);border-radius:14px;padding:14px 20px;font-size:19px;line-height:1.45;box-shadow:var(--shadow)}
   .opening b{color:#fff}
@@ -147,18 +150,20 @@
     .signup__grid{grid-template-columns:1fr;gap:28px}
     .instructor{order:2}
   }
-  @media (max-width:640px){
-    body{font-size:17px}
-    section{padding:54px 0}
+  @media (max-width:860px){
     .hero{display:block;min-height:0;background:var(--teal-900)}
-    .hero__img{position:relative;z-index:0;height:54svh;min-height:330px;object-position:28% 62%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+    .hero__img{position:relative;z-index:0;left:auto;top:auto;transform:none;width:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;height:44svh;min-height:280px;object-position:66% 60%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
     .hero::before{display:none}
     .bsd{z-index:1;color:#fff}
     .logos{top:12px;left:12px;gap:9px;padding:7px 11px;border-radius:12px}
     .logos__inst{height:36px}
     .logos__partner{height:31px}
     .logos__partner--wide{height:26px}
-    .hero__content{padding:0 0 34px;margin-top:-34px;position:relative}
+    .hero__content{max-width:none;padding:0 0 34px;margin-top:-34px;position:relative}
+  }
+  @media (max-width:640px){
+    body{font-size:17px}
+    section{padding:54px 0}
     .opening{font-size:17px;padding:12px 16px}
     .cta-row .btn{flex:1 1 100%}
     .card{padding:24px 18px}
@@ -173,7 +178,10 @@
 
 <!-- ===== HERO ===== -->
 <header class="hero">
-  <img class="hero__img" src="assets/hero.jpg" alt="" aria-hidden="true">
+  <video class="hero__img" autoplay muted loop playsinline preload="auto" poster="assets/ducks-poster.jpg" aria-hidden="true">
+    <source src="assets/ducks.webm" type="video/webm">
+    <source src="assets/ducks.mp4" type="video/mp4">
+  </video>
   <span class="bsd">בס"ד</span>
   <div class="logos" aria-label="בשיתוף">
     <img class="logos__inst" src="assets/logo-instructor.png" alt="חנה שרה מישקובסקי - יועצת ומנחת הורים מוסמכת">
