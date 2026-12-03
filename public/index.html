@@ -124,7 +124,7 @@
   .center .eyebrow{justify-content:center}
 
   /* ---------- בקורס ---------- */
-  .promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:46px}
+  .promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
   .promise{position:relative;background:var(--paper);border-radius:26px;padding:34px 28px 30px;box-shadow:var(--shadow);overflow:hidden;transition:transform .3s ease,box-shadow .3s ease}
   .promise:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(22,48,58,.55)}
   .promise::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;inset-inline-end:-80px;top:-90px;background:radial-gradient(circle,var(--blob,#e3eeee) 0%,transparent 70%);opacity:.9}
@@ -146,12 +146,31 @@
   .big-quote em{font-style:normal;color:var(--peach)}
   .quote-sub{position:relative;text-align:center;font-size:21px;color:#cfe1e2;max-width:640px;margin:22px auto 0}
 
-  /* ---------- למי מתאים ---------- */
-  .fit{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
-  .fit__list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
-  .fit__list li{display:flex;gap:16px;align-items:flex-start;background:var(--paper);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow-sm);font-size:19px}
-  .fit__list svg{flex:none;width:30px;height:30px;margin-top:2px}
-  .fit__visual{position:relative;aspect-ratio:1/1;max-width:440px;width:100%;margin-inline:auto}
+  /* ---------- כאבים + נדנדה ---------- */
+  .pains{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+  .big-title{font-family:var(--display);font-size:clamp(46px,5.6vw,76px);line-height:1.02;color:var(--teal-700);margin:0;text-wrap:balance}
+  .big-sub{font-family:var(--display);font-size:clamp(24px,2.6vw,32px);color:var(--gold-deep);margin:12px 0 0}
+  .pain-list{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:14px}
+  .pain{display:flex;gap:16px;align-items:center;background:var(--paper);border-radius:20px;padding:18px 22px;box-shadow:var(--shadow-sm);font-size:20px;font-weight:700;color:var(--teal-900);position:relative}
+  .pain::before{content:"?";flex:none;width:42px;height:42px;border-radius:14px 14px 4px 14px;display:grid;place-items:center;background:var(--teal-100);color:var(--teal-700);font-family:var(--display);font-size:24px}
+  .pain:nth-child(2)::before{background:var(--gold-soft);color:var(--gold-deep)}
+  .pain:nth-child(3)::before{background:#f6dccb;color:#a65a3a}
+  .pain-turn{display:flex;align-items:center;gap:12px;margin-top:26px;font-family:var(--display);font-size:24px;color:var(--teal-800)}
+  .pain-turn svg{width:34px;height:34px;stroke:var(--gold);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(5px)}}
+  .arch{position:relative;max-width:460px;width:100%;margin-inline:auto;isolation:isolate}
+  .arch__frame{position:relative;aspect-ratio:795/960;border-radius:240px 240px 32px 32px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(22,48,58,.65);border:8px solid var(--paper)}
+  .arch__frame img{width:100%;height:100%;object-fit:cover}
+  .arch::before{content:"";position:absolute;inset:-22px -22px auto auto;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fbefd2 0%,transparent 70%);z-index:-1}
+  .arch::after{content:"";position:absolute;inset:auto auto -26px -26px;width:150px;height:150px;border-radius:50%;border:2px dashed rgba(227,168,58,.6);z-index:-1}
+  .seal{position:absolute;bottom:-10px;inset-inline-end:-14px;width:132px;height:132px;border-radius:50%;background:var(--teal-800);color:#fff;display:grid;place-items:center;text-align:center;box-shadow:var(--shadow);border:4px solid var(--paper);transform:rotate(-8deg)}
+  .seal b{display:block;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.1}
+  .seal span{display:block;font-size:13px;color:var(--gold-soft);font-weight:700;margin-top:4px}
+
+  /* כותרת "מוזמנת לקורס" בסגנון המודעה */
+  .invite{position:relative;text-align:center;margin:0 auto 10px;max-width:860px}
+  .invite__pill{position:relative;z-index:1;display:inline-block;background:var(--cream);border:2px solid #d9c98f;border-radius:999px;padding:10px 34px;font-family:var(--display);font-size:clamp(24px,3vw,36px);color:var(--teal-900);box-shadow:var(--shadow-sm)}
+  .invite__bracket{position:absolute;inset-inline:4%;top:50%;height:58px;border:2.5px solid #d9c98f;border-bottom:0;border-radius:14px 14px 0 0}
 
   /* ---------- המסע: 15 מפגשים ---------- */
   .journey{background:linear-gradient(180deg,var(--cream) 0%,var(--sand) 100%)}
@@ -325,8 +344,11 @@
     .fs:nth-child(3){border-inline-start:0}
     .fs:nth-child(n+3){border-top:1px solid #eee6d2}
     .promises,.modes{grid-template-columns:1fr}
-    .fit,.signup__grid,.consult__grid{grid-template-columns:1fr;gap:34px}
-    .fit__visual{max-width:320px;order:-1}
+    .seal{width:110px;height:110px;inset-inline-end:-6px}
+    .seal b{font-size:16px}
+    .pains,.signup__grid,.consult__grid{grid-template-columns:1fr;gap:34px}
+    .arch{max-width:340px}
+    .invite__bracket{display:none}
     .ticket{grid-template-columns:1fr}
     .ticket__side::before{inset-block:auto;inset-block-start:-1px;inset-inline:22px;border-inline-start:0;border-top:3px dashed rgba(255,255,255,.35)}
     .punch{display:none}
@@ -370,7 +392,7 @@
   <div class="wrap topbar__in">
     <a class="topbar__logo" href="#top" aria-label="לראש העמוד"><img src="assets/logo-instructor.png" alt="חנה שרה מישקובסקי"></a>
     <nav class="nav" id="nav" aria-label="ניווט">
-      <a href="#course">הקורס</a>
+      <a href="#pains">הקורס</a>
       <a href="#journey">המסלול</a>
       <a href="#details">פרטים ומחיר</a>
       <a href="#consult" class="is-consult">ייעוץ פרטני</a>
@@ -427,19 +449,38 @@
 </div>
 
 <main>
+  <!-- ===== כאבים + נדנדה ===== -->
+  <section id="pains">
+    <div class="wrap pains">
+      <div>
+        <h2 class="big-title rv">גם את יכולה להיות אמא מובילה!</h2>
+        <p class="big-sub rv rv-d1">בואי נהפוך חלום למציאות...</p>
+        <ul class="pain-list">
+          <li class="pain rv">מרגישה חסרת אונים מול הילדים שלך?</li>
+          <li class="pain rv rv-d1">נמאס לך מהמריבות ביניהם?</li>
+          <li class="pain rv rv-d2">הקטן עושה לך "בית ספר"?</li>
+        </ul>
+        <div class="pain-turn rv rv-d3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>יש דרך אחרת, והיא כבר טבועה בך</div>
+      </div>
+      <figure class="arch rv rv-d1" style="margin:0">
+        <div class="arch__frame"><img src="assets/seesaw.jpg" alt="ברווזה עומדת ליד נדנדה, וברווזונים משחקים עליה" loading="lazy"></div>
+        <div class="seal"><div><b>קבוצה חדשה<br>נפתחת!</b><span>15/12 · ה' בטבת</span></div></div>
+      </figure>
+    </div>
+  </section>
+
   <!-- ===== מה מחכה לך ===== -->
-  <section id="course">
+  <section id="course" style="padding-top:20px">
     <div class="wrap">
-      <div class="center rv">
-        <span class="eyebrow">בקורס</span>
-        <h2 class="h2">מה מחכה לך בקורס?</h2>
-        <p class="lead">שלושה שינויים שקטים, שמתחילים בך ומורגשים בכל הבית.</p>
+      <div class="invite rv">
+        <span class="invite__bracket" aria-hidden="true"></span>
+        <h2 class="invite__pill">מוזמנת לקורס הנחיית הורים בו:</h2>
       </div>
       <div class="promises">
         <article class="promise rv rv-d1">
           <svg class="promise__art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#e3eeee"/><path d="M40 16v8M40 56v8M16 40h8M56 40h8" stroke="#3f6670" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="40" r="15" fill="none" stroke="#3f6670" stroke-width="3"/><path d="M40 30l5 10-5 10-5-10z" fill="#e3a83a"/></svg>
           <div class="promise__verb">תכירי</div>
-          <p>ביכולת הטבועה בך להוביל בסמכות נעימה</p>
+          <p>גישה מעצימה ומרתקת, משנה חיים</p>
         </article>
         <article class="promise rv rv-d2">
           <svg class="promise__art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#fbefd2"/><circle cx="34" cy="36" r="13" fill="none" stroke="#3f6670" stroke-width="3"/><path d="M44 46l12 12" stroke="#3f6670" stroke-width="4" stroke-linecap="round"/><path d="M29 36a5 5 0 0 1 5-5" stroke="#e3a83a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
@@ -448,7 +489,7 @@
         </article>
         <article class="promise rv rv-d3">
           <svg class="promise__art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#f6dccb"/><path d="M40 58S22 47 22 34a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 13-18 24-18 24z" fill="none" stroke="#3f6670" stroke-width="3" stroke-linejoin="round"/><path d="M33 37l5 5 9-9" stroke="#e3a83a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-          <div class="promise__verb">תביני</div>
+          <div class="promise__verb">תרגישי</div>
           <p>כי את האמא הטובה והמדויקת עבור ילדייך!</p>
         </article>
       </div>
@@ -460,55 +501,7 @@
     <div class="ripples" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="wrap">
       <p class="big-quote rv">להוביל <em>בנחת,</em><br>זה בטבע שלך!</p>
-      <p class="quote-sub rv rv-d1">כמו הברווזה שמובילה את הברווזונים שלה בשקט ובביטחון, גם לך יש את מה שצריך כדי להוביל את הבית ברוגע.</p>
-    </div>
-  </section>
-
-  <!-- ===== למי מתאים ===== -->
-  <section id="fit">
-    <div class="wrap fit">
-      <div>
-        <div class="rv">
-          <span class="eyebrow">למי זה מתאים</span>
-          <h2 class="h2">הקורס הזה בשבילך, אם...</h2>
-        </div>
-        <ul class="fit__list" style="margin-top:28px">
-          <li class="rv"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>את רוצה יותר שקט ונחת בבית</li>
-          <li class="rv rv-d1"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>לפעמים מרגיש שהמילים נגמרות מול התנהגויות מאתגרות</li>
-          <li class="rv rv-d2"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>את רוצה להוביל בסמכות, בלי לצעוק ובלי לוותר</li>
-          <li class="rv rv-d3"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>את מחפשת כלים מעשיים וקבוצה חמה ותומכת</li>
-        </ul>
-      </div>
-      <!-- איור: ברווזה וברווזונים על אדוות -->
-      <svg class="fit__visual rv" viewBox="0 0 400 400" aria-hidden="true">
-        <defs>
-          <radialGradient id="sun" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff6de"/><stop offset=".6" stop-color="#f7e3b4"/><stop offset="1" stop-color="#f3c98d"/></radialGradient>
-          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8a91"/><stop offset="1" stop-color="#20414a"/></linearGradient>
-          <clipPath id="circ"><circle cx="200" cy="200" r="190"/></clipPath>
-        </defs>
-        <g clip-path="url(#circ)">
-          <rect width="400" height="400" fill="url(#sun)"/>
-          <circle cx="270" cy="150" r="46" fill="#fff3d2" opacity=".9"/>
-          <rect y="235" width="400" height="165" fill="url(#water)"/>
-          <g fill="none" stroke="#f3c98d" stroke-opacity=".55" stroke-width="2"><ellipse cx="170" cy="282" rx="120" ry="14"/><ellipse cx="170" cy="300" rx="160" ry="20" stroke-opacity=".35"/><ellipse cx="170" cy="322" rx="200" ry="26" stroke-opacity=".2"/></g>
-          <!-- ברווזה -->
-          <g transform="translate(150 186)">
-            <ellipse cx="40" cy="96" rx="78" ry="10" fill="#16303a" opacity=".35"/>
-            <path d="M-30 70c0-30 30-46 70-42 32 3 58 22 54 46-4 22-40 28-74 26-34-2-50-10-50-30z" fill="#fffdf8"/>
-            <path d="M0 60c18-14 50-14 70 2" stroke="#e6dcc6" stroke-width="5" fill="none" stroke-linecap="round"/>
-            <path d="M66 40c-4-30 4-56 24-58 18-2 26 18 20 32-5 10-18 14-22 30z" fill="#fffdf8"/>
-            <circle cx="98" cy="-4" r="3.4" fill="#16303a"/>
-            <path d="M108 4c10 0 20 4 22 10-8 3-18 2-24-2z" fill="#e3a83a"/>
-          </g>
-          <!-- ברווזונים -->
-          <g fill="#f3c98d" stroke="#b9811a" stroke-width="1.4">
-            <g transform="translate(108 262)"><ellipse cx="0" cy="8" rx="16" ry="11"/><circle cx="10" cy="-6" r="8"/><path d="M17-6l8 2-8 3z" fill="#e3a83a"/></g>
-            <g transform="translate(72 270)"><ellipse cx="0" cy="8" rx="15" ry="10"/><circle cx="9" cy="-5" r="7.5"/><path d="M15-5l8 2-8 3z" fill="#e3a83a"/></g>
-            <g transform="translate(38 278)"><ellipse cx="0" cy="8" rx="14" ry="10"/><circle cx="9" cy="-5" r="7"/><path d="M15-5l7 2-7 3z" fill="#e3a83a"/></g>
-          </g>
-        </g>
-        <circle cx="200" cy="200" r="190" fill="none" stroke="#e3a83a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
-      </svg>
+      <p class="quote-sub rv rv-d1">הכירי ביכולת הטבועה בך להוביל בסמכות נעימה.</p>
     </div>
   </section>
 
