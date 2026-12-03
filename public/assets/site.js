@@ -215,6 +215,13 @@
       const b = a11yPanel.querySelector(`[data-a="${k}"]`); if (b) b.setAttribute('aria-pressed', String(!!a11y[k]));
     });
 
+    // עצירת אנימציות: התמונה המונפשת מוחלפת בתמונת סטילס
+    const hv = $('.hero__vid');
+    if (hv?.dataset.anim) {
+      const still = a11y.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const want = still ? hv.dataset.still : hv.dataset.anim;
+      if (!hv.src.endsWith(want)) hv.src = want;
+    }
     try { localStorage.setItem('a11y', JSON.stringify(a11y)); } catch {}
   }
   a11yBtn.addEventListener('click', () => {

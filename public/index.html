@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Secular+One&family=Suez+One&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/hero-poster.jpg">
+<link rel="preload" as="image" href="assets/hero.webp">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -48,10 +48,8 @@
 <header class="hero" id="top">
   <div class="hero__img hero__media" aria-hidden="true">
     <div class="hero__kb">
-      <video class="hero__vid" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.jpg">
-        <source src="assets/hero.webm" type="video/webm">
-        <source src="assets/hero.mp4" type="video/mp4">
-      </video>
+      <!-- תמונה מונפשת (לא וידאו) - עוברת סינון כתמונה. אם לא נטענת, מוצגת תמונת סטילס -->
+      <img class="hero__vid" src="assets/hero.webp" data-anim="assets/hero.webp" data-still="assets/hero-poster.jpg" alt="" onerror="this.onerror=null;this.src=this.dataset.still">
       <span class="hero__glow"></span>
     </div>
     <!-- גלים עדינים רק בחלק התחתון (המים): מפת התזוזה ניטרלית למעלה ומתחזקת כלפי מטה -->
