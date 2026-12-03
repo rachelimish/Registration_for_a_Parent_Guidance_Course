@@ -4,183 +4,385 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>קורס הנחיית הורים | להוביל בנחת, זה בטבע שלך!</title>
-<meta name="description" content="קורס הנחיית הורים עם חנה שרה מישקובסקי, יועצת ומנחת הורים מוסמכת. 15 מפגשים שבועיים במרכז צעירים קרית אתא. מחיר מסובסד 880 ₪.">
-<meta name="theme-color" content="#3f6670">
+<meta name="description" content="קורס הנחיית הורים עם חנה שרה מישקובסקי, יועצת ומנחת הורים מוסמכת. 15 מפגשים שבועיים במרכז צעירים קרית אתא. מחיר מסובסד 880 ₪. ייעוץ הורי פרטני בזום, פרונטלי או בטלפון.">
+<meta name="theme-color" content="#20414a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Secular+One&family=Suez+One&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero-poster.jpg">
 <style>
+  /*
+    VOICE   חם, רגוע ומזמין - כמו אמא שמובילה בנחת
+    IDEA    מים שקטים: אדוות, גלים וזרימה מהברווזה אל הברווזונים
+    PICTURE אנימציית הברווזים בראש העמוד, ואדוות מים שחוזרות לאורך הדף
+    COLOUR  כחול-ירקרק עמוק (מהלוגו), שמנת חמה (מהשקיעה), זהב כמבטא
+    TYPE    Secular One לכותרות, Suez One לציטוטים, Assistant לטקסט
+  */
   :root{
-    --ink:#24363b; --muted:#5d6f74;
-    --teal-900:#20414a; --teal-700:#3f6670; --teal-500:#5d8a91; --teal-100:#e3eeee;
-    --sand:#f5f1e6; --sand-2:#ece5d2; --paper:#fffdf8;
-    --gold:#e3a83a; --gold-deep:#b9811a; --gold-soft:#fbefd2;
+    --ink:#22363b; --muted:#5b6d72;
+    --teal-950:#16303a; --teal-900:#20414a; --teal-800:#2c5560; --teal-700:#3f6670; --teal-500:#5d8a91; --teal-200:#bcd3d4; --teal-100:#e3eeee;
+    --cream:#f7efd8; --cream-2:#efe5c9; --sand:#f8f4ea; --paper:#fffdf8;
+    --gold:#e3a83a; --gold-deep:#b9811a; --gold-soft:#fbefd2; --peach:#f3c98d;
     --danger:#b3412e; --ok:#2f7a55;
-    --radius:18px;
-    --shadow:0 10px 30px -12px rgba(32,65,74,.35);
+    --radius:22px;
+    --shadow:0 18px 40px -22px rgba(22,48,58,.45);
+    --shadow-sm:0 6px 18px -10px rgba(22,48,58,.35);
     --display:'Secular One','Assistant',system-ui,sans-serif;
+    --quote:'Suez One','Secular One',serif;
     --body:'Assistant',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth;overflow-x:clip}
-  form{position:relative}
-  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--sand);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
-  img{max-width:100%;display:block}
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--sand);font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  img,video,svg{display:block;max-width:100%}
   a{color:inherit}
-  .wrap{width:min(1080px,100% - 40px);margin-inline:auto}
-  h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0}
+  form{position:relative}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+  .gold{color:var(--gold-deep)}
+
+  /* ---------- כפתורים ---------- */
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;border-radius:999px;padding:14px 30px;min-height:52px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;white-space:nowrap}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible,.chip-opt:focus-within,.tab:focus-visible,summary:focus-visible,.nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .btn--gold{background:linear-gradient(180deg,#eab550,#dd9f2c);color:#2d2004;box-shadow:0 12px 26px -12px rgba(185,129,26,.9),inset 0 1px 0 rgba(255,255,255,.4)}
+  .btn--teal{background:var(--teal-900);color:#fff;box-shadow:0 12px 26px -14px rgba(22,48,58,.9)}
+  .btn--teal:hover{background:var(--teal-800)}
+  .btn--line{background:rgba(255,255,255,.5);color:var(--teal-900);border:2px solid var(--teal-700)}
+  .btn--line:hover{background:#fff}
+  .btn--sm{font-size:16px;padding:9px 20px;min-height:42px}
+  .btn[disabled]{opacity:.6;cursor:wait;transform:none}
+  .btn .arr{transition:transform .2s}
+  .btn:hover .arr{transform:translateX(-4px)}
+
+  /* ---------- סרגל עליון צף ---------- */
+  .topbar{position:fixed;inset-inline:0;top:0;z-index:40;transform:translateY(-110%);transition:transform .35s ease;
+    background:rgba(255,253,248,.88);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid rgba(63,102,112,.14)}
+  .topbar.show{transform:none}
+  .topbar__in{display:flex;align-items:center;gap:20px;height:68px}
+  .topbar__logo img{height:40px;width:auto}
+  .nav{display:flex;gap:4px;margin-inline-start:auto;margin-inline-end:8px}
+  .nav a{text-decoration:none;font-weight:700;font-size:16px;color:var(--teal-800);padding:8px 13px;border-radius:999px;transition:background .2s}
+  .nav a:hover{background:var(--teal-100)}
+  .nav a.is-consult{color:var(--gold-deep)}
+  .menu-btn{display:none;appearance:none;border:0;background:var(--teal-100);width:44px;height:44px;border-radius:12px;cursor:pointer;align-items:center;justify-content:center}
+  .menu-btn svg{width:22px;height:22px;stroke:var(--teal-900);stroke-width:2.2;fill:none;stroke-linecap:round}
 
   /* ---------- HERO ---------- */
-  .hero{position:relative;min-height:clamp(600px,44vw,700px);display:flex;align-items:center;color:var(--teal-900);overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#ffffea 0%,#f5ecd3 10%,#f5ecd1 20%,#f7eac9 30%,#f7e7c3 40%,#f6e7bd 50%,#eaddb4 60%,#d6d2aa 70%,#c4c6a2 80%,#c7c9a6 90%,#ceceaf 100%)}
-  /* האנימציה מעוגנת לימין ונמזגת בהדרגה לרקע מצד שמאל */
-  .hero__img{position:absolute;z-index:0;top:0;right:0;height:100%;width:calc(100% - max(20px,(100% - 1080px)/2) - 400px);object-fit:cover;object-position:60% 55%;display:block;
+  .hero{position:relative;min-height:clamp(620px,46vw,720px);display:flex;align-items:center;color:var(--teal-900);overflow:hidden;isolation:isolate;
+    background:linear-gradient(180deg,#ffffea 0%,#f5ecd3 10%,#f5ecd1 20%,#f7eac9 30%,#f7e7c3 40%,#f6e7bd 50%,#eaddb4 60%,#d6d2aa 70%,#c4c6a2 80%,#c7c9a6 90%,#ceceaf 100%)}
+  .hero__img{position:absolute;z-index:0;top:0;right:0;height:100%;width:calc(100% - max(20px,(100% - 1120px)/2) - 420px);object-fit:cover;object-position:60% 55%;
     -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%);mask-image:linear-gradient(to right,transparent 0,#000 14%)}
-  .hero::before{display:none}
   .hero .wrap{position:relative;z-index:1}
   .bsd{position:absolute;z-index:2;top:14px;inset-inline-start:18px;font-size:15px;color:var(--teal-900);opacity:.85}
-  .hero__content{max-width:470px;margin-inline-start:auto;padding:120px 0 60px}
   .logos{position:absolute;top:18px;left:22px;z-index:2;display:flex;align-items:center;gap:16px;
     background:rgba(255,255,255,.9);backdrop-filter:blur(6px);border-radius:16px;padding:10px 18px;box-shadow:0 8px 24px -10px rgba(20,45,52,.45)}
   .logos__inst{height:58px;width:auto}
   .logos__sep{width:1px;align-self:stretch;background:#c9d5d6}
   .logos__partner{height:50px;width:auto}
   .logos__partner--wide{height:42px}
-  .hero h1{font-size:clamp(38px,3.9vw,54px);white-space:nowrap;letter-spacing:-.5px;color:var(--teal-900)}
-  .hero .tagline{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);line-height:1.15;margin:8px 0 26px;color:var(--teal-700)}
-  .hero .opening{color:#fff}
-  .hero .btn--ghost{color:var(--teal-900);border-color:var(--teal-700);background:rgba(255,255,255,.45)}
-  .hero .btn--ghost:hover{background:rgba(255,255,255,.75)}
-  .opening{display:inline-block;background:rgba(63,102,112,.92);border-radius:14px;padding:14px 20px;font-size:19px;line-height:1.45;box-shadow:var(--shadow)}
-  .opening b{color:#fff}
-  .opening small{display:block;font-weight:700;color:var(--gold-soft);margin-top:4px;font-size:17px}
-  .status-pill{display:none;margin-top:18px;align-items:center;gap:8px;background:var(--gold);color:#3b2a06;font-weight:800;border-radius:999px;padding:8px 18px;font-size:17px;box-shadow:var(--shadow)}
+  .hero__content{max-width:470px;margin-inline-start:auto;padding:128px 0 96px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--teal-800);background:rgba(255,255,255,.6);border:1px solid rgba(63,102,112,.2);padding:6px 14px;border-radius:999px;margin-bottom:16px}
+  .kicker i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(227,168,58,.25)}
+  .hero h1{font-size:clamp(40px,4.1vw,56px);letter-spacing:-.5px;white-space:nowrap}
+  .tagline{font-family:var(--display);font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin:6px 0 22px;color:var(--teal-700)}
+  .tagline .ul{position:relative;white-space:nowrap}
+  .tagline .ul svg{position:absolute;inset-inline:0;bottom:-10px;width:100%;height:14px;overflow:visible}
+  .tagline .ul path{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:draw 1.4s .6s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .opening{display:inline-block;background:var(--teal-800);color:#fff;border-radius:16px;padding:14px 20px;font-size:18px;line-height:1.5;box-shadow:var(--shadow)}
+  .opening small{display:block;font-weight:700;color:var(--gold-soft);margin-top:4px;font-size:16px}
+  .status-pill{display:none;margin-top:16px;align-items:center;gap:8px;background:var(--gold);color:#3b2a06;font-weight:800;border-radius:999px;padding:8px 18px;font-size:17px;box-shadow:var(--shadow-sm)}
   .status-pill.show{display:inline-flex}
   .status-pill .dot{width:9px;height:9px;border-radius:50%;background:#3b2a06;animation:pulse 1.6s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
-  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;border-radius:999px;padding:14px 28px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
-  .btn:active{transform:translateY(1px)}
-  .btn--gold{background:var(--gold);color:#2d2004;box-shadow:0 8px 22px -8px rgba(185,129,26,.8)}
-  .btn--gold:hover{background:#eab54f}
-  .btn--ghost{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.8);backdrop-filter:blur(4px)}
-  .btn--ghost:hover{background:rgba(255,255,255,.22)}
-  .btn[disabled]{opacity:.6;cursor:wait}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+  .hero__consult{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-weight:700;color:var(--teal-800);text-decoration:none;border-bottom:2px solid rgba(227,168,58,.6);padding-bottom:2px}
+  .hero__consult:hover{border-color:var(--gold)}
 
-  /* ---------- SECTIONS ---------- */
-  section{padding:72px 0}
-  .eyebrow{display:inline-block;background:var(--teal-700);color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;padding:5px 14px;border-radius:8px;margin-bottom:14px}
-  .section-title{font-size:clamp(32px,4.4vw,44px);color:var(--teal-900);margin-bottom:10px}
-  .lead{color:var(--muted);font-size:19px;max-width:620px;margin:0}
+  /* פס עובדות שצף מעל תחתית ה-Hero */
+  .facts-strip{position:relative;z-index:3;margin-top:-56px}
+  .facts-strip__in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border-radius:24px;box-shadow:0 26px 60px -30px rgba(22,48,58,.55);overflow:hidden}
+  .fs{padding:22px 22px;display:flex;gap:14px;align-items:center;border-inline-start:1px solid #eee6d2}
+  .fs:first-child{border:0}
+  .fs__ic{flex:none;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--teal-100)}
+  .fs__ic svg{width:26px;height:26px;stroke:var(--teal-700);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .fs b{display:block;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.1;color:var(--teal-900)}
+  .fs span{font-size:15px;color:var(--muted)}
+  .fs--price .fs__ic{background:var(--gold-soft)}
+  .fs--price .fs__ic svg{stroke:var(--gold-deep)}
 
-  .learn{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
-  .learn__card{background:var(--paper);border-radius:var(--radius);padding:26px 24px 24px;box-shadow:var(--shadow);border-top:5px solid var(--gold)}
-  .learn__verb{font-family:var(--display);font-size:30px;color:var(--teal-700);display:flex;align-items:center;gap:6px}
-  .learn__verb::after{content:"‹";color:var(--gold);font-size:30px;line-height:1}
-  .learn__card p{margin:8px 0 0;font-size:19px}
+  /* ---------- מבנה כללי של סקשנים ---------- */
+  section{padding:96px 0;position:relative}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--gold-deep);font-weight:800;font-size:16px;margin-bottom:10px}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--gold);border-radius:2px}
+  .h2{font-size:clamp(34px,4.2vw,50px);color:var(--teal-900)}
+  .lead{color:var(--muted);font-size:19px;max-width:620px;margin:14px 0 0}
+  .center{text-align:center}
+  .center .lead{margin-inline:auto}
+  .center .eyebrow{justify-content:center}
 
-  .details{background:var(--teal-900);color:#eef5f5}
-  .details .section-title{color:#fff}
-  .details .lead{color:#b9d0d2}
-  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
-  .fact{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:20px;display:flex;gap:14px;align-items:flex-start}
-  .fact svg{flex:none;width:34px;height:34px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .fact b{display:block;color:#fff;font-size:19px}
-  .fact span{color:#c6dadb;font-size:17px}
-  .fact a{color:var(--gold-soft);font-weight:700}
-  .price-note{margin-top:22px;background:var(--gold-soft);color:#4a3708;border-radius:14px;padding:16px 20px;font-weight:600;display:flex;gap:10px;align-items:center}
-  .price-note svg{flex:none;width:24px;height:24px;stroke:var(--gold-deep);fill:none;stroke-width:2}
+  /* ---------- בקורס ---------- */
+  .promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:46px}
+  .promise{position:relative;background:var(--paper);border-radius:26px;padding:34px 28px 30px;box-shadow:var(--shadow);overflow:hidden;transition:transform .3s ease,box-shadow .3s ease}
+  .promise:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(22,48,58,.55)}
+  .promise::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;inset-inline-end:-80px;top:-90px;background:radial-gradient(circle,var(--blob,#e3eeee) 0%,transparent 70%);opacity:.9}
+  .promise:nth-child(2){--blob:#fbefd2}
+  .promise:nth-child(3){--blob:#f6dccb}
+  .promise__art{position:relative;z-index:1;width:76px;height:76px;margin-bottom:18px}
+  .promise__verb{position:relative;z-index:1;font-family:var(--display);font-size:36px;color:var(--teal-900);line-height:1}
+  .promise p{position:relative;z-index:1;margin:10px 0 0;font-size:19px;color:var(--ink)}
 
-  /* ---------- FORMS ---------- */
-  .signup{background:linear-gradient(180deg,var(--sand) 0%,var(--sand-2) 100%)}
-  .signup__grid{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:start}
-  .tabs{display:flex;background:#fff;border-radius:999px;padding:5px;gap:4px;box-shadow:0 2px 10px -4px rgba(32,65,74,.25);margin-bottom:18px}
-  .tab{flex:1;border:0;background:transparent;font:inherit;font-weight:800;font-size:17px;color:var(--muted);padding:11px 10px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
-  .tab[aria-selected="true"]{background:var(--teal-700);color:#fff}
-  .card{background:var(--paper);border-radius:22px;box-shadow:var(--shadow);padding:30px}
-  .card h3{font-size:28px;color:var(--teal-900);margin-bottom:4px}
-  .card .sub{color:var(--muted);margin:0 0 20px;font-size:17px}
+  /* ---------- פס אדוות ---------- */
+  .ripple-band{background:radial-gradient(120% 140% at 50% 120%,#2c5560 0%,#20414a 45%,#16303a 100%);color:#fff;overflow:hidden;padding:110px 0}
+  .ripples{position:absolute;inset:0;pointer-events:none}
+  .ripples span{position:absolute;left:50%;top:50%;width:260px;height:90px;margin:-45px 0 0 -130px;border:1.5px solid rgba(243,201,141,.55);border-radius:50%;animation:ripple 7s linear infinite;opacity:0}
+  .ripples span:nth-child(2){animation-delay:1.75s}
+  .ripples span:nth-child(3){animation-delay:3.5s}
+  .ripples span:nth-child(4){animation-delay:5.25s}
+  @keyframes ripple{0%{transform:scale(.3);opacity:0}15%{opacity:.9}100%{transform:scale(5.5);opacity:0}}
+  .big-quote{position:relative;font-family:var(--quote);font-size:clamp(38px,6vw,76px);line-height:1.15;text-align:center;margin:0;color:#fff8e6;text-wrap:balance}
+  .big-quote em{font-style:normal;color:var(--peach)}
+  .quote-sub{position:relative;text-align:center;font-size:21px;color:#cfe1e2;max-width:640px;margin:22px auto 0}
+
+  /* ---------- למי מתאים ---------- */
+  .fit{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+  .fit__list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+  .fit__list li{display:flex;gap:16px;align-items:flex-start;background:var(--paper);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow-sm);font-size:19px}
+  .fit__list svg{flex:none;width:30px;height:30px;margin-top:2px}
+  .fit__visual{position:relative;aspect-ratio:1/1;max-width:440px;width:100%;margin-inline:auto}
+
+  /* ---------- המסע: 15 מפגשים ---------- */
+  .journey{background:linear-gradient(180deg,var(--cream) 0%,var(--sand) 100%)}
+  .path{position:relative;margin-top:50px}
+  .path svg.line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .steps{position:relative;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;align-items:end}
+  .step{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .step i{width:clamp(26px,3.4vw,46px);aspect-ratio:1;border-radius:50%;background:var(--paper);border:2.5px solid var(--teal-500);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:clamp(11px,1.2vw,16px);color:var(--teal-800);box-shadow:var(--shadow-sm);transition:transform .3s,background .3s}
+  .step:nth-child(odd){transform:translateY(-18px)}
+  .step.on i{background:var(--teal-700);color:#fff;border-color:var(--teal-700)}
+  .step.last i{background:var(--gold);border-color:var(--gold);color:#3b2a06;transform:scale(1.18)}
+  .journey__legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 30px;margin-top:36px;color:var(--muted);font-weight:600}
+  .journey__legend b{color:var(--teal-900)}
+
+  /* ---------- כרטיס פרטים ---------- */
+  .ticket{display:grid;grid-template-columns:1.35fr .9fr;background:var(--paper);border-radius:30px;box-shadow:0 30px 70px -40px rgba(22,48,58,.7);overflow:hidden;position:relative}
+  .ticket__main{padding:44px 44px 40px}
+  .ticket__side{position:relative;background:linear-gradient(160deg,var(--teal-800),var(--teal-950));color:#fff;padding:44px 36px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .ticket__side::before{content:"";position:absolute;inset-block:22px;inset-inline-start:-1px;border-inline-start:3px dashed rgba(255,255,255,.35)}
+  .punch{position:absolute;inset-inline-start:-18px;width:36px;height:36px;border-radius:50%;background:var(--sand)}
+  .punch--t{top:-18px}.punch--b{bottom:-18px}
+  .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px;margin-top:28px}
+  .row{display:flex;gap:14px;align-items:flex-start}
+  .row svg{flex:none;width:30px;height:30px;stroke:var(--teal-700);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:3px}
+  .row b{display:block;font-size:19px;color:var(--teal-900)}
+  .row span{color:var(--muted);font-size:16px}
+  .row a{color:var(--teal-700);font-weight:700}
+  .price-label{font-weight:700;color:var(--teal-200);font-size:17px}
+  .price{font-family:var(--display);font-size:clamp(64px,7vw,88px);line-height:1;color:#fff}
+  .price small{font-size:.45em;color:var(--gold-soft);margin-inline-start:4px}
+  .price-note{color:#cfe1e2;font-size:16px}
+  .pay-note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;font-size:15.5px;color:#e6f0f0}
+  .pay-note svg{flex:none;width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:2;margin-top:2px}
+  .seats{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .seats i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .seats-label{font-size:15px;color:#cfe1e2;margin-top:6px}
+
+  /* ---------- טפסים ---------- */
+  .signup{background:linear-gradient(180deg,var(--sand) 0%,var(--cream-2) 100%)}
+  .signup__grid{display:grid;grid-template-columns:.95fr 1.15fr;gap:48px;align-items:start}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  .tab{appearance:none;font:inherit;text-align:start;cursor:pointer;background:rgba(255,255,255,.6);border:2px solid transparent;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;transition:all .2s;color:var(--ink)}
+  .tab svg{flex:none;width:32px;height:32px;stroke:var(--teal-700);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab b{display:block;font-size:17px;color:var(--teal-900)}
+  .tab span{font-size:14px;color:var(--muted);line-height:1.35;display:block}
+  .tab[aria-selected="true"]{background:var(--paper);border-color:var(--teal-700);box-shadow:var(--shadow-sm)}
+  .card{background:var(--paper);border-radius:26px;box-shadow:var(--shadow);padding:34px}
+  .card h3{font-size:30px;color:var(--teal-900);margin-bottom:4px}
+  .card .sub{color:var(--muted);margin:0 0 22px;font-size:17px}
   .field{margin-bottom:16px}
-  .field label{display:block;font-weight:700;margin-bottom:6px;font-size:17px}
-  .field input{width:100%;font:inherit;font-size:18px;padding:13px 16px;border-radius:12px;border:1.5px solid #d6d0bf;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-  .field input:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(93,138,145,.18)}
+  .field>label,.field>.label{display:block;font-weight:700;margin-bottom:7px;font-size:17px}
+  .field .opt{font-weight:500;color:var(--muted);font-size:15px}
+  .field input,.field textarea{width:100%;font:inherit;font-size:18px;padding:13px 16px;border-radius:14px;border:1.5px solid #ddd5c1;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  .field textarea{min-height:96px;resize:vertical}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(93,138,145,.18)}
   .field input[aria-invalid="true"]{border-color:var(--danger)}
   .field input[type="tel"],.field input[type="email"]{direction:ltr;text-align:right}
-  .err{color:var(--danger);font-size:15px;font-weight:600;margin-top:4px;min-height:0}
-  .consent{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;color:var(--muted);margin:6px 0 20px;cursor:pointer}
-  .consent input{width:20px;height:20px;margin-top:3px;accent-color:var(--teal-700);flex:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .err{color:var(--danger);font-size:15px;font-weight:600;margin-top:4px}
+  .err:empty{display:none}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;color:var(--muted);margin:6px 0 18px;cursor:pointer}
+  .consent input{width:22px;height:22px;margin-top:2px;accent-color:var(--teal-700);flex:none}
   .hp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
   .form-error{background:#fbe9e5;color:var(--danger);border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:14px;display:none}
   .form-error.show{display:block}
   .full-note{display:none;background:var(--gold-soft);color:#4a3708;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-weight:600}
   .is-full .full-note{display:block}
   .card .btn{width:100%}
-  .spinner{width:18px;height:18px;border:3px solid rgba(45,32,4,.25);border-top-color:#2d2004;border-radius:50%;animation:spin .8s linear infinite;display:none}
+  .spinner{width:18px;height:18px;border:3px solid rgba(0,0,0,.2);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite;display:none}
   .loading .spinner{display:inline-block}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  .result{text-align:center;padding:16px 4px}
-  .result__icon{width:70px;height:70px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center}
-  .result__icon svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  /* בחירות כצ'יפים */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip-opt{position:relative}
+  .chip-opt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+  .chip-opt span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid #ddd5c1;background:#fff;font-weight:700;font-size:16px;color:var(--teal-800);transition:all .15s}
+  .chip-opt input:checked+span{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+  .chip-opt small{font-weight:600;font-size:12.5px;opacity:.8}
+
+  .result{text-align:center;padding:18px 4px}
+  .result__icon{width:78px;height:78px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  .result__icon svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .result--ok .result__icon{background:var(--ok)}
   .result--info .result__icon{background:var(--gold-deep)}
   .result h3{margin-bottom:8px}
-  .result p{color:var(--muted);margin:0 auto 6px;max-width:380px}
-  .linkish{background:none;border:0;color:var(--teal-700);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin-top:12px}
-
+  .result p{color:var(--muted);margin:0 auto 6px;max-width:400px}
+  .linkish{background:none;border:0;color:var(--teal-700);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin-top:12px;min-height:44px}
   .closed-box{display:none}
   body.is-closed .closed-box{display:block}
   body.is-closed .forms{display:none}
 
-  .instructor{display:flex;flex-direction:column;gap:16px}
-  .badge-name{font-family:var(--display);font-size:clamp(34px,4vw,44px);color:var(--teal-900);line-height:1.05}
-  .badge-title{color:var(--teal-700);font-weight:700;font-size:19px}
-  .contact-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-  .chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;color:var(--teal-900);box-shadow:0 2px 10px -4px rgba(32,65,74,.3)}
-  .chip svg{width:20px;height:20px;fill:none;stroke:var(--teal-700);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .quote{border-inline-start:4px solid var(--gold);padding:4px 16px;margin:8px 0 0;font-size:20px;color:var(--ink)}
+  /* כרטיס המנחה */
+  .mentor{position:sticky;top:100px;background:linear-gradient(165deg,var(--teal-800),var(--teal-950));color:#fff;border-radius:28px;padding:36px 32px;overflow:hidden;box-shadow:var(--shadow)}
+  .mentor::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;inset-inline-start:-120px;bottom:-140px;border:40px solid rgba(243,201,141,.12)}
+  .mentor__logo{background:rgba(255,255,255,.95);border-radius:18px;padding:16px 18px;display:inline-block;margin-bottom:22px}
+  .mentor__logo img{height:76px;width:auto}
+  .mentor h3{font-size:30px}
+  .mentor .role{color:var(--peach);font-weight:700;margin-top:4px}
+  .mentor ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;position:relative;z-index:1}
+  .mentor li{display:flex;gap:12px;align-items:flex-start;color:#e2eeee}
+  .mentor li svg{flex:none;width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:4px}
 
-  footer{background:#fff;padding:30px 0;color:var(--muted);font-size:15px}
+  /* ---------- ייעוץ פרטני ---------- */
+  .consult{background:var(--teal-950);color:#fff;overflow:hidden}
+  .consult .h2{color:#fff}
+  .consult .lead{color:#bcd3d4}
+  .consult .eyebrow{color:var(--peach)}
+  .consult .eyebrow::before{background:var(--peach)}
+  .consult__bg{position:absolute;inset:0;pointer-events:none;opacity:.5}
+  .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:44px 0 46px}
+  .mode{position:relative;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:28px 24px;transition:background .25s,transform .25s}
+  .mode:hover{background:rgba(255,255,255,.1);transform:translateY(-4px)}
+  .mode svg{width:46px;height:46px;stroke:var(--peach);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:16px}
+  .mode h3{font-size:26px;color:#fff}
+  .mode p{margin:8px 0 0;color:#c7dbdc;font-size:17px}
+  .tag{position:absolute;top:18px;inset-inline-end:18px;font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px}
+  .tag--rec{background:var(--gold);color:#3b2a06}
+  .tag--less{background:rgba(255,255,255,.14);color:#dbe8e8}
+  .mode--less{opacity:.82}
+  .consult__grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:44px;align-items:start}
+  .how{list-style:none;padding:0;margin:0;display:grid;gap:22px;counter-reset:how}
+  .how li{position:relative;padding-inline-start:62px;color:#d8e6e6;font-size:18px}
+  .how li::before{counter-increment:how;content:counter(how);position:absolute;inset-inline-start:0;top:-2px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(243,201,141,.16);color:var(--peach);font-family:var(--display);font-size:22px}
+  .how b{display:block;color:#fff;font-size:20px;font-family:var(--display);font-weight:400}
+  .consult .card{color:var(--ink)}
+
+  /* ---------- שאלות ---------- */
+  .faq{max-width:820px;margin:40px auto 0;display:grid;gap:12px}
+  .faq details{background:var(--paper);border-radius:18px;box-shadow:var(--shadow-sm);overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;padding:20px 24px;font-weight:800;font-size:19px;color:var(--teal-900);display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;background:var(--teal-100);display:grid;place-items:center;font-size:22px;color:var(--teal-700);transition:transform .25s}
+  .faq details[open] summary::after{transform:rotate(45deg);background:var(--gold-soft);color:var(--gold-deep)}
+  .faq details p{margin:0;padding:0 24px 22px;color:var(--muted)}
+
+  /* ---------- סיום ---------- */
+  .final{background:linear-gradient(180deg,var(--cream) 0%,#efe2bd 100%);text-align:center;overflow:hidden}
+  .final .h2{max-width:760px;margin-inline:auto}
+  .final .cta-row{justify-content:center}
+  footer{background:var(--teal-950);color:#b8cdcf;padding:36px 0;font-size:15px}
   .footer__row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-  .partners{display:flex;align-items:center;gap:14px}
-  .partners img{height:62px;width:auto}
+  .partners{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:10px 16px}
+  .partners img{height:46px;width:auto}
 
   .sticky-cta{display:none}
 
-  @media (max-width:860px){
-    .learn,.facts{grid-template-columns:1fr}
-    .signup__grid{grid-template-columns:1fr;gap:28px}
-    .instructor{order:2}
-  }
+  /* חשיפה בגלילה */
+  .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  .rv-d1{transition-delay:.1s}.rv-d2{transition-delay:.2s}.rv-d3{transition-delay:.3s}
+
+  /* ---------- רספונסיביות ---------- */
   @media (max-width:1180px){
     .hero{display:block;min-height:0;background:linear-gradient(180deg,#f6eccf 0%,#ece5cb 100%)}
-    .hero__img{position:relative;top:auto;right:auto;width:100%;height:46svh;min-height:280px;max-height:520px;aspect-ratio:auto;object-position:74% 60%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
-    .hero::before{display:none}
-    .bsd{color:var(--teal-900)}
+    .hero__img{position:relative;top:auto;right:auto;width:100%;height:46svh;min-height:280px;max-height:540px;object-position:74% 60%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
     .logos{top:12px;left:12px;gap:9px;padding:7px 11px;border-radius:12px}
     .logos__inst{height:36px}
     .logos__partner{height:31px}
     .logos__partner--wide{height:26px}
     .hero h1{white-space:normal}
-    .hero__content{max-width:640px;margin-inline-start:0;padding:0 0 36px;margin-top:-30px;position:relative}
+    .hero__content{max-width:660px;margin-inline-start:0;padding:0 0 90px;margin-top:-30px;position:relative}
+    .nav{display:none}
+    .menu-btn{display:inline-flex;margin-inline-start:auto}
+    .topbar.open .nav{display:flex;position:absolute;top:68px;inset-inline:0;flex-direction:column;background:var(--paper);padding:10px 16px 16px;border-bottom:1px solid #e9e1cc;box-shadow:var(--shadow)}
+    .topbar.open .nav a{font-size:18px;padding:12px 14px}
+  }
+  @media (max-width:980px){
+    .facts-strip__in{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fs:nth-child(3){border-inline-start:0}
+    .fs:nth-child(n+3){border-top:1px solid #eee6d2}
+    .promises,.modes{grid-template-columns:1fr}
+    .fit,.signup__grid,.consult__grid{grid-template-columns:1fr;gap:34px}
+    .fit__visual{max-width:320px;order:-1}
+    .ticket{grid-template-columns:1fr}
+    .ticket__side::before{inset-block:auto;inset-block-start:-1px;inset-inline:22px;border-inline-start:0;border-top:3px dashed rgba(255,255,255,.35)}
+    .punch{display:none}
+    .mentor{position:relative;top:0;order:2}
   }
   @media (max-width:640px){
     body{font-size:17px}
-    section{padding:54px 0}
-    .opening{font-size:17px;padding:12px 16px}
+    section{padding:64px 0}
+    .ripple-band{padding:80px 0}
+    .facts-strip{margin-top:-46px}
+    .fs{padding:16px 14px;gap:10px}
+    .fs__ic{width:40px;height:40px;border-radius:12px}
+    .fs__ic svg{width:22px;height:22px}
+    .fs b{font-size:18px}
+    .fs span{font-size:13.5px}
+    .opening{font-size:16.5px;padding:12px 16px}
     .cta-row .btn{flex:1 1 100%}
-    .card{padding:24px 18px}
-    .sticky-cta{position:fixed;inset-inline:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;display:flex;transform:translateY(140%);transition:transform .3s ease}
+    .card{padding:26px 18px}
+    .ticket__main{padding:30px 22px}
+    .ticket__side{padding:34px 24px}
+    .rows{grid-template-columns:1fr}
+    .choice{grid-template-columns:1fr}
+    .two{grid-template-columns:1fr;gap:0}
+    .steps{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:26px}
+    .step:nth-child(odd){transform:none}
+    .path svg.line{display:none}
+    .step i{width:44px;font-size:15px}
+    .sticky-cta{position:fixed;inset-inline:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;transform:translateY(150%);transition:transform .3s ease}
     .sticky-cta.show{transform:none}
     .sticky-cta .btn{width:100%}
+    .topbar .btn--gold{display:none}
+    .menu-btn{margin-inline-start:auto}
   }
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}.tagline .ul path{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 
+<!-- ===== סרגל עליון ===== -->
+<div class="topbar" id="topbar">
+  <div class="wrap topbar__in">
+    <a class="topbar__logo" href="#top" aria-label="לראש העמוד"><img src="assets/logo-instructor.png" alt="חנה שרה מישקובסקי"></a>
+    <nav class="nav" id="nav" aria-label="ניווט">
+      <a href="#course">הקורס</a>
+      <a href="#journey">המסלול</a>
+      <a href="#details">פרטים ומחיר</a>
+      <a href="#consult" class="is-consult">ייעוץ פרטני</a>
+      <a href="#faq">שאלות</a>
+    </nav>
+    <a class="btn btn--gold btn--sm" href="#signup" data-open="register">להרשמה</a>
+    <button class="menu-btn" id="menuBtn" aria-label="תפריט" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div>
+
 <!-- ===== HERO ===== -->
-<header class="hero">
+<header class="hero" id="top">
   <video class="hero__img" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.jpg" aria-hidden="true">
     <source src="assets/hero.webm" type="video/webm">
     <source src="assets/hero.mp4" type="video/mp4">
@@ -194,8 +396,9 @@
   </div>
   <div class="wrap">
     <div class="hero__content">
+      <span class="kicker"><i></i>קבוצה חדשה נפתחת בקרית אתא</span>
       <h1>קורס הנחיית הורים</h1>
-      <p class="tagline">להוביל בנחת,<br>זה בטבע שלך!</p>
+      <p class="tagline">להוביל <span class="ul">בנחת,<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 30 3, 60 13, 117 5"/></svg></span><br>זה בטבע שלך!</p>
       <div class="opening">
         <b>נפתחת קבוצה חדשה מיד לאחר חנוכה</b><br>
         יום שלישי, ה' בטבת · 15/12 · בשעה 21:00
@@ -203,105 +406,199 @@
       </div>
       <div><span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">נותרו מקומות אחרונים!</span></span></div>
       <div class="cta-row">
-        <a class="btn btn--gold" href="#signup" data-open="register" id="heroRegister">להרשמה לקורס</a>
-        <a class="btn btn--ghost" href="#signup" data-open="callback">השאירי פרטים ונחזור אלייך</a>
+        <a class="btn btn--gold" href="#signup" data-open="register" id="heroRegister">להרשמה לקורס <span class="arr">←</span></a>
+        <a class="btn btn--line" href="#signup" data-open="callback">השאירי פרטים ונחזור אלייך</a>
       </div>
+      <a class="hero__consult" href="#consult">מחפשת ליווי אישי? לייעוץ הורי פרטני ←</a>
     </div>
   </div>
 </header>
 
+<!-- פס עובדות -->
+<div class="facts-strip">
+  <div class="wrap">
+    <div class="facts-strip__in rv">
+      <div class="fs"><div class="fs__ic"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13l-3-2-3 2-2-2-2 2-3-2-3 2z"/><path d="M8 9h8M8 13h5"/></svg></div><div><b>15 מפגשים</b><span>שבועיים, עד שעה וחצי</span></div></div>
+      <div class="fs"><div class="fs__ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div><div><b>ימי שלישי</b><span>בשעה 21:00</span></div></div>
+      <div class="fs"><div class="fs__ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><b>מרכז צעירים</b><span>קרית אתא</span></div></div>
+      <div class="fs fs--price"><div class="fs__ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><div><b>880 ₪</b><span>מחיר מסובסד</span></div></div>
+    </div>
+  </div>
+</div>
+
 <main>
-  <!-- ===== WHAT YOU'LL GAIN ===== -->
-  <section>
+  <!-- ===== מה מחכה לך ===== -->
+  <section id="course">
     <div class="wrap">
-      <span class="eyebrow">בקורס</span>
-      <h2 class="section-title">מה מחכה לך בקורס?</h2>
-      <div class="learn">
-        <article class="learn__card">
-          <div class="learn__verb">תכירי</div>
+      <div class="center rv">
+        <span class="eyebrow">בקורס</span>
+        <h2 class="h2">מה מחכה לך בקורס?</h2>
+        <p class="lead">שלושה שינויים שקטים, שמתחילים בך ומורגשים בכל הבית.</p>
+      </div>
+      <div class="promises">
+        <article class="promise rv rv-d1">
+          <svg class="promise__art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#e3eeee"/><path d="M40 16v8M40 56v8M16 40h8M56 40h8" stroke="#3f6670" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="40" r="15" fill="none" stroke="#3f6670" stroke-width="3"/><path d="M40 30l5 10-5 10-5-10z" fill="#e3a83a"/></svg>
+          <div class="promise__verb">תכירי</div>
           <p>ביכולת הטבועה בך להוביל בסמכות נעימה</p>
         </article>
-        <article class="learn__card">
-          <div class="learn__verb">תגלי</div>
+        <article class="promise rv rv-d2">
+          <svg class="promise__art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#fbefd2"/><circle cx="34" cy="36" r="13" fill="none" stroke="#3f6670" stroke-width="3"/><path d="M44 46l12 12" stroke="#3f6670" stroke-width="4" stroke-linecap="round"/><path d="M29 36a5 5 0 0 1 5-5" stroke="#e3a83a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+          <div class="promise__verb">תגלי</div>
           <p>סודות מאחורי התנהגות האהובים שלך</p>
         </article>
-        <article class="learn__card">
-          <div class="learn__verb">תביני</div>
+        <article class="promise rv rv-d3">
+          <svg class="promise__art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#f6dccb"/><path d="M40 58S22 47 22 34a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 13-18 24-18 24z" fill="none" stroke="#3f6670" stroke-width="3" stroke-linejoin="round"/><path d="M33 37l5 5 9-9" stroke="#e3a83a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          <div class="promise__verb">תביני</div>
           <p>כי את האמא הטובה והמדויקת עבור ילדייך!</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- ===== DETAILS ===== -->
-  <section class="details" id="details">
+  <!-- ===== פס אדוות ===== -->
+  <section class="ripple-band" aria-label="המסר שלנו">
+    <div class="ripples" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="wrap">
-      <h2 class="section-title">פרטי הקורס</h2>
-      <p class="lead">כל מה שצריך לדעת לפני ההרשמה.</p>
-      <div class="facts">
-        <div class="fact">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
-          <div><b>מתחילים ה' בטבת (15/12)</b><span>בימי שלישי בשעה 21:00</span></div>
+      <p class="big-quote rv">להוביל <em>בנחת,</em><br>זה בטבע שלך!</p>
+      <p class="quote-sub rv rv-d1">כמו הברווזה שמובילה את הברווזונים שלה בשקט ובביטחון, גם לך יש את מה שצריך כדי להוביל את הבית ברוגע.</p>
+    </div>
+  </section>
+
+  <!-- ===== למי מתאים ===== -->
+  <section id="fit">
+    <div class="wrap fit">
+      <div>
+        <div class="rv">
+          <span class="eyebrow">למי זה מתאים</span>
+          <h2 class="h2">הקורס הזה בשבילך, אם...</h2>
         </div>
-        <div class="fact">
-          <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-          <div><b>מרכז צעירים, קרית אתא</b><span>רח' מורדי הגטאות 24 · <a href="https://waze.com/ul?q=%D7%9E%D7%95%D7%A8%D7%93%D7%99%20%D7%94%D7%92%D7%98%D7%90%D7%95%D7%AA%2024%20%D7%A7%D7%A8%D7%99%D7%AA%20%D7%90%D7%AA%D7%90&navigate=yes" target="_blank" rel="noopener">ניווט בוויז</a></span></div>
-        </div>
-        <div class="fact">
-          <svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13l-3-2-3 2-2-2-2 2-3-2-3 2z"/><path d="M8 9h8M8 13h5"/></svg>
-          <div><b>15 מפגשים שבועיים</b><span>קבוצה קטנה ואינטימית</span></div>
-        </div>
-        <div class="fact">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>
-          <div><b>כל מפגש עד שעה וחצי</b><span>בשעות הערב, אחרי שהבית נרגע</span></div>
-        </div>
-        <div class="fact">
-          <svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
-          <div><b>מחיר מסובסד: 880 ₪</b><span>לכל הקורס, בסבסוד עיריית קרית אתא</span></div>
-        </div>
-        <div class="fact">
-          <svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.6 1 .6 2 0 3M12 2.5c-.6 1 .6 2 0 3"/></svg>
-          <div><b>כיבוד קל</b><span>בכל מפגש</span></div>
-        </div>
+        <ul class="fit__list" style="margin-top:28px">
+          <li class="rv"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>את רוצה יותר שקט ונחת בבית</li>
+          <li class="rv rv-d1"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>לפעמים מרגיש שהמילים נגמרות מול התנהגויות מאתגרות</li>
+          <li class="rv rv-d2"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>את רוצה להוביל בסמכות, בלי לצעוק ובלי לוותר</li>
+          <li class="rv rv-d3"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbefd2"/><path d="M9 15.5l4 4 8-9" stroke="#b9811a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>את מחפשת כלים מעשיים וקבוצה חמה ותומכת</li>
+        </ul>
       </div>
-      <div class="price-note">
-        <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-        <span>אין צורך לשלם באתר - התשלום יוסדר בשיחה טלפונית לאחר ההרשמה.</span>
+      <!-- איור: ברווזה וברווזונים על אדוות -->
+      <svg class="fit__visual rv" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="sun" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff6de"/><stop offset=".6" stop-color="#f7e3b4"/><stop offset="1" stop-color="#f3c98d"/></radialGradient>
+          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8a91"/><stop offset="1" stop-color="#20414a"/></linearGradient>
+          <clipPath id="circ"><circle cx="200" cy="200" r="190"/></clipPath>
+        </defs>
+        <g clip-path="url(#circ)">
+          <rect width="400" height="400" fill="url(#sun)"/>
+          <circle cx="270" cy="150" r="46" fill="#fff3d2" opacity=".9"/>
+          <rect y="235" width="400" height="165" fill="url(#water)"/>
+          <g fill="none" stroke="#f3c98d" stroke-opacity=".55" stroke-width="2"><ellipse cx="170" cy="282" rx="120" ry="14"/><ellipse cx="170" cy="300" rx="160" ry="20" stroke-opacity=".35"/><ellipse cx="170" cy="322" rx="200" ry="26" stroke-opacity=".2"/></g>
+          <!-- ברווזה -->
+          <g transform="translate(150 186)">
+            <ellipse cx="40" cy="96" rx="78" ry="10" fill="#16303a" opacity=".35"/>
+            <path d="M-30 70c0-30 30-46 70-42 32 3 58 22 54 46-4 22-40 28-74 26-34-2-50-10-50-30z" fill="#fffdf8"/>
+            <path d="M0 60c18-14 50-14 70 2" stroke="#e6dcc6" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M66 40c-4-30 4-56 24-58 18-2 26 18 20 32-5 10-18 14-22 30z" fill="#fffdf8"/>
+            <circle cx="98" cy="-4" r="3.4" fill="#16303a"/>
+            <path d="M108 4c10 0 20 4 22 10-8 3-18 2-24-2z" fill="#e3a83a"/>
+          </g>
+          <!-- ברווזונים -->
+          <g fill="#f3c98d" stroke="#b9811a" stroke-width="1.4">
+            <g transform="translate(108 262)"><ellipse cx="0" cy="8" rx="16" ry="11"/><circle cx="10" cy="-6" r="8"/><path d="M17-6l8 2-8 3z" fill="#e3a83a"/></g>
+            <g transform="translate(72 270)"><ellipse cx="0" cy="8" rx="15" ry="10"/><circle cx="9" cy="-5" r="7.5"/><path d="M15-5l8 2-8 3z" fill="#e3a83a"/></g>
+            <g transform="translate(38 278)"><ellipse cx="0" cy="8" rx="14" ry="10"/><circle cx="9" cy="-5" r="7"/><path d="M15-5l7 2-7 3z" fill="#e3a83a"/></g>
+          </g>
+        </g>
+        <circle cx="200" cy="200" r="190" fill="none" stroke="#e3a83a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===== המסלול ===== -->
+  <section class="journey" id="journey">
+    <div class="wrap">
+      <div class="center rv">
+        <span class="eyebrow">המסלול</span>
+        <h2 class="h2">15 מפגשים. צעד אחרי צעד.</h2>
+        <p class="lead">מפגש שבועי אחד, בכל יום שלישי בערב, אחרי שהבית נרגע. כל מפגש עד שעה וחצי, עם כיבוד קל.</p>
+      </div>
+      <div class="path rv rv-d1">
+        <svg class="line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 70 Q 120 10 220 60 T 420 60 T 620 60 T 820 60 T 990 50" fill="none" stroke="#bcd3d4" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <div class="steps" id="steps" aria-label="15 מפגשים"></div>
+      </div>
+      <div class="journey__legend rv rv-d2">
+        <span>פתיחה: <b>ה' בטבת · 15/12</b></span>
+        <span>מתי: <b>ימי שלישי, 21:00</b></span>
+        <span>משך: <b>עד שעה וחצי</b></span>
       </div>
     </div>
   </section>
 
-  <!-- ===== SIGNUP ===== -->
+  <!-- ===== פרטים ומחיר ===== -->
+  <section id="details" style="padding-top:40px">
+    <div class="wrap">
+      <div class="ticket rv">
+        <div class="ticket__main">
+          <span class="eyebrow">פרטי הקורס</span>
+          <h2 class="h2">כל מה שצריך לדעת</h2>
+          <div class="rows">
+            <div class="row"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><div><b>מתחילים ה' בטבת (15/12)</b><span>מיד לאחר חנוכה</span></div></div>
+            <div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><div><b>ימי שלישי, 21:00</b><span>כל מפגש עד שעה וחצי</span></div></div>
+            <div class="row"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>מרכז צעירים, קרית אתא</b><span>רח' מורדי הגטאות 24 · <a href="https://waze.com/ul?q=%D7%9E%D7%95%D7%A8%D7%93%D7%99%20%D7%94%D7%92%D7%98%D7%90%D7%95%D7%AA%2024%20%D7%A7%D7%A8%D7%99%D7%AA%20%D7%90%D7%AA%D7%90&navigate=yes" target="_blank" rel="noopener">ניווט בוויז</a></span></div></div>
+            <div class="row"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.6 1 .6 2 0 3M12 2.5c-.6 1 .6 2 0 3"/></svg><div><b>כיבוד קל</b><span>בכל מפגש</span></div></div>
+          </div>
+        </div>
+        <div class="ticket__side">
+          <span class="punch punch--t"></span><span class="punch punch--b"></span>
+          <span class="price-label">מחיר לכל הקורס</span>
+          <div class="price">880<small>₪</small></div>
+          <span class="price-note">מחיר מסובסד, בסבסוד עיריית קרית אתא</span>
+          <div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="seats-label">קבוצה קטנה ואינטימית - 15 מקומות בלבד</span>
+          <div class="pay-note"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>אין תשלום באתר. התשלום יוסדר בשיחה טלפונית לאחר ההרשמה.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== הרשמה ===== -->
   <section class="signup" id="signup">
     <div class="wrap signup__grid">
+      <aside class="mentor rv">
+        <div class="mentor__logo"><img src="assets/logo-instructor.png" alt="חנה שרה מישקובסקי"></div>
+        <h3>חנה שרה מישקובסקי</h3>
+        <div class="role">יועצת ומנחת הורים מוסמכת</div>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>קבוצה קטנה של עד 15 משתתפות</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>מחיר מסובסד בזכות עיריית קרית אתא</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>אין תשלום באתר - נחזור אלייך להסדרה</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>יש שאלה? בחרי "שיחה חוזרת" ונחזור אלייך</li>
+        </ul>
+      </aside>
 
-      <div class="instructor">
-        <span class="eyebrow" style="align-self:flex-start">המנחה</span>
-        <div>
-          <div class="badge-name">חנה שרה מישקובסקי</div>
-          <div class="badge-title">יועצת ומנחת הורים מוסמכת</div>
-        </div>
-        <p class="quote">להוביל בנחת, זה בטבע שלך!</p>
-        <p style="margin:0;color:var(--muted)">יש לך שאלה לפני שנרשמים? אפשר להשאיר פרטים ונחזור אלייך.</p>
-        <div><a class="chip" href="#signup" data-open="callback">השאירי פרטים לשיחה חוזרת</a></div>
-      </div>
+      <div class="rv rv-d1">
+        <span class="eyebrow">הרשמה</span>
+        <h2 class="h2" style="margin-bottom:22px">שמרי לך מקום בקבוצה</h2>
 
-      <div>
         <div class="card closed-box">
           <div class="result result--info">
             <div class="result__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
             <h3>ההרשמה לקבוצה זו נסגרה</h3>
-            <p>תודה על ההתעניינות! נשמח לראותך בקבוצות הבאות.</p>
+            <p>תודה על ההתעניינות! נשמח לראותך בקבוצות הבאות. בינתיים אפשר לפנות לייעוץ פרטני.</p>
+            <a class="btn btn--teal" href="#consult" style="margin-top:14px;width:auto">לייעוץ פרטני</a>
           </div>
         </div>
 
         <div class="forms">
-          <div class="tabs" role="tablist">
-            <button class="tab" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="true">הרשמה לקורס</button>
-            <button class="tab" role="tab" id="tab-callback" aria-controls="panel-callback" aria-selected="false">שיחה חוזרת</button>
+          <div class="choice" role="tablist" aria-label="מה תרצי לעשות?">
+            <button class="tab" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+              <span><b>הרשמה לקורס</b><span>שומרים לך מקום עכשיו</span></span>
+            </button>
+            <button class="tab" role="tab" id="tab-callback" aria-controls="panel-callback" aria-selected="false">
+              <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+              <span><b>שיחה חוזרת</b><span>רוצה לשמוע עוד לפני?</span></span>
+            </button>
           </div>
 
-          <!-- הרשמה -->
           <div class="card" id="panel-register" role="tabpanel" aria-labelledby="tab-register">
             <form id="registerForm" novalidate>
               <h3 id="regTitle">הרשמה לקורס</h3>
@@ -313,52 +610,183 @@
                 <input id="r-name" name="name" autocomplete="name" required maxlength="80">
                 <div class="err" data-for="name"></div>
               </div>
-              <div class="field">
-                <label for="r-phone">טלפון</label>
-                <input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="050-0000000">
-                <div class="err" data-for="phone"></div>
-              </div>
-              <div class="field">
-                <label for="r-email">כתובת מייל</label>
-                <input id="r-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="120" placeholder="name@example.com">
-                <div class="err" data-for="email"></div>
+              <div class="two">
+                <div class="field">
+                  <label for="r-phone">טלפון</label>
+                  <input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="050-0000000">
+                  <div class="err" data-for="phone"></div>
+                </div>
+                <div class="field">
+                  <label for="r-email">כתובת מייל</label>
+                  <input id="r-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="120" placeholder="name@example.com">
+                  <div class="err" data-for="email"></div>
+                </div>
               </div>
               <div class="hp" aria-hidden="true"><label>אתר <input name="website" tabindex="-1" autocomplete="off"></label></div>
-              <label class="consent">
-                <input type="checkbox" name="consent">
-                <span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לקורס בלבד ולא יועברו לגורם אחר.</span>
-              </label>
-              <div class="err" data-for="consent" style="margin:-12px 0 14px"></div>
-              <button class="btn btn--gold" type="submit"><span class="spinner"></span><span class="btn-label" id="regBtn">להרשמה לקורס</span></button>
+              <label class="consent"><input type="checkbox" name="consent"><span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לקורס בלבד ולא יועברו לגורם אחר.</span></label>
+              <div class="err" data-for="consent" style="margin:-10px 0 14px"></div>
+              <button class="btn btn--gold" type="submit"><span class="spinner"></span><span id="regBtn">שמרו לי מקום בקורס</span></button>
             </form>
           </div>
 
-          <!-- שיחה חוזרת -->
           <div class="card" id="panel-callback" role="tabpanel" aria-labelledby="tab-callback" hidden>
             <form id="callbackForm" novalidate>
               <h3>השאירי פרטים ונחזור אלייך</h3>
-              <p class="sub">רוצה לשמוע עוד לפני שנרשמים? נשמח לחזור אלייך טלפונית.</p>
+              <p class="sub">רוצה לשמוע עוד לפני שנרשמים? נשמח לחזור אלייך טלפונית ולענות על כל שאלה.</p>
               <div class="form-error" role="alert"></div>
-              <div class="field">
-                <label for="c-name">שם</label>
-                <input id="c-name" name="name" autocomplete="name" required maxlength="80">
-                <div class="err" data-for="name"></div>
-              </div>
-              <div class="field">
-                <label for="c-phone">טלפון</label>
-                <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="050-0000000">
-                <div class="err" data-for="phone"></div>
+              <div class="two">
+                <div class="field">
+                  <label for="c-name">שם</label>
+                  <input id="c-name" name="name" autocomplete="name" required maxlength="80">
+                  <div class="err" data-for="name"></div>
+                </div>
+                <div class="field">
+                  <label for="c-phone">טלפון</label>
+                  <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="050-0000000">
+                  <div class="err" data-for="phone"></div>
+                </div>
               </div>
               <div class="hp" aria-hidden="true"><label>אתר <input name="website" tabindex="-1" autocomplete="off"></label></div>
-              <label class="consent">
-                <input type="checkbox" name="consent">
-                <span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לקורס בלבד ולא יועברו לגורם אחר.</span>
-              </label>
-              <div class="err" data-for="consent" style="margin:-12px 0 14px"></div>
-              <button class="btn btn--gold" type="submit"><span class="spinner"></span><span class="btn-label">שליחת פרטים</span></button>
+              <label class="consent"><input type="checkbox" name="consent"><span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לקורס בלבד ולא יועברו לגורם אחר.</span></label>
+              <div class="err" data-for="consent" style="margin:-10px 0 14px"></div>
+              <button class="btn btn--teal" type="submit"><span class="spinner"></span><span>חזרו אליי</span></button>
             </form>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ייעוץ פרטני ===== -->
+  <section class="consult" id="consult">
+    <svg class="consult__bg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#f3c98d" stroke-opacity=".18"><ellipse cx="1050" cy="80" rx="260" ry="60"/><ellipse cx="1050" cy="80" rx="380" ry="90"/><ellipse cx="1050" cy="80" rx="520" ry="125"/><ellipse cx="120" cy="560" rx="240" ry="55"/><ellipse cx="120" cy="560" rx="360" ry="85"/></g></svg>
+    <div class="wrap" style="position:relative">
+      <div class="rv">
+        <span class="eyebrow">ייעוץ פרטני</span>
+        <h2 class="h2">ליווי אישי, רק בשבילך</h2>
+        <p class="lead">לפעמים צריך מקום שקט לדבר בו על מה שקורה דווקא אצלך בבית. בייעוץ הורי פרטני נפגשים אחד על אחד עם חנה שרה, ובונים יחד דרך שמתאימה בדיוק לך ולילדייך.</p>
+      </div>
+
+      <div class="modes">
+        <article class="mode rv rv-d1">
+          <span class="tag tag--rec">מומלץ</span>
+          <svg viewBox="0 0 48 48"><circle cx="17" cy="16" r="6"/><circle cx="31" cy="16" r="6"/><path d="M6 38c0-7 5-12 11-12s11 5 11 12M20 38c0-7 5-12 11-12s11 5 11 12"/></svg>
+          <h3>פגישה פרונטלית</h3>
+          <p>פנים אל פנים, באווירה אישית ושקטה.</p>
+        </article>
+        <article class="mode rv rv-d2">
+          <span class="tag tag--rec">מומלץ</span>
+          <svg viewBox="0 0 48 48"><rect x="5" y="12" width="28" height="24" rx="5"/><path d="M33 21l10-6v18l-10-6z"/></svg>
+          <h3>פגישה בזום</h3>
+          <p>מכל מקום, בלי לצאת מהבית ובלי לחפש סידור.</p>
+        </article>
+        <article class="mode mode--less rv rv-d3">
+          <span class="tag tag--less">פחות מומלץ</span>
+          <svg viewBox="0 0 48 48"><path d="M42 33.8v6a4 4 0 0 1-4.4 4 39.6 39.6 0 0 1-17.2-6.2 39 39 0 0 1-12-12A39.6 39.6 0 0 1 2.2 8.4 4 4 0 0 1 6.2 4h6a4 4 0 0 1 4 3.4c.2 1.8.8 3.6 1.4 5.4a4 4 0 0 1-1 4.2L14 19.6a32 32 0 0 0 12 12l2.6-2.6a4 4 0 0 1 4.2-.8c1.8.6 3.6 1.2 5.4 1.4a4 4 0 0 1 3.8 4.2z"/></svg>
+          <h3>שיחת טלפון</h3>
+          <p>אפשרות נוספת למי שזה הכי נוח לה.</p>
+        </article>
+      </div>
+
+      <div class="consult__grid">
+        <div class="rv">
+          <h3 class="h2" style="font-size:clamp(28px,3vw,36px);margin-bottom:26px">איך זה עובד?</h3>
+          <ol class="how">
+            <li><b>משאירים פרטים</b>ממלאים את הטופס ובוחרים איך ומתי נוח לך להיפגש.</li>
+            <li><b>חוזרים אלייך</b>חנה שרה חוזרת אלייך לתאם יחד תאריך ושעה.</li>
+            <li><b>נפגשים</b>שיחה אישית ממוקדת, בדיוק במה שמעסיק אותך.</li>
+          </ol>
+        </div>
+
+        <div class="card rv rv-d1" id="panel-consult">
+          <form id="consultForm" novalidate>
+            <h3>בקשה לייעוץ פרטני</h3>
+            <p class="sub">השאירי פרטים ונחזור אלייך לתאם את המועד הנוח לך.</p>
+            <div class="form-error" role="alert"></div>
+            <div class="two">
+              <div class="field">
+                <label for="k-name">שם</label>
+                <input id="k-name" name="name" autocomplete="name" required maxlength="80">
+                <div class="err" data-for="name"></div>
+              </div>
+              <div class="field">
+                <label for="k-phone">טלפון</label>
+                <input id="k-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="050-0000000">
+                <div class="err" data-for="phone"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="k-email">כתובת מייל <span class="opt">(לא חובה - לקבלת אישור)</span></label>
+              <input id="k-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com">
+              <div class="err" data-for="email"></div>
+            </div>
+            <div class="field" role="radiogroup" aria-labelledby="k-mode-l">
+              <span class="label" id="k-mode-l">איך תעדיפי להיפגש?</span>
+              <div class="chips">
+                <label class="chip-opt"><input type="radio" name="mode" value="frontal"><span>פרונטלי</span></label>
+                <label class="chip-opt"><input type="radio" name="mode" value="zoom"><span>זום</span></label>
+                <label class="chip-opt"><input type="radio" name="mode" value="phone"><span>טלפון <small>(פחות מומלץ)</small></span></label>
+              </div>
+              <div class="err" data-for="mode"></div>
+            </div>
+            <div class="field">
+              <span class="label">באילו ימים נוח לך? <span class="opt">(אפשר כמה)</span></span>
+              <div class="chips">
+                <label class="chip-opt"><input type="checkbox" name="days" value="ראשון"><span>ראשון</span></label>
+                <label class="chip-opt"><input type="checkbox" name="days" value="שני"><span>שני</span></label>
+                <label class="chip-opt"><input type="checkbox" name="days" value="שלישי"><span>שלישי</span></label>
+                <label class="chip-opt"><input type="checkbox" name="days" value="רביעי"><span>רביעי</span></label>
+                <label class="chip-opt"><input type="checkbox" name="days" value="חמישי"><span>חמישי</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label">ובאיזו שעה? <span class="opt">(אפשר כמה)</span></span>
+              <div class="chips">
+                <label class="chip-opt"><input type="checkbox" name="times" value="בוקר"><span>בוקר</span></label>
+                <label class="chip-opt"><input type="checkbox" name="times" value="צהריים"><span>צהריים</span></label>
+                <label class="chip-opt"><input type="checkbox" name="times" value="ערב"><span>ערב</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="k-notes">משהו שתרצי שנדע מראש? <span class="opt">(לא חובה)</span></label>
+              <textarea id="k-notes" name="notes" maxlength="600"></textarea>
+            </div>
+            <div class="hp" aria-hidden="true"><label>אתר <input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <label class="consent"><input type="checkbox" name="consent"><span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לייעוץ בלבד ולא יועברו לגורם אחר.</span></label>
+            <div class="err" data-for="consent" style="margin:-10px 0 14px"></div>
+            <button class="btn btn--gold" type="submit"><span class="spinner"></span><span>שליחת בקשה לייעוץ</span></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== שאלות ===== -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="center rv">
+        <span class="eyebrow">שאלות נפוצות</span>
+        <h2 class="h2">יש לך שאלה?</h2>
+      </div>
+      <div class="faq">
+        <details class="rv"><summary>איך משלמים על הקורס?</summary><p>אין תשלום באתר. אחרי ההרשמה נחזור אלייך בטלפון, ונסדיר את התשלום בשיחה. המחיר לכל הקורס הוא 880 ₪, מחיר מסובסד בזכות עיריית קרית אתא.</p></details>
+        <details class="rv"><summary>מה קורה אם הקבוצה כבר מלאה?</summary><p>אפשר להצטרף לרשימת ההמתנה דרך אותו טופס. אם יתפנה מקום, ניצור איתך קשר מיד לפי הסדר.</p></details>
+        <details class="rv"><summary>איפה ומתי מתקיים הקורס?</summary><p>במרכז צעירים, רח' מורדי הגטאות 24 בקרית אתא, בימי שלישי בשעה 21:00. הקורס כולל 15 מפגשים שבועיים, כל מפגש עד שעה וחצי, ונפתח ב-ה' בטבת (15/12).</p></details>
+        <details class="rv"><summary>אפשר לשאול שאלות לפני שנרשמים?</summary><p>בטח. בחרי באפשרות "שיחה חוזרת" בטופס ההרשמה, השאירי שם וטלפון, ונחזור אלייך.</p></details>
+        <details class="rv"><summary>יש גם ייעוץ אישי, לא בקבוצה?</summary><p>כן. אפשר לקבוע ייעוץ הורי פרטני, פנים אל פנים, בזום או בטלפון. משאירים פרטים בחלק של הייעוץ הפרטני, ונחזור אלייך לתאם מועד.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== קריאה אחרונה ===== -->
+  <section class="final">
+    <div class="ripples" aria-hidden="true"><span style="border-color:rgba(185,129,26,.35)"></span><span style="border-color:rgba(185,129,26,.35)"></span><span style="border-color:rgba(185,129,26,.35)"></span></div>
+    <div class="wrap" style="position:relative">
+      <h2 class="h2 rv">הצעד הראשון אל בית רגוע יותר מתחיל כאן</h2>
+      <p class="lead rv rv-d1" style="margin-inline:auto">המקומות בקבוצה מוגבלים. שמרי לך מקום עוד היום.</p>
+      <div class="cta-row rv rv-d2">
+        <a class="btn btn--gold" href="#signup" data-open="register" id="finalRegister">להרשמה לקורס <span class="arr">←</span></a>
+        <a class="btn btn--line" href="#consult">לייעוץ פרטני</a>
       </div>
     </div>
   </section>
@@ -368,22 +796,35 @@
   <div class="wrap footer__row">
     <div class="partners">
       <img src="assets/logo-rashut.png" alt="הרשות הלאומית לביטחון קהילתי">
-      <div>בשיתוף מרכז צעירים קרית אתא<br>והרשות הלאומית לביטחון קהילתי</div>
+      <img src="assets/logo-merkaz.png" alt="מרכז צעירים" style="height:36px">
     </div>
-    <div>הפרטים שנמסרים באתר נשמרים באופן מאובטח ודיסקרטי.</div>
+    <div>חנה שרה מישקובסקי · יועצת ומנחת הורים מוסמכת<br>הפרטים שנמסרים באתר נשמרים באופן מאובטח ודיסקרטי.</div>
   </div>
 </footer>
 
 <div class="sticky-cta" id="stickyCta"><a class="btn btn--gold" href="#signup" data-open="register" id="stickyBtn">להרשמה לקורס</a></div>
 
 <script>
-(() => {
+{
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const loadedAt = Date.now();
   let state = 'open';
 
-  // ----- טאבים -----
+  // ----- 15 מפגשים -----
+  $('#steps').innerHTML = Array.from({ length: 15 }, (_, i) =>
+    `<div class="step${i === 14 ? ' last' : ''}"><i>${i + 1}</i></div>`).join('');
+
+  // ----- סרגל עליון ותפריט -----
+  const topbar = $('#topbar');
+  const menuBtn = $('#menuBtn');
+  menuBtn.addEventListener('click', () => {
+    const open = topbar.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  $$('#nav a').forEach(a => a.addEventListener('click', () => { topbar.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }));
+
+  // ----- טאבים: הרשמה / שיחה חוזרת -----
   function openTab(which) {
     $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.id === 'tab-' + which)));
     $('#panel-register').hidden = which !== 'register';
@@ -393,11 +834,15 @@
   $$('[data-open]').forEach(a => a.addEventListener('click', () => openTab(a.dataset.open)));
 
   // ----- מצב ההרשמה -----
+  function setRegisterLabels(text) {
+    ['#heroRegister', '#finalRegister'].forEach(s => { const el = $(s); if (el) el.firstChild.textContent = text + ' '; });
+    $('#stickyBtn').textContent = text;
+  }
   function applyState(s) {
     state = s;
     const pill = $('#statusPill');
     pill.classList.remove('show');
-    if (s === 'closed') { document.body.classList.add('is-closed'); $('#heroRegister').textContent = 'ההרשמה נסגרה'; $('#stickyBtn').textContent = 'ההרשמה נסגרה'; return; }
+    if (s === 'closed') { document.body.classList.add('is-closed'); setRegisterLabels('ההרשמה נסגרה'); return; }
     if (s === 'last') { $('#statusText').textContent = 'נותרו מקומות אחרונים!'; pill.classList.add('show'); }
     if (s === 'full') {
       $('#statusText').textContent = 'הקבוצה מלאה - אפשר להצטרף לרשימת ההמתנה';
@@ -406,13 +851,12 @@
       $('#regTitle').textContent = 'הצטרפות לרשימת ההמתנה';
       $('#regSub').textContent = 'מלאי את הפרטים ונעדכן אותך אם יתפנה מקום.';
       $('#regBtn').textContent = 'הצטרפות לרשימת ההמתנה';
-      $('#heroRegister').textContent = 'הצטרפות לרשימת ההמתנה';
-      $('#stickyBtn').textContent = 'הצטרפות לרשימת ההמתנה';
+      setRegisterLabels('הצטרפות לרשימת ההמתנה');
     }
   }
   fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(d => applyState(d.state || 'open')).catch(() => {});
 
-  // ----- ולידציה בצד הלקוח -----
+  // ----- ולידציה -----
   const phoneOk = v => { let d = v.replace(/[^\d+]/g, ''); if (d.startsWith('+972')) d = '0' + d.slice(4); d = d.replace(/\D/g, ''); return /^0(5\d{8}|7\d{8}|[23489]\d{7})$/.test(d); };
   const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
@@ -421,26 +865,33 @@
     const f = form.elements;
     if (f.name.value.trim().length < 2) errs.name = 'נא למלא שם';
     if (!phoneOk(f.phone.value)) errs.phone = 'מספר הטלפון אינו תקין';
-    if (f.email && !emailOk(f.email.value)) errs.email = 'כתובת המייל אינה תקינה';
+    if (f.email) {
+      const v = f.email.value.trim();
+      if ((f.email.required || v) && !emailOk(v)) errs.email = 'כתובת המייל אינה תקינה';
+    }
+    if (form.id === 'consultForm' && !form.querySelector('input[name=mode]:checked')) errs.mode = 'נא לבחור איך תעדיפי להיפגש';
     if (!f.consent.checked) errs.consent = 'יש לאשר כדי להמשיך';
     return errs;
   }
   function showErrors(form, errs) {
     $$('.err', form).forEach(e => e.textContent = errs[e.dataset.for] || '');
-    $$('input', form).forEach(i => i.name && i.setAttribute('aria-invalid', errs[i.name] ? 'true' : 'false'));
+    $$('input[name=name],input[name=phone],input[name=email]', form).forEach(i => i.setAttribute('aria-invalid', errs[i.name] ? 'true' : 'false'));
     const first = Object.keys(errs)[0];
-    if (first) form.elements[first]?.focus();
+    if (first) { const el = form.querySelector(`[name="${first}"]`); el?.focus(); }
   }
   function formError(form, msg) { const box = $('.form-error', form); box.textContent = msg || ''; box.classList.toggle('show', !!msg); }
 
-  const icon = { ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>' };
+  const icon = {
+    ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>',
+  };
   function showResult(card, kind, title, text, again) {
     card.innerHTML = `<div class="result result--${kind}"><div class="result__icon">${icon[kind]}</div><h3>${title}</h3><p>${text}</p>${again ? '<button class="linkish" type="button">חזרה לטופס</button>' : ''}</div>`;
     if (again) $('.linkish', card).addEventListener('click', () => location.reload());
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  async function submit(form, url, onDone) {
+  async function submit(form, url, extra, onDone) {
     formError(form, '');
     const errs = validate(form);
     showErrors(form, errs);
@@ -448,7 +899,7 @@
     const btn = $('button[type=submit]', form);
     btn.disabled = true; btn.classList.add('loading');
     const f = form.elements;
-    const payload = { name: f.name.value, phone: f.phone.value, consent: f.consent.checked, website: f.website.value, t: loadedAt };
+    const payload = { name: f.name.value, phone: f.phone.value, consent: f.consent.checked, website: f.website.value, t: loadedAt, ...extra() };
     if (f.email) payload.email = f.email.value;
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -464,11 +915,12 @@
       btn.disabled = false; btn.classList.remove('loading');
     }
   }
+  const none = () => ({});
 
   $('#registerForm').addEventListener('submit', e => {
     e.preventDefault();
     const card = $('#panel-register');
-    submit(e.target, '/api/register', code => {
+    submit(e.target, '/api/register', none, code => {
       if (code === 'OK') showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.');
       else if (code === 'WAITLIST') showResult(card, 'info', 'נרשמת לרשימת ההמתנה', 'כל המקומות בקבוצה תפוסים. אם יתפנה מקום ניצור איתך קשר מיד. שלחנו לך מייל אישור.');
       else if (code === 'DUPLICATE') showResult(card, 'info', 'כבר נרשמת לקורס', 'כתובת המייל הזו כבר רשומה לקורס, ואין צורך להירשם שוב.', true);
@@ -478,19 +930,45 @@
 
   $('#callbackForm').addEventListener('submit', e => {
     e.preventDefault();
-    submit(e.target, '/api/callback', () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם.'));
+    submit(e.target, '/api/callback', none, () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם.'));
   });
 
-  // כפתור הרשמה צף במובייל - מופיע אחרי גלילה מה-Hero ונעלם ליד הטפסים
+  $('#consultForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target;
+    const extra = () => ({
+      mode: form.querySelector('input[name=mode]:checked')?.value || '',
+      days: $$('input[name=days]:checked', form).map(i => i.value),
+      times: $$('input[name=times]:checked', form).map(i => i.value),
+      notes: form.elements.notes.value,
+    });
+    submit(form, '/api/consult', extra, () => showResult($('#panel-consult'), 'ok', 'הבקשה התקבלה!', 'תודה! נחזור אלייך בהקדם כדי לתאם יחד את המועד הנוח לך.'));
+  });
+
+  // ----- אנימציות גלילה, סרגל עליון וכפתור צף -----
+  const reveal = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); reveal.unobserve(en.target); }
+  }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  $$('.rv').forEach(el => reveal.observe(el));
+
   const sticky = $('#stickyCta');
-  const io = new IntersectionObserver(entries => {
-    const vis = Object.fromEntries(entries.map(e => [e.target.id || e.target.tagName, e.isIntersecting]));
-    if ('HEADER' in vis) sticky.dataset.hero = vis.HEADER;
-    if ('signup' in vis) sticky.dataset.signup = vis.signup;
-    sticky.classList.toggle('show', sticky.dataset.hero === 'false' && sticky.dataset.signup !== 'true' && state !== 'closed');
-  }, { threshold: 0.05 });
-  io.observe($('.hero')); io.observe($('#signup'));
-})();
+  const vis = { hero: true, signup: false, consult: false };
+  const watch = new IntersectionObserver(entries => {
+    entries.forEach(en => { vis[en.target.dataset.w] = en.isIntersecting; });
+    topbar.classList.toggle('show', !vis.hero);
+    if (vis.hero) topbar.classList.remove('open');
+    sticky.classList.toggle('show', !vis.hero && !vis.signup && !vis.consult && state !== 'closed');
+  }, { threshold: 0.04 });
+  [['.hero', 'hero'], ['#signup', 'signup'], ['#consult', 'consult']].forEach(([s, k]) => { const el = $(s); el.dataset.w = k; watch.observe(el); });
+
+  // השלבים "נדלקים" אחד אחרי השני
+  const stepsObs = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) return;
+    $$('.step').forEach((s, i) => setTimeout(() => s.classList.add('on'), 90 * i));
+    stepsObs.disconnect();
+  }, { threshold: 0.4 });
+  stepsObs.observe($('#steps'));
+}
 </script>
 </body>
 </html>

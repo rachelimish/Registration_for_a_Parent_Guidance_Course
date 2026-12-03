@@ -36,6 +36,7 @@ export const KEYS = {
   registrations: 'course:registrations', // נרשמות (Hash: מייל -> פרטים)
   waitlist: 'course:waitlist',           // רשימת המתנה (Hash: מייל -> פרטים)
   callbacks: 'course:callbacks',         // בקשות לשיחה חוזרת (List)
+  consultations: 'course:consultations', // בקשות לייעוץ פרטני (List)
 };
 
 export function isClosed(now = Date.now()) {
