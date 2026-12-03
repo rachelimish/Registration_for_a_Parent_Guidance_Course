@@ -8,5 +8,8 @@
   },
   "dependencies": {
     "nodemailer": "^6.9.16"
+  },
+  "scripts": {
+    "build": "node scripts/site-url.mjs"
   }
 }

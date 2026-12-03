@@ -6,6 +6,17 @@
 <title>קורס הנחיית הורים | להוביל בנחת, זה בטבע שלך!</title>
 <meta name="description" content="קורס הנחיית הורים עם חנה שרה מישקובסקי, יועצת ומנחת הורים מוסמכת. 15 מפגשים שבועיים במרכז צעירים קרית אתא. מחיר מסובסד 880 ₪. ייעוץ הורי פרטני בזום, פרונטלי או בטלפון.">
 <meta name="theme-color" content="#20414a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="חנה שרה מישקובסקי - הנחיית הורים">
+<meta property="og:title" content="קורס הנחיית הורים | להוביל בנחת, זה בטבע שלך!">
+<meta property="og:description" content="קבוצה חדשה נפתחת בקרית אתא ב-15/12 · 15 מפגשים · מחיר מסובסד 880 ש״ח · מספר המקומות מוגבל">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="קורס הנחיית הורים - להוביל בנחת, זה בטבע שלך! ברווזה וברווזונים על המים">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2320414a'/%3E%3Cellipse cx='35' cy='41' rx='17' ry='10' fill='%23f6cf5c'/%3E%3Ccircle cx='24' cy='26' r='9' fill='%23f6cf5c'/%3E%3Ccircle cx='22' cy='24' r='1.8' fill='%2320414a'/%3E%3Cpath d='M15 27l-7 2 7 3z' fill='%23e3893a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -347,6 +358,42 @@
 
   .sticky-cta{display:none}
 
+  /* ---------- אחרי הרשמה: יומן, שיתוף וחגיגה ---------- */
+  .after{display:grid;gap:10px;margin:22px auto 0;max-width:360px}
+  .after .btn{width:100%}
+  .after__label{font-size:15px;color:var(--muted);font-weight:700;margin-top:6px}
+  .btn--wa{--sweep:#1c7a4f;background:#25a061;color:#fff;box-shadow:0 12px 24px -14px rgba(37,160,97,.9)}
+  .btn--wa svg{width:20px;height:20px;fill:currentColor}
+  .party{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+  .party span{position:absolute;bottom:-60px;width:44px;height:38px;animation:hop var(--d,2.4s) cubic-bezier(.25,.6,.35,1) forwards}
+  .party svg{width:100%;height:100%}
+  @keyframes hop{0%{transform:translate(0,0) rotate(0)}45%{transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{transform:translate(calc(var(--x) * 1.6),40px) rotate(calc(var(--r) * 2))}}
+
+  /* ---------- נגישות ---------- */
+  .skip{position:absolute;top:-60px;right:16px;z-index:100;background:var(--teal-900);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;transition:top .2s}
+  .skip:focus{top:12px}
+  .a11y-btn{position:fixed;left:16px;bottom:16px;z-index:45;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;background:var(--teal-900);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .2s,background .2s}
+  .a11y-btn:hover{background:var(--teal-700);transform:scale(1.06)}
+  .a11y-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .a11y-btn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .a11y-panel{position:fixed;left:16px;bottom:80px;z-index:46;width:min(300px,calc(100vw - 32px));background:var(--paper);border-radius:20px;box-shadow:0 30px 60px -20px rgba(22,48,58,.55);padding:18px;border:1px solid #e6dcc6}
+  .a11y-panel h2{font-family:var(--display);font-size:22px;color:var(--teal-900);margin:0 0 12px}
+  .a11y-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .a11y-grid button{font:inherit;font-weight:700;font-size:15px;min-height:48px;border-radius:12px;border:1.5px solid #ddd5c1;background:#fff;color:var(--teal-900);cursor:pointer;padding:6px 8px;transition:all .2s}
+  .a11y-grid button:hover{border-color:var(--teal-500);background:var(--teal-100)}
+  .a11y-grid button[aria-pressed="true"]{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+  .a11y-grid .wide{grid-column:1/-1}
+  .a11y-panel a{display:block;margin-top:12px;text-align:center;font-weight:700;color:var(--teal-700)}
+  html{--z:1}
+  html[data-zoom] .hero,html[data-zoom] .facts-strip,html[data-zoom] main,html[data-zoom] footer{zoom:var(--z)}
+  html.a11y-contrast{--muted:#24363b;--teal-200:#e8f1f1}
+  html.a11y-contrast .hero,html.a11y-contrast .facts-strip,html.a11y-contrast main,html.a11y-contrast footer{filter:contrast(1.25) saturate(1.1)}
+  html.a11y-links a,html.a11y-links button,html.a11y-links summary,html.a11y-links .chip-opt span{outline:2px dashed var(--gold-deep)!important;outline-offset:2px;text-decoration:underline}
+  html.a11y-still *,html.a11y-still *::before,html.a11y-still *::after{animation:none!important;transition:none!important}
+  html.a11y-still .rv{opacity:1;transform:none}
+  html.a11y-font{--display:'Assistant',Arial,sans-serif;--quote:'Assistant',Arial,sans-serif;--hand:'Assistant',Arial,sans-serif}
+  html.a11y-font body{letter-spacing:.01em}
+
   /* ---------- טאצ' בעבודת יד ---------- */
   /* מרקם נייר עדין */
   body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.06;mix-blend-mode:multiply;
@@ -441,6 +488,8 @@
     .sticky-cta .btn{width:100%}
     .walker,.note--price{display:none}
     .note--hero{display:none}
+    .a11y-btn{bottom:84px;width:46px;height:46px}
+    .a11y-panel{bottom:140px}
     .kicker{font-size:13.5px;padding:6px 12px}
     .trio{gap:10px}
     .trio p{font-size:15.5px}
@@ -451,6 +500,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">דלגי לתוכן העיקרי</a>
 
 <!-- ===== סרגל עליון ===== -->
 <div class="topbar" id="topbar">
@@ -517,7 +567,7 @@
   </div>
 </div>
 
-<main>
+<main id="main" tabindex="-1">
   <!-- ===== כאבים + נדנדה ===== -->
   <section id="pains">
     <div class="wrap pains">
@@ -857,9 +907,24 @@
       <img src="assets/logo-rashut.png" alt="הרשות הלאומית לביטחון קהילתי">
       <img src="assets/logo-merkaz.png" alt="מרכז צעירים" style="height:36px">
     </div>
-    <div>חנה שרה מישקובסקי · יועצת ומנחת הורים מוסמכת<br>הפרטים שנמסרים באתר נשמרים באופן מאובטח ודיסקרטי.</div>
+    <div>חנה שרה מישקובסקי · יועצת ומנחת הורים מוסמכת<br>הפרטים שנמסרים באתר נשמרים באופן מאובטח ודיסקרטי. · <a href="accessibility.html" style="color:#f3c98d">הצהרת נגישות</a></div>
   </div>
 </footer>
+
+<button class="a11y-btn" id="a11yBtn" aria-label="תפריט נגישות" aria-expanded="false" aria-controls="a11yPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5m0 0l-3.5 6.5M12 15l3.5 6.5"/></svg></button>
+<div class="a11y-panel" id="a11yPanel" role="dialog" aria-label="תפריט נגישות" hidden>
+  <h2>נגישות</h2>
+  <div class="a11y-grid">
+    <button type="button" data-a="zoom-in">הגדלת טקסט +</button>
+    <button type="button" data-a="zoom-out">הקטנת טקסט −</button>
+    <button type="button" data-a="contrast" aria-pressed="false">ניגודיות גבוהה</button>
+    <button type="button" data-a="links" aria-pressed="false">הדגשת קישורים</button>
+    <button type="button" data-a="still" aria-pressed="false">עצירת אנימציות</button>
+    <button type="button" data-a="font" aria-pressed="false">גופן קריא</button>
+    <button type="button" data-a="reset" class="wide">איפוס הגדרות</button>
+  </div>
+  <a href="accessibility.html">הצהרת נגישות</a>
+</div>
 
 <div class="sticky-cta" id="stickyCta"><a class="btn btn--gold" href="#signup" data-open="register" id="stickyBtn">להרשמה לקורס</a></div>
 
@@ -955,8 +1020,8 @@
     ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>',
   };
-  function showResult(card, kind, title, text, again) {
-    card.innerHTML = `<div class="result result--${kind}"><div class="result__icon">${icon[kind]}</div><h3>${title}</h3><p>${text}</p>${again ? '<button class="linkish" type="button">חזרה לטופס</button>' : ''}</div>`;
+  function showResult(card, kind, title, text, again, extra = '') {
+    card.innerHTML = `<div class="result result--${kind}"><div class="result__icon">${icon[kind]}</div><h3>${title}</h3><p>${text}</p>${extra}${again ? '<button class="linkish" type="button">חזרה לטופס</button>' : ''}</div>`;
     if (again) $('.linkish', card).addEventListener('click', () => location.reload());
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -987,11 +1052,62 @@
   }
   const none = () => ({});
 
+  // ----- אחרי הרשמה: הוספה ליומן, שיתוף וחגיגה -----
+  const EVENT = {
+    title: 'קורס הנחיית הורים - מפגש ראשון',
+    details: 'קורס הנחיית הורים עם חנה שרה מישקובסקי. 15 מפגשים בימי שלישי בשעה 21:00.',
+    location: 'מרכז צעירים, מורדי הגטאות 24, קרית אתא',
+    start: '20261215T190000Z', end: '20261215T203000Z', // 21:00-22:30 שעון ישראל
+  };
+  const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent(EVENT.title) + '&dates=' + EVENT.start + '/' + EVENT.end
+    + '&details=' + encodeURIComponent(EVENT.details) + '&location=' + encodeURIComponent(EVENT.location);
+  function downloadIcs() {
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//hanasara//course//HE', 'BEGIN:VEVENT',
+      'UID:course-2026-12-15@hanasara', 'DTSTAMP:' + EVENT.start, 'DTSTART:' + EVENT.start, 'DTEND:' + EVENT.end,
+      'SUMMARY:' + EVENT.title, 'DESCRIPTION:' + EVENT.details, 'LOCATION:' + EVENT.location.replace(/,/g, '\\,'),
+      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + EVENT.title, 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'kurs-hanhayat-horim.ics' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  const shareText = 'נרשמתי לקורס הנחיית הורים עם חנה שרה מישקובסקי בקרית אתא. קבוצה חדשה נפתחת ב-15/12 והמקומות מוגבלים - אולי תצטרפי גם את? ';
+  const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+  function afterRegisterHtml() {
+    const wa = 'https://wa.me/?text=' + encodeURIComponent(shareText + location.origin);
+    return `<div class="after">
+      <span class="after__label">שלא תשכחי:</span>
+      <a class="btn btn--teal btn--sm" href="${gcal}" target="_blank" rel="noopener">הוסיפי ליומן גוגל</a>
+      <button class="btn btn--line btn--sm" type="button" id="icsBtn">יומן אחר (אייפון / אאוטלוק)</button>
+      <span class="after__label">מכירה עוד אמא שזה בשבילה?</span>
+      <a class="btn btn--wa btn--sm" href="${wa}" target="_blank" rel="noopener">${WA} שתפי חברה בוואטסאפ</a>
+    </div>`;
+  }
+  const DUCKY = '<svg viewBox="0 0 40 34" aria-hidden="true"><ellipse cx="22" cy="24" rx="15" ry="9" fill="#f6cf5c"/><path d="M30 21c4-1 8 1 9 4-4 2-8 2-10 0z" fill="#efc04a"/><circle cx="13" cy="13" r="8" fill="#f6cf5c"/><circle cx="11" cy="11.5" r="1.4" fill="#22363b"/><path d="M5 13.5l-5 1.5 5 2z" fill="#e3893a"/></svg>';
+  function celebrate() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still')) return;
+    const box = document.createElement('div'); box.className = 'party'; box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 18; i++) {
+      const d = document.createElement('span');
+      const x = (Math.random() - .5) * 260, y = -(innerHeight * (.45 + Math.random() * .4));
+      d.style.cssText = `left:${5 + Math.random() * 90}%;--x:${x}px;--y:${y}px;--r:${(Math.random() - .5) * 70}deg;--d:${2 + Math.random() * 1.2}s;animation-delay:${Math.random() * .4}s;transform:scale(${.7 + Math.random() * .6})`;
+      d.innerHTML = DUCKY; box.appendChild(d);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  }
+
   $('#registerForm').addEventListener('submit', e => {
     e.preventDefault();
     const card = $('#panel-register');
     submit(e.target, '/api/register', none, code => {
-      if (code === 'OK') showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.');
+      if (code === 'OK') {
+        showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.', false, afterRegisterHtml());
+        $('#icsBtn', card)?.addEventListener('click', downloadIcs);
+        celebrate();
+      }
       else if (code === 'WAITLIST') showResult(card, 'info', 'נרשמת לרשימת ההמתנה', 'כל המקומות בקבוצה תפוסים. אם יתפנה מקום ניצור איתך קשר מיד. שלחנו לך מייל אישור.');
       else if (code === 'DUPLICATE') showResult(card, 'info', 'כבר נרשמת לקורס', 'כתובת המייל הזו כבר רשומה לקורס, ואין צורך להירשם שוב.', true);
       else if (code === 'DUPLICATE_WAITLIST') showResult(card, 'info', 'כבר נמצאת ברשימת ההמתנה', 'כתובת המייל הזו כבר רשומה ברשימת ההמתנה. ניצור קשר אם יתפנה מקום.', true);
@@ -1014,6 +1130,38 @@
     });
     submit(form, '/api/consult', extra, () => showResult($('#panel-consult'), 'ok', 'הבקשה התקבלה!', 'תודה! נחזור אלייך בהקדם כדי לתאם יחד את המועד הנוח לך.'));
   });
+
+  // ----- תפריט נגישות (נשמר בדפדפן של המבקרת) -----
+  const root = document.documentElement;
+  const a11yBtn = $('#a11yBtn'), a11yPanel = $('#a11yPanel');
+  let a11y = { z: 1, contrast: false, links: false, still: false, font: false };
+  try { a11y = { ...a11y, ...JSON.parse(localStorage.getItem('a11y') || '{}') }; } catch {}
+  function applyA11y() {
+    a11y.z = Math.min(1.4, Math.max(1, Math.round(a11y.z * 100) / 100));
+    if (a11y.z > 1) { root.dataset.zoom = ''; root.style.setProperty('--z', a11y.z); } else { delete root.dataset.zoom; root.style.removeProperty('--z'); }
+    ['contrast', 'links', 'still', 'font'].forEach(k => {
+      root.classList.toggle('a11y-' + k, !!a11y[k]);
+      const b = a11yPanel.querySelector(`[data-a="${k}"]`); if (b) b.setAttribute('aria-pressed', String(!!a11y[k]));
+    });
+    const v = $('.hero__img'); if (v) { if (a11y.still) v.pause(); else v.play?.().catch(() => {}); }
+    try { localStorage.setItem('a11y', JSON.stringify(a11y)); } catch {}
+  }
+  a11yBtn.addEventListener('click', () => {
+    const open = a11yPanel.hidden;
+    a11yPanel.hidden = !open; a11yBtn.setAttribute('aria-expanded', String(open));
+    if (open) a11yPanel.querySelector('button').focus();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !a11yPanel.hidden) { a11yPanel.hidden = true; a11yBtn.setAttribute('aria-expanded', 'false'); a11yBtn.focus(); } });
+  document.addEventListener('click', e => { if (!a11yPanel.hidden && !a11yPanel.contains(e.target) && !a11yBtn.contains(e.target)) { a11yPanel.hidden = true; a11yBtn.setAttribute('aria-expanded', 'false'); } });
+  a11yPanel.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'zoom-in') a11y.z += .1;
+    else if (a === 'zoom-out') a11y.z -= .1;
+    else if (a === 'reset') a11y = { z: 1, contrast: false, links: false, still: false, font: false };
+    else a11y[a] = !a11y[a];
+    applyA11y();
+  });
+  applyA11y();
 
   // ----- אנימציות גלילה, סרגל עליון וכפתור צף -----
   const reveal = new IntersectionObserver(entries => entries.forEach(en => {
