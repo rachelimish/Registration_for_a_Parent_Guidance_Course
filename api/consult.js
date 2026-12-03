@@ -6,8 +6,8 @@ import {
   looksLikeBot, clientIp, israelTime, readBody,
 } from './_lib/validate.js';
 
-// בקשה לייעוץ פרטני - לא קשורה למקומות בקורס
-const MODES = { frontal: 'פגישה פרונטלית', zoom: 'זום', phone: 'שיחת טלפון' };
+// בקשה לייעוץ פרטני - לא קשורה למקומות בקורס. הייעוץ מתקיים בפגישה פרונטלית בלבד.
+const MODES = { frontal: 'פגישה פרונטלית' };
 const TIMES = ['בוקר', 'צהריים', 'ערב'];
 const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי'];
 
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   const name = clean(body.name, 80);
   const phone = normalizePhone(body.phone);
   const email = normalizeEmail(body.email);
-  const mode = MODES[body.mode] ? body.mode : '';
+  const mode = 'frontal';
   const times = pick(body.times, TIMES);
   const days = pick(body.days, DAYS);
   const notes = clean(body.notes, 600);
@@ -33,7 +33,6 @@ export default async function handler(req, res) {
   if (name.length < 2) errors.name = 'נא למלא שם';
   if (!isPhone(phone)) errors.phone = 'מספר הטלפון אינו תקין';
   if (email && !isEmail(email)) errors.email = 'כתובת המייל אינה תקינה';
-  if (!mode) errors.mode = 'נא לבחור איך תעדיפי להיפגש';
   if (body.consent !== true) errors.consent = 'יש לאשר את השימוש בפרטים';
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, code: 'INVALID', errors });
 
