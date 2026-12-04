@@ -18,6 +18,19 @@ export const config = {
   // לאן יגיעו ההודעות על נרשמות ועל בקשות לשיחה
   adminEmail: env.ADMIN_EMAIL || env.GMAIL_USER,
 
+  // שליחת מיילים דרך EmailJS (מומלץ): מתחבר לג'ימייל בלי סיסמה לאפליקציה, ושולח לכל כתובת
+  emailjs: {
+    serviceId: env.EMAILJS_SERVICE_ID,
+    templateId: env.EMAILJS_TEMPLATE_ID,
+    publicKey: env.EMAILJS_PUBLIC_KEY,
+    privateKey: env.EMAILJS_PRIVATE_KEY,
+  },
+
+  // שליחת מיילים דרך Resend: מספיק מפתח אחד, בלי אימות דו-שלבי.
+  // בלי דומיין משלך, Resend שולח רק לכתובת שאיתה נרשמת לשירות - לכן ADMIN_EMAIL חייב להיות אותה כתובת.
+  resendApiKey: env.RESEND_API_KEY,
+  resendFrom: env.RESEND_FROM || 'onboarding@resend.dev',
+
   // חשבון הג'ימייל ששולח את המיילים
   gmailUser: env.GMAIL_USER,
   gmailAppPassword: env.GMAIL_APP_PASSWORD,

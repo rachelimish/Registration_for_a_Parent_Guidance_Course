@@ -28,7 +28,14 @@
 2. בוחרים את התוכנית החינמית (Free) ואזור קרוב (למשל Frankfurt), ומחברים את המאגר לפרויקט.
 3. Vercel מוסיף את פרטי החיבור לבד, ואין צורך להעתיק כלום.
 
-### 4. הגדרת שליחת מיילים מהג'ימייל
+### 4. הגדרת שליחת מיילים - דרך EmailJS (מומלץ, בלי טלפון ובלי אימות דו-שלבי)
+1. נרשמים ב-**emailjs.com** ומאשרים את המייל.
+2. **Email Services**, ואז **Add New Service**, ואז **Gmail**, ואז **Connect Account**: מתחברים לג'ימייל, מסמנים את ההרשאה לשליחת מיילים, ולוחצים **Create Service**. מעתיקים את ה-**Service ID**.
+3. **Email Templates**, ואז **Create New Template**: בנושא כותבים `{{subject}}`, בתוכן (בעורך הקוד) `{{{html}}}`, ובשדות: To Email = `{{to_email}}`, From Name = `{{from_name}}`, Reply To = `{{reply_to}}`. שומרים ומעתיקים את ה-**Template ID**.
+4. **Account**: מעתיקים את ה-**Public Key**. ב-**Security** מפעילים את "Allow EmailJS API for non-browser applications" ואת השימוש ב-Private Key, ומעתיקים את ה-**Private Key**.
+5. ב-Vercel מוסיפים: `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`, ו-`ADMIN_EMAIL` (הכתובת שאליה יגיעו ההודעות). עושים Redeploy.
+
+### 4ב. לחלופין: שליחה מהג'ימייל עם סיסמה לאפליקציה
 1. בחשבון הגוגל: **myaccount.google.com → אבטחה**. אם **אימות דו-שלבי** עוד לא מופעל, מפעילים אותו.
 2. מחפשים בחיפוש למעלה **סיסמאות לאפליקציות** (App passwords), יוצרים סיסמה חדשה בשם "אתר קורס" ומעתיקים את 16 האותיות.
 3. ב-Vercel: **Settings → Environment Variables**, ומוסיפים:

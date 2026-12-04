@@ -41,6 +41,36 @@ export async function sendMail({ to, subject, html, replyTo }) {
     console.log(`[MAIL DRY RUN] to=${to} subject=${subject}`);
     return;
   }
+  // שליחה דרך EmailJS: מחובר לג'ימייל בהתחברות רגילה, שולח גם לנרשמות וגם אלייך
+  if (config.emailjs.serviceId && config.emailjs.templateId && config.emailjs.publicKey) {
+    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: config.emailjs.serviceId,
+        template_id: config.emailjs.templateId,
+        user_id: config.emailjs.publicKey,
+        ...(config.emailjs.privateKey ? { accessToken: config.emailjs.privateKey } : {}),
+        template_params: { to_email: to, subject, html, reply_to: replyTo || '', from_name: config.senderName },
+      }),
+    });
+    if (!res.ok) throw new Error(`EmailJS ${res.status}: ${await res.text().catch(() => '')}`);
+    return;
+  }
+  // שליחה דרך Resend (בלי צורך באימות דו-שלבי של גוגל)
+  if (config.resendApiKey) {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.resendApiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `${config.senderName} <${config.resendFrom}>`,
+        to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text().catch(() => '')}`);
+    return;
+  }
+  // שליחה דרך ג'ימייל (סיסמה לאפליקציה)
   const t = await getTransporter();
   await t.sendMail({
     from: { name: config.senderName, address: config.gmailUser },
