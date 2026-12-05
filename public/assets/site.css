@@ -651,3 +651,12 @@
   .c-tags{left:8px;bottom:14px}
   .c-tags span{font-size:14.5px;padding:7px 13px}
 }
+/* עמוד ייעוץ: שתי הקבוצות */
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,300px));justify-content:center;gap:18px;margin-top:26px}
+.group{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 18px 18px;background:var(--paper);border:2px solid #eadfbf;border-radius:22px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s,border-color .25s}
+.group:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 14px 30px rgba(31,63,68,.15)}
+.group__city{font-family:var(--display);font-size:30px;line-height:1.1;color:var(--teal-900)}
+.group__when{font-weight:700;color:var(--muted);font-size:16px}
+.group__note{font-weight:800;color:var(--gold-deep);font-size:15.5px}
+.group__go{margin-top:10px;background:var(--gold);color:#2d2004;font-weight:800;padding:9px 26px;border-radius:999px;box-shadow:0 6px 16px rgba(185,129,26,.3)}
+@media (max-width:640px){.groups{grid-template-columns:1fr}}
