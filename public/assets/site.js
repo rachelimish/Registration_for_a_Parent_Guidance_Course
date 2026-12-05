@@ -9,7 +9,9 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
     del: k => { try { localStorage.removeItem(k); } catch {} },
   };
-  const TKEY = 'courseToken';
+  // באיזה עמוד אנחנו: קרית אתא (ka) או רכסים (rech) - לכל קורס הרשמה נפרדת
+  const COURSE = document.body.dataset.course === 'rech' ? 'rech' : 'ka';
+  const TKEY = COURSE === 'rech' ? 'courseToken_rech' : 'courseToken';
   const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let state = 'open';
 
@@ -58,7 +60,7 @@
     const pill = $('#statusPill');
     pill.classList.remove('show');
     if (s === 'closed') { document.body.classList.add('is-closed'); setRegisterLabels('ההרשמה נסגרה'); return; }
-    if (s === 'last') { $('#statusText').textContent = 'נותרו מקומות אחרונים!'; pill.classList.add('show'); }
+    if (s === 'last') { $('#statusText').textContent = document.body.dataset.lastText || 'נותרו מקומות אחרונים!'; pill.classList.add('show'); }
     if (s === 'full') {
       $('#statusText').textContent = 'הקבוצה מלאה - אפשר להצטרף לרשימת ההמתנה';
       pill.classList.add('show');
@@ -69,7 +71,7 @@
       setRegisterLabels('הצטרפות לרשימת ההמתנה');
     }
   }
-  if ($('#registerForm')) fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(d => applyState(d.state || 'open')).catch(() => {});
+  if ($('#registerForm')) fetch('/api/status' + (COURSE === 'rech' ? '?c=rech' : ''), { cache: 'no-store' }).then(r => r.json()).then(d => applyState(d.state || 'open')).catch(() => {});
 
   // ----- ולידציה -----
   const phoneOk = v => { let d = v.replace(/[^\d+]/g, ''); if (d.startsWith('+972')) d = '0' + d.slice(4); d = d.replace(/\D/g, ''); return /^0(5\d{8}|7\d{8}|[23489]\d{7})$/.test(d); };
@@ -164,7 +166,7 @@
   $('#registerForm')?.addEventListener('submit', e => {
     e.preventDefault();
     const card = $('#panel-register');
-    submit(e.target, '/api/register', none, (code, data) => {
+    submit(e.target, '/api/register', () => ({ course: COURSE }), (code, data) => {
       if (data?.token) mem.set(TKEY, data.token);
       if (code === 'OK') {
         showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.<br><small style="display:block;margin-top:8px">לא קיבלת מייל? בדקי בתיקיית הספאם וסמני "לא ספאם".</small>', false, afterRegisterHtml());
@@ -232,7 +234,7 @@
     const forms = $('.forms');
     if (forms && token && $('#registerForm')) {
       fetch('/api/me?t=' + encodeURIComponent(token), { cache: 'no-store' }).then(r => r.json()).then(d => {
-        if (d.state === 'registered' || d.state === 'waitlist') renderMe(forms, token, d, !!m);
+        if ((d.state === 'registered' || d.state === 'waitlist') && (d.course || 'ka') === COURSE) renderMe(forms, token, d, !!m);
         else if (d.state === 'none') mem.del(TKEY);
       }).catch(() => {});
     }

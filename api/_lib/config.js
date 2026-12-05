@@ -79,8 +79,59 @@ export const KEYS = {
 };
 
 const past = (iso, now) => { const t = Date.parse(iso); return Number.isFinite(t) && now >= t; };
-export const canCancelNow = (now = Date.now()) => !past(config.cancelUntil, now);
-export const linksExpired = (now = Date.now()) => past(config.courseEnd, now);
+
+// ---------- שני הקורסים: לכל אחד מקומות, רשימת המתנה ותאריכים משלו ----------
+// ka = קרית אתא (המפתחות המקוריים נשמרו), rech = רכסים
+export const COURSES = {
+  ka: {
+    id: 'ka',
+    city: 'קרית אתא',
+    title: 'קורס הנחיית הורים - קרית אתא',
+    page: '/',
+    maxSeats: config.maxSeats,
+    lastSeatsFrom: config.lastSeatsFrom,
+    deadline: config.deadline,
+    cancelUntil: config.cancelUntil,
+    cancelUntilText: '14/12',
+    courseEnd: config.courseEnd,
+    purgeAt: config.purgeAt,
+    facts: [
+      ['פתיחה', "יום שלישי, ה' בטבת (15/12), בשעה 21:00"],
+      ['מקום', "מרכז צעירים, רח' מורדי הגטאות 24, קרית אתא"],
+      ['מפגשים', '15 מפגשים שבועיים, כל מפגש עד שעה וחצי, עם כיבוד קל'],
+      ['מחיר', '880 ש״ח, מחיר מסובסד בסבסוד עיריית קרית אתא'],
+    ],
+    keys: { registrations: 'course:registrations', waitlist: 'course:waitlist', held: 'course:held', offered: 'course:offered' },
+  },
+  rech: {
+    id: 'rech',
+    city: 'רכסים',
+    title: 'קורס הנחיית הורים - רכסים',
+    page: '/rechasim.html',
+    maxSeats: Number(env.RECH_MAX_SEATS || 10),
+    lastSeatsFrom: Number(env.RECH_LAST_SEATS_FROM || 0),
+    // מועד הפתיחה ברכסים עוד לא נקבע - כשייקבע, מעדכנים כאן (או ב-Vercel)
+    deadline: env.RECH_DEADLINE || '2027-12-31T23:00:00+02:00',
+    cancelUntil: env.RECH_CANCEL_UNTIL || '2027-12-31T23:00:00+02:00',
+    cancelUntilText: env.RECH_CANCEL_UNTIL_TEXT || '',
+    courseEnd: env.RECH_COURSE_END || '2028-06-30T00:00:00+03:00',
+    purgeAt: env.RECH_PURGE_AT || '',
+    facts: [
+      ['פתיחה', 'מועד הפתיחה יפורסם בקרוב'],
+      ['מקום', 'מתנ"ס רכסים'],
+      ['מתי', 'ימי שני, בשעה 21:00'],
+      ['מפגשים', '15 מפגשים שבועיים, כל מפגש עד שעה וחצי, עם כיבוד קל'],
+      ['מחיר', 'קורס מסובסד'],
+    ],
+    keys: { registrations: 'rech:registrations', waitlist: 'rech:waitlist', held: 'rech:held', offered: 'rech:offered' },
+  },
+};
+export const courseOf = (id) => COURSES[id === 'rech' ? 'rech' : 'ka'];
+export const courseByCity = (city) => (city === 'רכסים' ? COURSES.rech : COURSES.ka);
+
+export const isClosedFor = (c, now = Date.now()) => past(c.deadline, now);
+export const canCancelNow = (c = COURSES.ka, now = Date.now()) => !past(c.cancelUntil, now);
+export const linksExpired = (c = COURSES.ka, now = Date.now()) => past(c.courseEnd, now);
 
 export function isClosed(now = Date.now()) {
   const t = Date.parse(config.deadline);

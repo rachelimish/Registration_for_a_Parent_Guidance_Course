@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { config, KEYS } from './config.js';
+import { KEYS, COURSES, courseOf } from './config.js';
+export { courseOf };
 import { redis } from './redis.js';
 
 // כל הפעולות על המקומות בקורס רצות כסקריפט אחד ב-Redis (אטומי),
@@ -36,16 +37,18 @@ end
 `;
 
 // KEYS: 1 registrations, 2 waitlist, 3 held, 4 offered, 5 tokens
-const K = () => [KEYS.registrations, KEYS.waitlist, KEYS.held, KEYS.offered, KEYS.tokens];
+const K = (c) => [c.keys.registrations, c.keys.waitlist, c.keys.held, c.keys.offered, KEYS.tokens];
+// הקוד האישי מצביע על הקורס ועל המייל (בקרית אתא - מייל בלבד, כמו קודם)
+export const tokenValue = (c, email) => (c.id === 'ka' ? email : `${c.id}|${email}`);
 
-// ARGV: email, json, maxSeats, phoneDigits, token
+// ARGV: email, json, maxSeats, phoneDigits, token, tokenValue
 const REGISTER = LUA_HELPERS + `
 local email = ARGV[1]
 if redis.call('HEXISTS', KEYS[1], email) == 1 then return 'DUP:' end
 if redis.call('HEXISTS', KEYS[2], email) == 1 then return 'DUP_WAIT:' end
 if phoneOwner(KEYS[1], ARGV[4]) then return 'DUP:' end
 if phoneOwner(KEYS[2], ARGV[4]) then return 'DUP_WAIT:' end
-redis.call('HSET', KEYS[5], ARGV[5], email)
+redis.call('HSET', KEYS[5], ARGV[5], ARGV[6])
 local n = redis.call('HLEN', KEYS[1])
 local held = tonumber(redis.call('GET', KEYS[3]) or '0')
 if n + held < tonumber(ARGV[3]) then
@@ -118,37 +121,40 @@ const split = (out) => {
 export const newToken = () => randomBytes(24).toString('base64url');
 export const digits = (s) => String(s ?? '').replace(/\D/g, '');
 
-export async function registerAtomic(email, record, phoneDigits, token) {
-  const out = await redis('EVAL', REGISTER, 5, ...K(), email, JSON.stringify(record), config.maxSeats, phoneDigits, token);
+export async function registerAtomic(c, email, record, phoneDigits, token) {
+  const out = await redis('EVAL', REGISTER, 5, ...K(c), email, JSON.stringify(record), c.maxSeats, phoneDigits, token, tokenValue(c, email));
   const [status, n] = split(out);
   return { status, position: n ? Number(n) : undefined };
 }
 
-export async function cancelAtomic(email, token) {
-  const [status, next] = split(await redis('EVAL', CANCEL, 5, ...K(), email, token));
+export async function cancelAtomic(c, email, token) {
+  const [status, next] = split(await redis('EVAL', CANCEL, 5, ...K(c), email, token));
   return { status, next: next || null };
 }
 
-export async function adminAtomic(action, email) {
-  const [status, rest] = split(await redis('EVAL', ADMIN, 5, ...K(), action, email, config.maxSeats));
+export async function adminAtomic(c, action, email) {
+  const [status, rest] = split(await redis('EVAL', ADMIN, 5, ...K(c), action, email, c.maxSeats));
   return { status, next: status === 'NEXT' ? rest : null, count: status === 'OK' ? Number(rest) : undefined };
 }
 
-export async function getRecord(email) {
-  for (const [key, kind] of [[KEYS.registrations, 'registered'], [KEYS.waitlist, 'waitlist']]) {
+export async function getRecord(c, email) {
+  for (const [key, kind] of [[c.keys.registrations, 'registered'], [c.keys.waitlist, 'waitlist']]) {
     const j = await redis('HGET', key, email);
     if (j) { try { return { kind, rec: JSON.parse(j) }; } catch { /* ignore */ } }
   }
   return null;
 }
 
-export async function emailForToken(token) {
+export async function lookupToken(token) {
   if (!token || typeof token !== 'string' || token.length < 20 || token.length > 64) return null;
-  return redis('HGET', KEYS.tokens, token);
+  const v = await redis('HGET', KEYS.tokens, token);
+  if (!v) return null;
+  const i = v.indexOf('|');
+  return i > 0 && COURSES[v.slice(0, i)] ? { course: COURSES[v.slice(0, i)], email: v.slice(i + 1) } : { course: COURSES.ka, email: v };
 }
 
-export async function waitlistPosition(email) {
-  const all = await redis('HGETALL', KEYS.waitlist) || [];
+export async function waitlistPosition(c, email) {
+  const all = await redis('HGETALL', c.keys.waitlist) || [];
   const list = [];
   for (let i = 0; i < all.length; i += 2) {
     try { list.push([all[i], JSON.parse(all[i + 1]).registeredAt || '']); } catch { list.push([all[i], '']); }
@@ -158,8 +164,8 @@ export async function waitlistPosition(email) {
 }
 
 // מחפש לפי טלפון בנרשמות ובממתינות
-export async function findByPhone(phoneDigits) {
-  for (const [key, kind] of [[KEYS.registrations, 'registered'], [KEYS.waitlist, 'waitlist']]) {
+export async function findByPhone(c, phoneDigits) {
+  for (const [key, kind] of [[c.keys.registrations, 'registered'], [c.keys.waitlist, 'waitlist']]) {
     const vals = await redis('HVALS', key) || [];
     for (const v of vals) {
       try { const r = JSON.parse(v); if (digits(r.phone) === phoneDigits) return { kind, rec: r }; } catch { /* ignore */ }
@@ -180,11 +186,11 @@ export async function hashRecords(key) {
 }
 
 // כפתורי פעולה חד-פעמיים במייל אלייך (אישור ממתינה / הבאה בתור)
-export async function createAdminPair(email) {
+export async function createAdminPair(c, email) {
   const approve = newToken(), skip = newToken();
   const ttl = 60 * 60 * 24 * 120;
-  await redis('SET', KEYS.adminPrefix + approve, JSON.stringify({ action: 'approve', email, sibling: skip }), 'EX', ttl);
-  await redis('SET', KEYS.adminPrefix + skip, JSON.stringify({ action: 'skip', email, sibling: approve }), 'EX', ttl);
+  await redis('SET', KEYS.adminPrefix + approve, JSON.stringify({ action: 'approve', course: c.id, email, sibling: skip }), 'EX', ttl);
+  await redis('SET', KEYS.adminPrefix + skip, JSON.stringify({ action: 'skip', course: c.id, email, sibling: approve }), 'EX', ttl);
   return { approve, skip };
 }
 

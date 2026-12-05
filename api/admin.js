@@ -1,8 +1,8 @@
-import { config, KEYS } from './_lib/config.js';
+import { config, KEYS, courseOf } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { layout, esc, sendSafely } from './_lib/mail.js';
 import { readAdminToken, consumeAdminToken, adminAtomic, getRecord } from './_lib/store.js';
-import { sendRegisteredConfirmation, offerBlockHtml, seatOpenedHtml } from './_lib/flows.js';
+import { sendRegisteredConfirmation, offerBlockHtml, seatOpenedHtml, courseTag, subjPrefix } from './_lib/flows.js';
 import { clientIp, readBody } from './_lib/validate.js';
 
 // הכפתורים במייל אלייך. פתיחת הקישור מציגה דף אישור בלבד (כדי שתוכנות סינון
@@ -35,12 +35,13 @@ export default async function handler(req, res) {
       const t = new URL(req.url, 'http://x').searchParams.get('t') || '';
       const data = await readAdminToken(t);
       if (!data) return send(res, 200, page('הקישור כבר לא בתוקף', '<p>הפעולה הזאת כבר בוצעה, או שהקישור פג.</p><p>אם צריך, אפשר להמשיך לפי המייל האחרון שקיבלת.</p>'));
-      const found = await getRecord(data.email);
+      const c = courseOf(data.course);
+      const found = await getRecord(c, data.email);
       const name = found?.rec?.name || data.email;
       const approve = data.action === 'approve';
       const q = approve
-        ? `<p>לאשר את <b>${esc(name)}</b> לקורס?</p><p style="font-size:16px;color:#5b6d72">היא תעבור לרשימת הנרשמות ותקבל מייל אישור.</p>`
-        : `<p>לסמן ש<b>${esc(name)}</b> לא מעוניינת, ולעבור לממתינה הבאה?</p><p style="font-size:16px;color:#5b6d72">היא תוסר מרשימת ההמתנה (בלי מייל אליה), ופרטי הממתינה הבאה יישלחו אלייך.</p>`;
+        ? `<p style="font-size:15px;color:#b9811a;font-weight:700;margin:0 0 6px">${esc(c.title)}</p><p>לאשר את <b>${esc(name)}</b> לקורס?</p><p style="font-size:16px;color:#5b6d72">היא תעבור לרשימת הנרשמות ותקבל מייל אישור.</p>`
+        : `<p style="font-size:15px;color:#b9811a;font-weight:700;margin:0 0 6px">${esc(c.title)}</p><p>לסמן ש<b>${esc(name)}</b> לא מעוניינת, ולעבור לממתינה הבאה?</p><p style="font-size:16px;color:#5b6d72">היא תוסר מרשימת ההמתנה (בלי מייל אליה), ופרטי הממתינה הבאה יישלחו אלייך.</p>`;
       return send(res, 200, page(approve ? 'אישור ממתינה לקורס' : 'מעבר לממתינה הבאה', `${q}
         <div class="btns"><button class="${approve ? 'yes' : 'warn'}" id="go">${approve ? 'כן, לאשר' : 'כן, לעבור לבאה בתור'}</button><button class="no" onclick="document.getElementById('m').textContent='לא בוצע שום שינוי. אפשר לסגור את הדף.'">ביטול</button></div>
         <div class="msg" id="m"></div>
@@ -64,26 +65,28 @@ export default async function handler(req, res) {
     const data = await consumeAdminToken(String(readBody(req).t || ''));
     if (!data) return res.status(200).json({ message: 'הפעולה כבר בוצעה, או שהקישור פג.' });
 
-    const before = await getRecord(data.email);
+    const c = courseOf(data.course);
+    const before = await getRecord(c, data.email);
     const name = before?.rec?.name || data.email;
-    const { status, next } = await adminAtomic(data.action, data.email);
+    const { status, next } = await adminAtomic(c, data.action, data.email);
 
     if (status === 'GONE') return res.status(200).json({ message: `${name} כבר לא ברשימת ההמתנה (אולי יצאה ממנה בעצמה). לא בוצע שינוי.` });
     if (status === 'ALREADY') return res.status(200).json({ message: `${name} כבר רשומה לקורס.` });
 
     if (status === 'OK') {
-      const now = await getRecord(data.email);
-      if (now?.rec) await sendRegisteredConfirmation(now.rec, { fromWaitlist: true });
-      return res.status(200).json({ message: `✓ ${name} אושרה לקורס, ונשלח אליה מייל אישור.` });
+      const now = await getRecord(c, data.email);
+      if (now?.rec) await sendRegisteredConfirmation(c, now.rec, { fromWaitlist: true });
+      return res.status(200).json({ message: `✓ ${name} אושרה ל${c.title}, ונשלח אליה מייל אישור.` });
     }
 
     // דילוג: הוסרה מהרשימה
     if (before?.rec?.token) await redis('HDEL', KEYS.tokens, before.rec.token);
-    const block = status === 'NEXT' ? await offerBlockHtml(next) : await seatOpenedHtml();
+    const block = status === 'NEXT' ? await offerBlockHtml(c, next) : await seatOpenedHtml(c);
     await sendSafely({
       to: config.adminEmail,
-      subject: status === 'NEXT' ? 'הממתינה הבאה בתור למקום שהתפנה' : 'המקום שהתפנה נפתח שוב באתר',
-      html: layout(status === 'NEXT' ? 'הממתינה הבאה בתור' : 'המקום נפתח שוב באתר', `
+      subject: subjPrefix(c) + (status === 'NEXT' ? 'הממתינה הבאה בתור למקום שהתפנה' : 'המקום שהתפנה נפתח שוב באתר'),
+      html: layout(`${status === 'NEXT' ? 'הממתינה הבאה בתור' : 'המקום נפתח שוב באתר'} - ${c.city}`, `
+        ${courseTag(c)}
         <p>שלום וברכה,</p>
         <p>${esc(name)} הוסרה מרשימת ההמתנה.</p>
         ${block}`),

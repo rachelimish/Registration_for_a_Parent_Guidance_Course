@@ -622,3 +622,12 @@
 @keyframes dotPulse{0%{box-shadow:0 0 0 0 rgba(227,168,58,.65)}70%{box-shadow:0 0 0 9px rgba(227,168,58,0)}100%{box-shadow:0 0 0 0 rgba(227,168,58,0)}}
 @keyframes kickerShine{0%,55%{left:-60%}75%,100%{left:130%}}
 @keyframes kickerNudge{0%,50%,100%{transform:none}56%{transform:scale(1.06) rotate(-1.5deg)}62%{transform:scale(1.06) rotate(1.5deg)}68%{transform:scale(1.03) rotate(-.8deg)}74%{transform:none}}
+/* המתג מעל התגית, בשורה משלו */
+.hero__content > .city{display:flex;width:fit-content}
+.matnas-alt{margin-top:18px;padding-top:16px;border-top:1px dashed #d9c98f;text-align:center;color:var(--muted);font-size:15px}
+.matnas-alt .tel-btns{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.matnas-alt .tel-btn{padding:7px 10px;border-radius:12px;background:var(--cream);color:var(--teal-900);box-shadow:none;border:1.5px solid #e3d7b5;justify-content:center}
+.matnas-alt .tel-btn svg{width:20px;height:20px}
+.matnas-alt .tel-btn b{font-size:17px}
+.matnas-alt .tel-btn small{font-size:12.5px}
+@media (max-width:640px){.matnas-alt .tel-btns{grid-template-columns:1fr}}

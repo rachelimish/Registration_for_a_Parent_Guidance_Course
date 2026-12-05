@@ -1,8 +1,8 @@
-import { config, KEYS, isClosed } from './_lib/config.js';
+import { config, KEYS, courseOf, isClosedFor } from './_lib/config.js';
 import { rateLimited } from './_lib/redis.js';
 import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import { registerAtomic, newToken, digits, listRecords } from './_lib/store.js';
-import { sendRegisteredConfirmation, sendWaitlistConfirmation, rowsOf } from './_lib/flows.js';
+import { sendRegisteredConfirmation, sendWaitlistConfirmation, rowsOf, courseTag, subjPrefix } from './_lib/flows.js';
 import {
   clean, normalizeEmail, isEmail, normalizePhone, isPhone, formatPhone,
   looksLikeBot, clientIp, israelTime, readBody,
@@ -17,7 +17,8 @@ export default async function handler(req, res) {
   // בוט: מחזירים "הצלחה" בלי לשמור כלום, כדי לא לחשוף את המנגנון
   if (looksLikeBot(body)) return res.status(200).json({ ok: true, code: 'OK' });
 
-  if (isClosed()) return res.status(200).json({ ok: false, code: 'CLOSED' });
+  const c = courseOf(body.course);
+  if (isClosedFor(c)) return res.status(200).json({ ok: false, code: 'CLOSED' });
 
   const name = clean(body.name, 80);
   const email = normalizeEmail(body.email);
@@ -41,13 +42,13 @@ export default async function handler(req, res) {
       registeredAtIsrael: israelTime(),
     };
 
-    const { status, position } = await registerAtomic(email, record, phone, token);
+    const { status, position } = await registerAtomic(c, email, record, phone, token);
 
     if (status === 'DUP') return res.status(200).json({ ok: false, code: 'DUPLICATE' });
     if (status === 'DUP_WAIT') return res.status(200).json({ ok: false, code: 'DUPLICATE_WAITLIST' });
 
     // השאירה קודם פרטים לשיחה חוזרת? (לפי מספר הטלפון)
-    const earlier = (await listRecords(KEYS.callbacks)).filter((c) => digits(c.phone) === phone && (c.city || 'קרית אתא') === 'קרית אתא');
+    const earlier = (await listRecords(KEYS.callbacks)).filter((cb) => digits(cb.phone) === phone && (cb.city || 'קרית אתא') === c.city);
     const cbNote = earlier.length
       ? `<p style="background:#fbefd2;border-radius:12px;padding:12px 16px;"><b>שימי לב:</b> ${esc(name)} השאירה קודם פרטים לשיחה חוזרת (בתאריך ${esc(earlier[earlier.length - 1].requestedAtIsrael || '')}). ${status === 'OK' ? 'אין צורך לחזור אליה בנוגע לקורס, רק להסדרת התשלום.' : 'עכשיו היא ברשימת ההמתנה.'}</p>`
       : '';
@@ -57,16 +58,17 @@ export default async function handler(req, res) {
         sendSafely({
           to: config.adminEmail,
           replyTo: email,
-          subject: `נרשמה משתתפת חדשה לקורס (${position}/${config.maxSeats}) - ${name}`,
-          html: layout('נרשמה משתתפת חדשה לקורס', `
+          subject: `${subjPrefix(c)}נרשמה משתתפת חדשה (${position}/${c.maxSeats}) - ${name}`,
+          html: layout(`נרשמה משתתפת חדשה - ${c.city}`, `
+            ${courseTag(c)}
             <p>שלום וברכה,</p>
-            <p>${esc(name)} נרשמה ל${esc(config.courseName)}. אלו הפרטים שמילאה:</p>
-            ${detailsTable(rowsOf(record))}
+            <p>${esc(name)} נרשמה ל<b>${esc(c.title)}</b>. אלו הפרטים שמילאה:</p>
+            ${detailsTable(rowsOf(c, record))}
             ${cbNote}
-            <p style="font-size:18px;"><b>נרשמו עד כה: ${position} מתוך ${config.maxSeats}</b></p>
+            <p style="font-size:18px;"><b>נרשמו עד כה ב${esc(c.city)}: ${position} מתוך ${c.maxSeats}</b></p>
             <p>יש לחזור אליה טלפונית להסדרת התשלום.</p>`),
         }),
-        sendRegisteredConfirmation(record),
+        sendRegisteredConfirmation(c, record),
       ]);
       return res.status(200).json({ ok: true, code: 'OK', token });
     }
@@ -76,14 +78,15 @@ export default async function handler(req, res) {
       sendSafely({
         to: config.adminEmail,
         replyTo: email,
-        subject: `הצטרפה לרשימת ההמתנה (מקום ${position}) - ${name}`,
-        html: layout('הצטרפות לרשימת ההמתנה', `
+        subject: `${subjPrefix(c)}הצטרפה לרשימת ההמתנה (מקום ${position}) - ${name}`,
+        html: layout(`הצטרפות לרשימת ההמתנה - ${c.city}`, `
+          ${courseTag(c)}
           <p>שלום וברכה,</p>
-          <p>הקורס מלא, ו${esc(name)} הצטרפה לרשימת ההמתנה במקום <b>${position}</b>.</p>
-          ${detailsTable(rowsOf(record))}
+          <p>הקורס ב${esc(c.city)} מלא, ו${esc(name)} הצטרפה לרשימת ההמתנה במקום <b>${position}</b>.</p>
+          ${detailsTable(rowsOf(c, record))}
           ${cbNote}`),
       }),
-      sendWaitlistConfirmation(record),
+      sendWaitlistConfirmation(c, record),
     ]);
     return res.status(200).json({ ok: true, code: 'WAITLIST', token });
   } catch (err) {
