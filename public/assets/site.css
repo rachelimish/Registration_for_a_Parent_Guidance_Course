@@ -683,5 +683,4 @@
 .arrive__kids img{display:block;height:42px;width:auto;max-width:none;filter:drop-shadow(0 2px 3px rgba(31,63,68,.12))}
 .arrive.show .arrive__kids img{animation:kidHop 1.3s 2.2s ease-in-out infinite}
 
-.only-res{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 8px 6px 14px;border:1.5px solid rgba(243,201,141,.7);border-radius:999px;color:#fff;font-weight:700;font-size:16px}
-.only-res b{background:var(--gold);color:#2d2004;font-weight:800;padding:2px 12px;border-radius:999px;font-size:16.5px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.only-word{font-size:1.3em;font-weight:800;color:#fff;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:4px}
