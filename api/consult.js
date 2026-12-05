@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   const errors = {};
   if (name.length < 2) errors.name = 'נא למלא שם';
   if (!isPhone(phone)) errors.phone = 'מספר הטלפון אינו תקין';
-  if (email && !isEmail(email)) errors.email = 'כתובת המייל אינה תקינה';
+  if (!isEmail(email)) errors.email = 'כתובת המייל אינה תקינה';
   if (body.consent !== true) errors.consent = 'יש לאשר את השימוש בפרטים';
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, code: 'INVALID', errors });
 
@@ -50,7 +50,7 @@ export default async function handler(req, res) {
     const rows = [
       ['שם', record.name],
       ['טלפון', record.phone],
-      ...(email ? [['מייל', email]] : []),
+      ['מייל', email],
       ['אופן הפגישה', record.mode],
       ['שעות נוחות', times.length ? times.join(', ') : 'לא צוין'],
       ['ימים נוחים', days.length ? days.join(', ') : 'לא צוין'],
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
     await Promise.all([
       sendSafely({
         to: config.adminEmail,
-        replyTo: email || undefined,
+        replyTo: email,
         subject: `בקשה חדשה לייעוץ פרטני (${record.mode}) - ${name}`,
         html: layout('בקשה חדשה לייעוץ פרטני', `
           <p>שלום וברכה,</p>
@@ -69,7 +69,7 @@ export default async function handler(req, res) {
           ${detailsTable(rows)}
           <p><a href="tel:${esc(phone)}" style="color:#3f6670;font-weight:bold;">לחיצה לחיוג</a></p>`),
       }),
-      email && sendSafely({
+      sendSafely({
         to: email,
         replyTo: config.noReply,
         subject: 'קיבלנו את בקשתך לייעוץ פרטני',

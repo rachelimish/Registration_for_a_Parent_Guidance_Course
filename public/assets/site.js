@@ -169,7 +169,7 @@
 
   $('#callbackForm')?.addEventListener('submit', e => {
     e.preventDefault();
-    submit(e.target, '/api/callback', none, () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם.'));
+    submit(e.target, '/api/callback', none, () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם. שלחנו לך גם מייל אישור (אם הוא לא מופיע, כדאי להציץ בתיקיית הספאם).'));
   });
 
   $('#consultForm')?.addEventListener('submit', e => {
@@ -181,7 +181,7 @@
       times: $$('input[name=times]:checked', form).map(i => i.value),
       notes: form.elements.notes.value,
     });
-    submit(form, '/api/consult', extra, () => showResult($('#panel-consult'), 'ok', 'הבקשה התקבלה!', 'תודה! נחזור אלייך בהקדם כדי לתאם יחד את המועד הנוח לך.'));
+    submit(form, '/api/consult', extra, () => showResult($('#panel-consult'), 'ok', 'הבקשה התקבלה!', 'תודה! נחזור אלייך בהקדם כדי לתאם יחד את המועד הנוח לך. שלחנו לך גם מייל אישור (אם הוא לא מופיע, כדאי להציץ בתיקיית הספאם).'));
   });
 
   // ----- תפריט נגישות (נשמר בדפדפן של המבקרת) -----
