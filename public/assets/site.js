@@ -169,7 +169,7 @@
 
   $('#callbackForm')?.addEventListener('submit', e => {
     e.preventDefault();
-    submit(e.target, '/api/callback', none, () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם. שלחנו לך גם מייל אישור (אם הוא לא מופיע, כדאי להציץ בתיקיית הספאם).'));
+    submit(e.target, '/api/callback', none, () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם.'));
   });
 
   $('#consultForm')?.addEventListener('submit', e => {
