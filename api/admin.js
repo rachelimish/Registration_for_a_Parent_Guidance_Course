@@ -1,5 +1,5 @@
 import { config, KEYS, COURSES, courseOf } from './_lib/config.js';
-import { redis, rateLimited } from './_lib/redis.js';
+import { redis, tooMany } from './_lib/redis.js';
 import { layout, esc, sendSafely } from './_lib/mail.js';
 import { readAdminToken, consumeAdminToken, adminAtomic, getRecord } from './_lib/store.js';
 import { sendRegisteredConfirmation, offerBlockHtml, seatOpenedHtml, courseTag, subjPrefix } from './_lib/flows.js';
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
 
     if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
     res.setHeader('Cache-Control', 'no-store');
-    if (await rateLimited(clientIp(req), 30)) return res.status(429).json({ message: 'יותר מדי פעולות. נסי שוב מאוחר יותר.' });
+    if (await tooMany(req, 'admin')) return res.status(429).json({ message: 'יותר מדי פעולות. נסי שוב מאוחר יותר.' });
     const data = await consumeAdminToken(String(readBody(req).t || ''));
     if (!data) return res.status(200).json({ message: 'הפעולה כבר בוצעה, או שהקישור פג.' });
 

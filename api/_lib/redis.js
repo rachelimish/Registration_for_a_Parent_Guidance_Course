@@ -40,11 +40,21 @@ export async function registerAtomic(regKey, waitKey, email, json, maxSeats) {
   return { status, position: n ? Number(n) : undefined };
 }
 
-// הגבלת קצב פשוטה לכל כתובת IP
-export async function rateLimited(ip, limit = 8, windowSec = 3600) {
-  if (!ip) return false;
-  const key = `ratelimit:${ip}`;
+// הגבלת קצב: לכל פעולה בנפרד (הרשמה / שיחה חוזרת / ייעוץ / ביטול), גם לפי כתובת רשת וגם לפי טלפון.
+// הגבול לפי כתובת רשת גבוה בכוונה: משתמשות נטפרי ורשתות משותפות יוצאות לאינטרנט מאותה כתובת,
+// ואסור שמשתמשת אחת "תחסום" את כולן. הגבול לפי טלפון עוצר אדם אחד שמציף את המערכת.
+export async function rateLimited(id, limit = 8, windowSec = 3600, bucket = 'any') {
+  if (!id) return false;
+  const key = `ratelimit:${bucket}:${id}`;
   const count = await redis('INCR', key);
   if (Number(count) === 1) await redis('EXPIRE', key, windowSec);
   return Number(count) > limit;
+}
+
+export async function tooMany(req, bucket, { ip, phone } = {}) {
+  const xf = req.headers['x-forwarded-for'];
+  const addr = (Array.isArray(xf) ? xf[0] : String(xf || '')).split(',')[0].trim() || req.socket?.remoteAddress || '';
+  if (await rateLimited(addr, ip ?? 120, 3600, bucket)) return true;
+  if (phone && await rateLimited(phone, 10, 3600, `${bucket}:phone`)) return true;
+  return false;
 }

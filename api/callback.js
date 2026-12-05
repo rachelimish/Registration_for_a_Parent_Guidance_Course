@@ -1,5 +1,5 @@
 import { config, KEYS, COURSES, courseByCity } from './_lib/config.js';
-import { redis, rateLimited } from './_lib/redis.js';
+import { redis, tooMany } from './_lib/redis.js';
 import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import { findByPhone, listRecords, digits } from './_lib/store.js';
 import {
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, code: 'INVALID', errors });
 
   try {
-    if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
+    if (await tooMany(req, 'callback', { phone: phone })) return res.status(429).json({ ok: false, code: 'RATE' });
 
     // כבר רשומה לקורס או ממתינה? לא צריך שיחה חוזרת, ולא נשלח מייל
     const here = courseByCity(city);

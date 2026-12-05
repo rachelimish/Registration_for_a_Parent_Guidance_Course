@@ -1,5 +1,5 @@
 import { config, canCancelNow, linksExpired } from './_lib/config.js';
-import { rateLimited } from './_lib/redis.js';
+import { tooMany } from './_lib/redis.js';
 import { layout, fancyLayout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import { lookupToken, getRecord, cancelAtomic } from './_lib/store.js';
 import { offerBlockHtml, seatOpenedHtml, rowsOf, courseTag, subjPrefix } from './_lib/flows.js';
@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   const token = String(body.t || '');
   const reason = clean(body.reason, 400);
   try {
-    if (await rateLimited(clientIp(req), 20)) return res.status(429).json({ ok: false, code: 'RATE' });
+    if (await tooMany(req, 'cancel')) return res.status(429).json({ ok: false, code: 'RATE' });
     const tok = await lookupToken(token);
     if (!tok || linksExpired(tok.course)) return res.status(200).json({ ok: false, code: 'NOT_FOUND' });
     const { course: c, email } = tok;

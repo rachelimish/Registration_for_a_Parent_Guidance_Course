@@ -1,5 +1,5 @@
 import { config, KEYS } from './_lib/config.js';
-import { redis, rateLimited } from './_lib/redis.js';
+import { redis, tooMany } from './_lib/redis.js';
 import { layout, fancyLayout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import { listRecords, digits } from './_lib/store.js';
 import {
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, code: 'INVALID', errors });
 
   try {
-    if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
+    if (await tooMany(req, 'consult', { phone: phone })) return res.status(429).json({ ok: false, code: 'RATE' });
 
     // בקשה אחת בכל ${config.consultCooldownDays} ימים (לפי טלפון או מייל)
     const mine = (await listRecords(KEYS.consultations))

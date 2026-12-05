@@ -1,5 +1,5 @@
 import { config, KEYS, COURSES, courseOf, isClosedFor } from './_lib/config.js';
-import { rateLimited } from './_lib/redis.js';
+import { tooMany } from './_lib/redis.js';
 import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import { registerAtomic, newToken, digits, listRecords, getRecord, findByPhone } from './_lib/store.js';
 import { sendRegisteredConfirmation, sendWaitlistConfirmation, rowsOf, courseTag, subjPrefix } from './_lib/flows.js';
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, code: 'INVALID', errors });
 
   try {
-    if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
+    if (await tooMany(req, 'register', { phone: phone })) return res.status(429).json({ ok: false, code: 'RATE' });
 
     // אי אפשר להירשם לשני הקורסים: מי שרשומה בקורס השני - צריכה לבטל שם קודם.
     // מי שרק ממתינה בקורס השני - כן יכולה להירשם כאן (ותקבל תזכורת לפנות מקום אם יתפנה לה שם)
