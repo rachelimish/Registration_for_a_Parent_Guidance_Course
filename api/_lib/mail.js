@@ -18,20 +18,72 @@ export function esc(s) {
   }[c]));
 }
 
-// מעטפת עיצובית אחידה לכל המיילים (מימין לשמאל)
-export function layout(title, bodyHtml) {
-  return `<!doctype html><html dir="rtl" lang="he"><body style="margin:0;background:#f3efe4;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;direction:rtl;text-align:right;">
-<tr><td style="background:#3f6670;color:#ffffff;padding:22px 26px;font-size:20px;font-weight:bold;">${esc(title)}</td></tr>
-<tr><td style="padding:24px 26px;color:#26363b;font-size:16px;line-height:1.7;">${bodyHtml}</td></tr>
-<tr><td style="padding:14px 26px;background:#f7f4ec;color:#6b7b80;font-size:13px;">חנה שרה מישקובסקי · יועצת ומנחת הורים מוסמכת</td></tr>
+// ---------- עיצוב המיילים: אותם צבעים כמו באתר ----------
+const C = { teal900: '#20414a', teal700: '#3f6670', teal100: '#e3eeee', gold: '#e3a83a', goldDeep: '#b9811a', goldSoft: '#fbefd2', cream: '#f5eedb', paper: '#fffdf8', ink: '#22363b', muted: '#5b6d72' };
+const FONT = "'Assistant','Segoe UI',Arial,Helvetica,sans-serif";
+
+function signature() {
+  if (!config.siteUrl) return '';
+  return `<tr><td style="padding:18px 0 0;"><a href="${config.siteUrl}" target="_blank"><img src="${config.siteUrl}/assets/email-signature.gif" width="600" alt="חנה שרה מישקובסקי - יועצת ומנחת הורים מוסמכת - להוביל בנחת, זה בטבע שלך! - ${esc(config.contactEmail)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:16px;"></a></td></tr>`;
+}
+
+function shell(inner, { preheader = '', footer = '' } = {}) {
+  return `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:${C.cream};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.cream};"><tr><td align="center" style="padding:26px 12px 34px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;direction:rtl;text-align:right;font-family:${FONT};color:${C.ink};">
+${inner}
+${signature()}
+<tr><td style="padding:18px 20px 0;text-align:center;font-size:13px;line-height:1.6;color:${C.muted};font-family:${FONT};">${footer}</td></tr>
 </table></td></tr></table></body></html>`;
+}
+
+// מייל מעוצב לנרשמות ולפונות (באנר, כותרת, כרטיס פרטים, "מה הלאה")
+export function fancyLayout({ preheader, kicker, title, greeting, paragraphs = [], facts = [], factsTitle = 'פרטי הקורס', next, button }) {
+  const banner = config.siteUrl
+    ? `<tr><td style="border-radius:20px 20px 0 0;overflow:hidden;"><a href="${config.siteUrl}" target="_blank"><img src="${config.siteUrl}/og-image.jpg" width="600" alt="קורס הנחיית הורים - להוביל בנחת, זה בטבע שלך!" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:20px 20px 0 0;"></a></td></tr>`
+    : `<tr><td style="background:${C.teal900};border-radius:20px 20px 0 0;padding:28px 30px;color:#fff;font-size:24px;font-weight:bold;">קורס הנחיית הורים</td></tr>`;
+  const factRows = facts.map(([k, v]) => `<tr>
+      <td width="34" valign="top" style="padding:9px 0;"><div style="width:26px;height:26px;border-radius:13px;background:${C.goldSoft};color:${C.goldDeep};font-size:15px;line-height:26px;text-align:center;font-weight:bold;">&#10003;</div></td>
+      <td style="padding:9px 0;font-size:16px;line-height:1.5;color:${C.ink};"><b style="color:${C.teal900};">${esc(k)}</b><br><span style="color:${C.muted};">${esc(v)}</span></td></tr>`).join('');
+  const inner = `${banner}
+<tr><td style="height:5px;background:${C.gold};line-height:5px;font-size:0;">&nbsp;</td></tr>
+<tr><td style="background:${C.paper};padding:34px 34px 10px;">
+  <div style="font-size:14px;font-weight:bold;color:${C.goldDeep};letter-spacing:.5px;">${esc(kicker)}</div>
+  <h1 style="margin:6px 0 18px;font-size:30px;line-height:1.2;color:${C.teal900};font-family:${FONT};">${esc(title)}</h1>
+  <p style="margin:0 0 12px;font-size:17px;line-height:1.7;">${esc(greeting)}</p>
+  ${paragraphs.map((p) => `<p style="margin:0 0 12px;font-size:17px;line-height:1.7;">${p}</p>`).join('')}
+</td></tr>
+${facts.length ? `<tr><td style="background:${C.paper};padding:6px 34px 8px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.cream};border-radius:16px;"><tr><td style="padding:16px 20px 12px;">
+    <div style="font-size:15px;font-weight:bold;color:${C.goldDeep};margin-bottom:4px;">${esc(factsTitle)}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${factRows}</table>
+  </td></tr></table></td></tr>` : ''}
+${next ? `<tr><td style="background:${C.paper};padding:14px 34px 8px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.teal900};border-radius:16px;"><tr><td style="padding:18px 22px;color:#ffffff;font-size:16px;line-height:1.65;">
+    <b style="color:#f3c98d;font-size:17px;">מה הלאה?</b><br>${next}
+  </td></tr></table></td></tr>` : ''}
+${button && config.siteUrl ? `<tr><td align="center" style="background:${C.paper};padding:18px 34px 4px;">
+  <a href="${config.siteUrl}${button.path || ''}" target="_blank" style="display:inline-block;background:${C.gold};color:#2d2004;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 30px;border-radius:999px;">${esc(button.text)}</a></td></tr>` : ''}
+<tr><td style="background:${C.paper};padding:22px 34px 30px;border-radius:0 0 20px 20px;font-size:17px;line-height:1.6;">בברכה,<br><b style="color:${C.teal900};">חנה שרה מישקובסקי</b><br><span style="color:${C.muted};font-size:15px;">יועצת ומנחת הורים מוסמכת</span></td></tr>`;
+  return shell(inner, {
+    preheader,
+    footer: `זהו מייל אוטומטי, ואין להשיב עליו.<br>לשאלות אפשר לכתוב אל <a href="mailto:${esc(config.contactEmail)}" style="color:${C.teal700};font-weight:bold;">${esc(config.contactEmail)}</a>`,
+  });
+}
+
+// מייל פנימי אלייך (הודעה על נרשמת / בקשה)
+export function layout(title, bodyHtml) {
+  const inner = `<tr><td style="background:${C.teal900};border-radius:20px 20px 0 0;padding:24px 30px;color:#ffffff;font-size:22px;font-weight:bold;font-family:${FONT};">${esc(title)}</td></tr>
+<tr><td style="height:5px;background:${C.gold};line-height:5px;font-size:0;">&nbsp;</td></tr>
+<tr><td style="background:${C.paper};padding:26px 30px 30px;border-radius:0 0 20px 20px;font-size:16px;line-height:1.7;color:${C.ink};">${bodyHtml}</td></tr>`;
+  return shell(inner, { footer: 'הודעה אוטומטית מאתר ההרשמה לקורס הנחיית הורים' });
 }
 
 export function detailsTable(rows) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:12px 0;">${rows
-    .map(([k, v]) => `<tr><td style="padding:8px 10px;background:#f3efe4;border-bottom:2px solid #fff;width:110px;font-weight:bold;">${esc(k)}</td><td style="padding:8px 10px;border-bottom:1px solid #eee;">${esc(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="padding:10px 12px;background:#f5eedb;border-bottom:2px solid #fffdf8;width:110px;font-weight:bold;color:#20414a;">${esc(k)}</td><td style="padding:10px 12px;border-bottom:1px solid #efe7d2;">${esc(v)}</td></tr>`)
     .join('')}</table>`;
 }
 

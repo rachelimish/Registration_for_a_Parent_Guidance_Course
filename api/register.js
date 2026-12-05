@@ -1,6 +1,6 @@
 import { config, KEYS, isClosed } from './_lib/config.js';
 import { registerAtomic, rateLimited } from './_lib/redis.js';
-import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
+import { layout, fancyLayout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import {
   clean, normalizeEmail, isEmail, normalizePhone, isPhone, formatPhone,
   looksLikeBot, clientIp, israelTime, readBody,
@@ -68,18 +68,26 @@ export default async function handler(req, res) {
         }),
         sendSafely({
           to: email,
-          replyTo: config.adminEmail,
+          replyTo: config.noReply,
           subject: `נרשמת בהצלחה ל${config.courseName}`,
-          html: layout('ההרשמה התקבלה בהצלחה!', `
-            <p>שלום ${esc(name)},</p>
-            <p>תודה שנרשמת ל<b>${esc(config.courseName)}</b> - "להוביל בנחת, זה בטבע שלך!".</p>
-            <p>מקומך בקורס שמור. בימים הקרובים נתקשר אלייך כדי להסדיר את התשלום ולענות על כל שאלה.</p>
-            <p><b>פרטי הקורס:</b><br>
-            פתיחה: יום שלישי, ה' בטבת (15/12), בשעה 21:00<br>
-            מקום: מרכז צעירים, רח' מורדי הגטאות 24, קרית אתא<br>
-            15 מפגשים שבועיים, כל מפגש עד שעה וחצי<br>
-            מחיר מסובסד: 880 ש״ח</p>
-            <p>מחכה לראותך,<br>חנה שרה מישקובסקי</p>`),
+          html: fancyLayout({
+            preheader: 'מקומך בקורס שמור! כל הפרטים בפנים.',
+            kicker: 'ההרשמה התקבלה',
+            title: 'נרשמת בהצלחה לקורס!',
+            greeting: `שלום ${name},`,
+            paragraphs: [
+              `איזה כיף שהצטרפת ל<b>${esc(config.courseName)}</b>. מקומך בקבוצה שמור.`,
+              'מחכה לנו דרך משותפת של 15 מפגשים, להוביל בנחת, כי זה בטבע שלך!',
+            ],
+            facts: [
+              ['פתיחה', "יום שלישי, ה' בטבת (15/12), בשעה 21:00"],
+              ['מקום', "מרכז צעירים, רח' מורדי הגטאות 24, קרית אתא"],
+              ['מפגשים', '15 מפגשים שבועיים, כל מפגש עד שעה וחצי, עם כיבוד קל'],
+              ['מחיר', '880 ש״ח, מחיר מסובסד בסבסוד עיריית קרית אתא'],
+            ],
+            next: 'בימים הקרובים נתקשר אלייך כדי להסדיר את התשלום ולענות על כל שאלה.',
+            button: { text: 'לפרטי הקורס באתר', path: '/' },
+          }),
         }),
       ]);
       return res.status(200).json({ ok: true, code: 'OK' });
@@ -98,13 +106,19 @@ export default async function handler(req, res) {
       }),
       sendSafely({
         to: email,
-        replyTo: config.adminEmail,
+        replyTo: config.noReply,
         subject: `נרשמת לרשימת ההמתנה ל${config.courseName}`,
-        html: layout('נרשמת לרשימת ההמתנה', `
-          <p>שלום ${esc(name)},</p>
-          <p>תודה על ההתעניינות ב<b>${esc(config.courseName)}</b>.</p>
-          <p>כל המקומות בקבוצה כבר תפוסים, ולכן צירפנו אותך לרשימת ההמתנה. אם יתפנה מקום, ניצור איתך קשר מיד.</p>
-          <p>בברכה,<br>חנה שרה מישקובסקי</p>`),
+        html: fancyLayout({
+          preheader: 'צירפנו אותך לרשימת ההמתנה.',
+          kicker: 'רשימת המתנה',
+          title: 'נרשמת לרשימת ההמתנה',
+          greeting: `שלום ${name},`,
+          paragraphs: [
+            `תודה על ההתעניינות ב<b>${esc(config.courseName)}</b>.`,
+            'כל המקומות בקבוצה כבר תפוסים, ולכן צירפנו אותך לרשימת ההמתנה.',
+          ],
+          next: 'אם יתפנה מקום, ניצור איתך קשר מיד, לפי סדר ההרשמה.',
+        }),
       }),
     ]);
     return res.status(200).json({ ok: true, code: 'WAITLIST' });

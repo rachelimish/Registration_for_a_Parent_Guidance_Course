@@ -15,6 +15,15 @@ export const config = {
   // תאריך ושעת סגירת ההרשמה (שעון ישראל). אחרי המועד הטפסים נסגרים.
   deadline: env.REG_DEADLINE || '2026-12-15T21:00:00+02:00',
 
+  // כתובת האתר (לתמונות במיילים). ב-Vercel מתמלאת לבד.
+  siteUrl: env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : ''),
+
+  // כתובת ליצירת קשר שמופיעה בתחתית המיילים
+  contactEmail: env.CONTACT_EMAIL || 'lehovil.benachat@gmail.com',
+
+  // למיילים האוטומטיים לנרשמות: כתובת "אין להשיב"
+  noReply: env.NO_REPLY_EMAIL || 'no-reply@noreply.invalid',
+
   // לאן יגיעו ההודעות על נרשמות ועל בקשות לשיחה
   adminEmail: env.ADMIN_EMAIL || env.GMAIL_USER,
 

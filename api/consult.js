@@ -1,6 +1,6 @@
 import { config, KEYS } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
-import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
+import { layout, fancyLayout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import {
   clean, normalizeEmail, isEmail, normalizePhone, isPhone, formatPhone,
   looksLikeBot, clientIp, israelTime, readBody,
@@ -71,13 +71,18 @@ export default async function handler(req, res) {
       }),
       email && sendSafely({
         to: email,
-        replyTo: config.adminEmail,
+        replyTo: config.noReply,
         subject: 'קיבלנו את בקשתך לייעוץ פרטני',
-        html: layout('הבקשה התקבלה!', `
-          <p>שלום ${esc(name)},</p>
-          <p>תודה שפנית לייעוץ הורי פרטני. קיבלנו את הפרטים, ונחזור אלייך בהקדם כדי לתאם יחד את המועד הנוח לך.</p>
-          ${detailsTable(rows.slice(0, -1))}
-          <p>בברכה,<br>חנה שרה מישקובסקי</p>`),
+        html: fancyLayout({
+          preheader: 'קיבלנו את בקשתך, ונחזור אלייך לתיאום.',
+          kicker: 'ייעוץ הורי פרטני',
+          title: 'הבקשה התקבלה!',
+          greeting: `שלום ${name},`,
+          paragraphs: ['תודה שפנית לייעוץ הורי פרטני. הייעוץ מתקיים בפגישה פרונטלית, אחד על אחד, למיקוד שורש הבעיה ולפתרונה בעז"ה.'],
+          factsTitle: 'הפרטים שמסרת',
+          facts: [['ימים נוחים', days.length ? days.join(', ') : 'לא צוין'], ['שעות נוחות', times.length ? times.join(', ') : 'לא צוין']],
+          next: 'נחזור אלייך בהקדם כדי לתאם יחד את הזמן הנוח לך.',
+        }),
       }),
     ]);
 
