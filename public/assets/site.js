@@ -52,6 +52,14 @@
   $$('.tab').forEach(t => t.addEventListener('click', () => openTab(t.id.replace('tab-', ''))));
   $$('[data-open]').forEach(a => a.addEventListener('click', () => openTab(a.dataset.open)));
 
+  // ----- בחירת קבוצה: הכרטיס שנלחץ נצבע, ואז עוברים לראש העמוד של הקבוצה -----
+  $$('.pick__btn').forEach(btn => btn.addEventListener('click', e => {
+    e.preventDefault();
+    if (btn.classList.contains('is-here')) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    $$('.pick__btn').forEach(b => b.classList.toggle('is-here', b === btn));
+    setTimeout(() => { location.href = btn.getAttribute('href'); }, 280);
+  }));
+
   // ----- מצב ההרשמה -----
   function setRegisterLabels(text) {
     ['#heroRegister', '#finalRegister'].forEach(s => { const el = $(s); if (el) el.firstChild.textContent = text + ' '; });

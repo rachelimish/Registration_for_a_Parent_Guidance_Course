@@ -676,3 +676,6 @@
 .consent--resident{background:#fff8ea;border:1.5px dashed #d9c98f;border-radius:14px;padding:10px 12px}
 .consent--resident small{display:block;color:var(--muted);font-size:13.5px;font-weight:600}
 @media (max-width:640px){.pick__btn{min-width:0;flex:1 1 140px;padding:10px 14px}.pick__btn b{font-size:22px}}
+
+.pick__btn{cursor:pointer}
+.pick__btn.is-here{cursor:default}
