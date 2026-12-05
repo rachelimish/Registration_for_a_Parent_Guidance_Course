@@ -429,6 +429,21 @@
     stepsObs.disconnect();
   }, { threshold: 0.4 });
 
+  // תכירי / תגלי / תרגישי נדלקים לבד אחד אחרי השני, ואחרי הפסקה קצרה - שוב מההתחלה
+  {
+    const items = $$('.trio__item');
+    if (items.length) {
+      let i = 0;
+      const tick = () => {
+        items.forEach(x => x.classList.remove('is-lit'));
+        if (i < items.length) { items[i].classList.add('is-lit'); i++; setTimeout(tick, 1500); }
+        else { i = 0; setTimeout(tick, 1800); }
+      };
+      const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(tick, 600); } }, { threshold: 0.3 });
+      io.observe(items[0].parentElement);
+    }
+  }
+
   // ברווזון ששוחה בסרגל העליון לפי התקדמות הגלילה
   const pondDuck = $('#pondDuck');
   let ticking = false;

@@ -132,12 +132,12 @@
   /* ---------- בקורס ---------- */
   .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:880px;margin:30px auto 0;text-align:center}
   .trio__item{padding:6px 8px 14px;border-radius:22px;transition:background .3s,transform .3s}
-  .trio__item:hover{background:rgba(255,255,255,.65);transform:translateY(-4px)}
+  .trio__item:hover,.trio__item.is-lit{background:rgba(255,255,255,.65);transform:translateY(-4px)}
   .trio h3{font-family:var(--display);font-size:clamp(30px,3.6vw,46px);color:var(--teal-900);line-height:1;transition:color .3s;display:inline-block;position:relative}
-  .trio__item:hover h3{color:var(--gold-deep)}
+  .trio__item:hover h3,.trio__item.is-lit h3{color:var(--gold-deep)}
   .trio h3 svg{position:absolute;inset-inline:-6px;bottom:-12px;width:calc(100% + 12px);height:12px;overflow:visible}
   .trio h3 path{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset .5s ease}
-  .trio__item:hover h3 path{stroke-dashoffset:0}
+  .trio__item:hover h3 path,.trio__item.is-lit h3 path{stroke-dashoffset:0}
   .trio p{margin:16px 0 0;font-size:clamp(16px,1.9vw,23px);font-weight:600;line-height:1.38;color:var(--teal-800)}
   /* ---------- פס אדוות ---------- */
   .ripple-band{background:radial-gradient(120% 140% at 50% 120%,#2c5560 0%,#20414a 45%,#16303a 100%);color:#fff;overflow:hidden;padding:110px 0}
