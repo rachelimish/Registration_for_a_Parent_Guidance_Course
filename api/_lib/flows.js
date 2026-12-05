@@ -37,7 +37,7 @@ export function sendRegisteredConfirmation(rec, { fromWaitlist = false } = {}) {
       paragraphs: [
         fromWaitlist
           ? `שמחים לבשר שהתפנה מקום ב<b>${esc(config.courseName)}</b>, ומקומך בקבוצה שמור.`
-          : `איזה כיף שהצטרפת ל<b>${esc(config.courseName)}</b>. מקומך בקבוצה שמור.`,
+          : `שמחים שהצטרפת ל<b>${esc(config.courseName)}</b>. מקומך בקבוצה שמור.`,
         'מחכה לנו דרך משותפת של 15 מפגשים, להוביל בנחת, כי זה בטבע שלך!',
       ],
       facts: COURSE_FACTS,
