@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2320414a'/%3E%3Cellipse cx='35' cy='41' rx='17' ry='10' fill='%23f6cf5c'/%3E%3Ccircle cx='24' cy='26' r='9' fill='%23f6cf5c'/%3E%3Ccircle cx='22' cy='24' r='1.8' fill='%2320414a'/%3E%3Cpath d='M15 27l-7 2 7 3z' fill='%23e3893a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Secular+One&family=Suez+One&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Rubik:wght@600&family=Secular+One&family=Suez+One&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero.webp">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -54,8 +54,6 @@
     </div>
     <!-- גלים עדינים רק בחלק התחתון (המים): מפת התזוזה ניטרלית למעלה ומתחזקת כלפי מטה -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-      <filter id="soften" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.4"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7.4"/></filter>
-      <filter id="soften-sm" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7.4"/></filter>
     </defs></svg>
     <svg width="0" height="0" style="position:absolute"><filter id="ripple" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="0.004 0.045" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" dur="14s" values="0.004 0.045;0.006 0.06;0.004 0.045" repeatCount="indefinite"/></feTurbulence>
@@ -74,7 +72,7 @@
   <div class="wrap">
     <div class="hero__content">
       <span class="kicker"><i></i>קבוצה חדשה נפתחת בקרית אתא<span id="countdown"></span></span>
-      <h1 class="soft">קורס<br>הנחיית הורים</h1>
+      <h1>קורס<br>הנחיית הורים</h1>
       <p class="tagline">להוביל <span class="ul">בנחת,<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 4 C 22 17, 52 17, 72 9 S 108 -2, 117 8"/></svg></span><br>זה בטבע שלך!</p>
       <div class="opening-row">
       <div class="opening">
@@ -160,17 +158,17 @@
   <section class="journey" id="journey">
     <div class="wrap">
       <div class="center rv">
-        <span class="eyebrow">15 מפגשים · צעד אחרי צעד</span>
-        <h2 class="h2">מפגש שבועי בכל יום שלישי</h2>
-        <p class="lead">אחרי שהבית נרגע והמתוקים כבר ישנים, בואי לשעה וחצי של זמן איכות רק בשבילך, לשאוב כוחות ועוצמה.</p>
+        <span class="eyebrow">המסלול</span>
+        <h2 class="h2">מפגש שבועי, צעד אחרי צעד</h2>
+        <p class="lead">מפגש שבועי בכל יום שלישי, אחרי שהבית נרגע והמתוקים כבר ישנים, בואי לשעה וחצי של זמן איכות רק בשבילך, לשאוב כוחות ועוצמה.</p>
         <p class="cuppa"><svg viewBox="0 0 64 56" aria-hidden="true"><g class="cuppa__steam" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 15c-4-4 4-7 0-12"/><path d="M30 15c-4-4 4-7 0-12"/><path d="M40 15c-4-4 4-7 0-12"/></g><path d="M9 21h40v13a16 16 0 0 1-16 16h-8A16 16 0 0 1 9 34z" fill="#fffaf0" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M49 25h4a6 6 0 0 1 0 12h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 53h50" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>ומחכים לך <b>קפה חם ומשהו מתוק</b>, כי גם לך מגיע פינוק</span></p>
       </div>
       <div class="path rv rv-d1">
         <svg class="line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 70 Q 120 10 220 60 T 420 60 T 620 60 T 820 60 T 990 50" fill="none" stroke="#bcd3d4" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-        <span class="walker" id="walker" aria-hidden="true"><img src="assets/duck-mom.png" alt=""></span>
+        <span class="walker" id="walker" aria-hidden="true"><svg viewBox="0 0 64 54" aria-hidden="true"><defs><linearGradient id="dmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#efe6d2"/></linearGradient></defs><ellipse cx="34" cy="50" rx="18" ry="2.6" fill="rgba(63,102,112,.16)"/><path d="M24 46l-2 4h5M38 46l-2 4h5" stroke="#e8a24a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 33c0-9 9-14 22-14 9 0 15 2 20 0 3-1 6 1 5 4-1 5-4 9-8 12-5 6-14 9-22 9-10 0-17-4-17-11z" fill="url(#dmB)"/><path d="M28 31c6-4 15-5 22-2-3 6-10 9-18 8-3 0-5-3-4-6z" fill="#f3ead6"/><path d="M15 34C12 25 9 17 11 11c2-6 9-9 14-6 5 3 5 9 2 14-2 4-3 9-3 15z" fill="url(#dmB)"/><path d="M11 12.5c-3 0-7 1-9 3 2 2 6 2.5 9 1.5z" fill="#f0a443"/><circle cx="16.5" cy="10.5" r="1.7" fill="#22363b"/><circle cx="17.1" cy="9.9" r=".5" fill="#fff"/><circle cx="19.5" cy="15" r="2.2" fill="#f6b7a0" opacity=".55"/></svg></span>
         <div class="arrive" id="arrive" aria-hidden="true">
           <span class="arrive__glow"></span>
-          <img class="arrive__kids" src="assets/ducklings.png" alt="">
+          <span class="arrive__kids"><i><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M13 23l-1 3h3M19 23l-1 3h3" stroke="#e8a24a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 17c0-5 5-7 11-7 5 0 8 1 11-1 2 0 3 2 2 4-2 5-7 9-14 9-6 0-10-2-10-5z" fill="#f7d36b"/><circle cx="10" cy="9" r="6" fill="#f7d36b"/><path d="M4.5 9c-2 0-3.5.6-4.5 1.6 1 1 2.6 1.3 4.5.8z" fill="#f0a443"/><circle cx="8.6" cy="8" r="1.2" fill="#22363b"/><path d="M15 15c3-1 7-1 9 1" stroke="#ecbc4c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></i><i><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M13 23l-1 3h3M19 23l-1 3h3" stroke="#e8a24a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 17c0-5 5-7 11-7 5 0 8 1 11-1 2 0 3 2 2 4-2 5-7 9-14 9-6 0-10-2-10-5z" fill="#f7d36b"/><circle cx="10" cy="9" r="6" fill="#f7d36b"/><path d="M4.5 9c-2 0-3.5.6-4.5 1.6 1 1 2.6 1.3 4.5.8z" fill="#f0a443"/><circle cx="8.6" cy="8" r="1.2" fill="#22363b"/><path d="M15 15c3-1 7-1 9 1" stroke="#ecbc4c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></i><i><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M13 23l-1 3h3M19 23l-1 3h3" stroke="#e8a24a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 17c0-5 5-7 11-7 5 0 8 1 11-1 2 0 3 2 2 4-2 5-7 9-14 9-6 0-10-2-10-5z" fill="#f7d36b"/><circle cx="10" cy="9" r="6" fill="#f7d36b"/><path d="M4.5 9c-2 0-3.5.6-4.5 1.6 1 1 2.6 1.3 4.5.8z" fill="#f0a443"/><circle cx="8.6" cy="8" r="1.2" fill="#22363b"/><path d="M15 15c3-1 7-1 9 1" stroke="#ecbc4c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></i><i><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M13 23l-1 3h3M19 23l-1 3h3" stroke="#e8a24a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 17c0-5 5-7 11-7 5 0 8 1 11-1 2 0 3 2 2 4-2 5-7 9-14 9-6 0-10-2-10-5z" fill="#f7d36b"/><circle cx="10" cy="9" r="6" fill="#f7d36b"/><path d="M4.5 9c-2 0-3.5.6-4.5 1.6 1 1 2.6 1.3 4.5.8z" fill="#f0a443"/><circle cx="8.6" cy="8" r="1.2" fill="#22363b"/><path d="M15 15c3-1 7-1 9 1" stroke="#ecbc4c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></i></span>
           <span class="arrive__msg">הגעת למקום שלך.<br><b>מובילה, בנחת.</b></span>
           <span class="arrive__sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
@@ -332,12 +330,12 @@
     <!-- ברווזה וברווזונים ששוחים בשורה על המים -->
     <div class="parade" aria-hidden="true">
       <div class="parade__line">
-        <span class="parade__d parade__d--mom"><img src="assets/duck-mom.png" alt=""></span><span class="parade__d parade__d--kids"><img src="assets/ducklings.png" alt=""></span>
+        <span class="parade__d parade__d--mom"><img src="assets/parade-mom.png" alt=""></span><span class="parade__d parade__d--kids"><img src="assets/parade-kids.png" alt=""></span>
       </div>
       <svg class="parade__water" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 24 Q 60 12 120 24 T 240 24 T 360 24 T 480 24 T 600 24 T 720 24 T 840 24 T 960 24 T 1080 24 T 1200 24 T 1320 24 T 1440 24 V60 H0Z" fill="rgba(93,138,145,.3)"/><path d="M0 24 Q 60 12 120 24 T 240 24 T 360 24 T 480 24 T 600 24 T 720 24 T 840 24 T 960 24 T 1080 24 T 1200 24 T 1320 24 T 1440 24" fill="none" stroke="rgba(63,102,112,.35)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     </div>
     <div class="wrap" style="position:relative">
-      <h2 class="h2 rv">המקום שלך בקבוצה מחכה.<br>בואי <span class="slogan">להוביל בנחת<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 30 2, 70 14, 117 5"/></svg></span></h2>
+      <h2 class="h2 rv">הצעד הראשון שלך <span class="slogan">להוביל בנחת<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 30 2, 70 14, 117 5"/></svg></span> מתחיל כאן</h2>
       <p class="lead rv rv-d1" style="margin-inline:auto">המקומות בקבוצה מוגבלים. שמרי לך מקום עוד היום.</p>
       <div class="cta-row rv rv-d2">
         <a class="btn btn--gold" href="#signup" data-open="register" id="finalRegister">להרשמה לקורס <span class="arr">←</span></a>
