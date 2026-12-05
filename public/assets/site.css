@@ -631,3 +631,25 @@
 .matnas-alt .tel-btn b{font-size:17px}
 .matnas-alt .tel-btn small{font-size:12.5px}
 @media (max-width:640px){.matnas-alt .tel-btns{grid-template-columns:1fr}}
+
+/* ייעוץ פרטני: מחיר ותגיות אווירה */
+.c-price{position:relative;display:inline-flex;align-items:center;gap:18px;margin:22px 0 4px;padding:14px 26px 14px 30px;background:var(--paper);border:2px dashed #d9c98f;border-radius:22px;box-shadow:var(--shadow-sm)}
+.c-price__num{font-family:var(--display);font-size:clamp(54px,5vw,68px);line-height:1;color:var(--gold-deep);position:relative}
+.c-price__num span{font-family:var(--body);font-weight:800;font-size:.32em;color:var(--teal-700);margin-inline-start:6px;vertical-align:.9em}
+.c-price__txt b{display:block;font-family:var(--display);font-weight:400;font-size:22px;color:var(--teal-900);line-height:1.15}
+.c-price__txt span{display:block;margin-top:4px;font-weight:700;color:var(--gold-deep);font-size:16.5px}
+.c-price__ring{position:absolute;right:6px;top:4px;width:150px;height:92px;pointer-events:none;overflow:visible}
+.c-price__ring path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-dasharray:520;stroke-dashoffset:520;transition:stroke-dashoffset 1.2s .4s ease}
+.c-price.in .c-price__ring path,.c-price.rv.in .c-price__ring path{stroke-dashoffset:0}
+.c-tags{position:absolute;left:-14px;bottom:28px;z-index:3;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.c-tags span{display:inline-flex;align-items:center;gap:8px;background:var(--paper);color:var(--teal-900);font-weight:800;font-size:17px;padding:9px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(31,63,68,.18);border:1.5px solid #eadfbf;animation:tagFloat 4s ease-in-out infinite}
+.c-tags span:nth-child(2){margin-inline-start:26px;animation-delay:-2s}
+.c-tags i{font-style:normal;color:var(--gold)}
+@keyframes tagFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (max-width:640px){
+  .c-price{display:flex;flex-direction:column;gap:6px;padding:14px 18px;text-align:center}
+  .c-price__num{font-size:52px}
+  .c-price__ring{display:none}
+  .c-tags{left:8px;bottom:14px}
+  .c-tags span{font-size:14.5px;padding:7px 13px}
+}
