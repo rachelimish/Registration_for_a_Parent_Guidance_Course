@@ -252,7 +252,16 @@
       const pr = path.getBoundingClientRect(), sr = s.querySelector('i').getBoundingClientRect();
       walker.style.right = (pr.right - sr.right + (sr.width - walker.offsetWidth) / 2) + 'px';
       walker.classList.remove('hop'); void walker.offsetWidth; walker.classList.add('hop');
-      if (i === steps.length - 1) setTimeout(() => walker.classList.add('done'), 450);
+      if (i === steps.length - 1) setTimeout(() => {
+        // הגיעה למפגש ה-15: מתיישבת, והברווזונים מתאספים סביבה
+        walker.classList.add('done');
+        const arrive = $('#arrive');
+        if (arrive) {
+          const p2 = path.getBoundingClientRect(), s2 = s.querySelector('i').getBoundingClientRect();
+          arrive.style.setProperty('--cx', (s2.left - p2.left + s2.width / 2) + 'px');
+          arrive.classList.add('show');
+        }
+      }, 450);
     }, 520 * i));
     stepsObs.disconnect();
   }, { threshold: 0.4 });
