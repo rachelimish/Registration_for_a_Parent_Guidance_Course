@@ -62,7 +62,7 @@
     const pill = $('#statusPill');
     pill.classList.remove('show');
     if (s === 'closed') { document.body.classList.add('is-closed'); setRegisterLabels('ההרשמה נסגרה'); return; }
-    if (s === 'last') { $('#statusText').textContent = document.body.dataset.lastText || 'נותרו מקומות אחרונים!'; pill.classList.add('show'); }
+    if (s === 'last' && COURSE !== 'rech') { $('#statusText').textContent = document.body.dataset.lastText || 'נותרו מקומות אחרונים!'; pill.classList.add('show'); }
     if (s === 'full') {
       $('#statusText').textContent = 'הקבוצה מלאה - אפשר להצטרף לרשימת ההמתנה';
       pill.classList.add('show');
@@ -88,6 +88,7 @@
       const v = f.email.value.trim();
       if ((f.email.required || v) && !emailOk(v)) errs.email = 'כתובת המייל אינה תקינה';
     }
+    if (f.resident && !f.resident.checked) errs.resident = 'ההרשמה לקבוצה בקרית אתא מיועדת לתושבות העיר בלבד';
     if (!f.consent.checked) errs.consent = 'יש לאשר כדי להמשיך';
     return errs;
   }
@@ -119,6 +120,7 @@
     const f = form.elements;
     const payload = { name: f.name.value, phone: f.phone.value, consent: f.consent.checked, website: f.website.value, t: loadedAt, ...extra() };
     if (f.email) payload.email = f.email.value;
+    if (f.resident) payload.resident = f.resident.checked;
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({}));

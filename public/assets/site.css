@@ -86,12 +86,12 @@
   .logos__sep{width:1px;align-self:stretch;background:#c9d5d6}
   .logos__partner{height:50px;width:auto}
   .logos__partner--wide{height:42px}
-  .hero__content{max-width:560px;margin-inline-end:auto;padding:clamp(28px,4.8vh,58px) 0 90px}
+  .hero__content{max-width:560px;margin-inline-end:auto;padding:clamp(14px,2.8vh,58px) 0 90px}
   .kicker{display:inline-block;line-height:1.45;font-weight:800;font-size:15px;color:var(--teal-800);background:rgba(255,255,255,.6);border:1px solid rgba(63,102,112,.2);padding:6px 14px;border-radius:999px;margin-bottom:12px}
   .kicker i{display:inline-block;vertical-align:middle;margin-inline-end:8px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(227,168,58,.25)}
-  .hero h1{font-family:'Rubik',var(--display);font-weight:600;font-size:clamp(50px,min(6.6vw,11vh),98px);letter-spacing:-.5px;line-height:.95;color:var(--teal-900);text-shadow:0 2px 0 rgba(255,255,255,.6)}
+  .hero h1{font-family:'Rubik',var(--display);font-weight:600;font-size:clamp(46px,min(6.6vw,10vh),98px);letter-spacing:-.5px;line-height:.95;color:var(--teal-900);text-shadow:0 2px 0 rgba(255,255,255,.6)}
   #countdown{white-space:nowrap}
-  .tagline{font-family:var(--display);font-size:clamp(30px,min(4.1vw,6.6vh),58px);line-height:1.1;margin:8px 0 18px;color:var(--teal-700)}
+  .tagline{font-family:var(--display);font-size:clamp(28px,min(4.1vw,6vh),58px);line-height:1.1;margin:8px 0 18px;color:var(--teal-700)}
   .tagline .ul{position:relative;white-space:nowrap}
   .tagline .ul svg{position:absolute;inset-inline:-4px;bottom:-1px;width:calc(100% + 8px);height:16px;overflow:visible}
   .tagline .ul path{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:draw 1.4s .6s ease forwards}
@@ -660,3 +660,19 @@
 .group__note{font-weight:800;color:var(--gold-deep);font-size:15.5px}
 .group__go{margin-top:10px;background:var(--gold);color:#2d2004;font-weight:800;padding:9px 26px;border-radius:999px;box-shadow:0 6px 16px rgba(185,129,26,.3)}
 @media (max-width:640px){.groups{grid-template-columns:1fr}}
+/* בחירת קבוצה בראש העמוד */
+.pick{margin-top:12px}
+.pick__label{display:block;font-weight:800;color:var(--teal-800);font-size:15px;margin-bottom:6px}
+.pick__row{display:flex;flex-wrap:wrap;gap:12px}
+.pick__btn{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:186px;padding:8px 18px 8px 20px;border-radius:18px;text-decoration:none;background:rgba(255,255,255,.82);border:2px solid var(--teal-700);color:var(--teal-900);box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s,background .25s}
+.pick__btn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(31,63,68,.18)}
+.pick__btn b{font-family:var(--display);font-weight:400;font-size:23px;line-height:1.1}
+.pick__btn small{font-weight:700;font-size:13.5px;color:var(--muted)}
+.pick__btn i{font-style:normal;font-weight:800;font-size:14.5px;margin-top:3px;color:var(--teal-700)}
+.pick__btn.is-here{background:linear-gradient(180deg,#f0b648,#e3a83a);border-color:#e3a83a;color:#2d2004;box-shadow:0 10px 24px rgba(185,129,26,.35)}
+.pick__btn.is-here small{color:#5a4310}
+.pick__btn.is-here i{color:#2d2004}
+.pick__btn.is-here::after{content:"את כאן";position:absolute;top:-10px;left:14px;background:var(--teal-900);color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}
+.consent--resident{background:#fff8ea;border:1.5px dashed #d9c98f;border-radius:14px;padding:10px 12px}
+.consent--resident small{display:block;color:var(--muted);font-size:13.5px;font-weight:600}
+@media (max-width:640px){.pick__btn{min-width:0;flex:1 1 140px;padding:10px 14px}.pick__btn b{font-size:22px}}

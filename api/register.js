@@ -29,6 +29,7 @@ export default async function handler(req, res) {
   if (name.length < 2) errors.name = 'נא למלא שם מלא';
   if (!isPhone(phone)) errors.phone = 'מספר הטלפון אינו תקין';
   if (!isEmail(email)) errors.email = 'כתובת המייל אינה תקינה';
+  if (c.id === 'ka' && body.resident !== true) errors.resident = 'ההרשמה לקבוצה בקרית אתא מיועדת לתושבות העיר בלבד';
   if (body.consent !== true) errors.consent = 'יש לאשר את השימוש בפרטים';
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, code: 'INVALID', errors });
 
@@ -47,6 +48,7 @@ export default async function handler(req, res) {
     const token = newToken();
     const record = {
       name, phone: formatPhone(phone), email, notes, token,
+      ...(c.id === 'ka' ? { resident: true } : {}),
       registeredAt: new Date().toISOString(),
       registeredAtIsrael: israelTime(),
     };

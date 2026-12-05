@@ -87,9 +87,9 @@
       </div>
       </div>
       <div><span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">נותרו מקומות אחרונים!</span></span></div>
-      <div class="cta-row">
-        <a class="btn btn--gold" href="#signup" data-open="register" id="heroRegister">להרשמה לקורס <span class="arr">←</span></a>
-        <a class="btn btn--line" href="#signup" data-open="callback">השאירי פרטים ונחזור אלייך</a>
+      <div class="pick">
+        <span class="pick__label">בחרי את הקבוצה שלך:</span>
+        <div class="pick__row"><a class="pick__btn is-here" href="#signup" data-open="register"><b>קרית אתא</b><small>ימי שלישי · 21:00 · לתושבות העיר</small><i>להרשמה ←</i></a><a class="pick__btn" href="rechasim.html#signup"><b>רכסים</b><small>ימי שני · 21:00 · מתנ"ס רכסים</small><i>להרשמה ←</i></a></div>
       </div>
       <a class="hero__consult" href="consult.html">מחפשת ייעוץ פרטני? לייעוץ פרטני בכל נושאי החינוך ←</a>
     </div>
@@ -204,7 +204,7 @@
           <span class="punch punch--t"></span><span class="punch punch--b"></span>
           <span class="price-label">מחיר לכל הקורס</span>
           <div class="price-wrap rv"><div class="price">880<span class="price__cur">ש״ח</span></div><svg class="price-ring" viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M150 8 C 70 -4, 8 18, 10 56 C 12 96, 120 112, 182 82 C 210 66, 196 18, 120 10"/></svg><span class="note note--price" aria-hidden="true">מסובסד!</span></div>
-          <span class="price-note">מחיר מסובסד, בסבסוד עיריית קרית אתא</span>
+          <span class="price-note">מחיר מסובסד, בסבסוד עיריית קרית אתא<br><b style="color:#f3c98d">מיועד לתושבות קרית אתא בלבד</b></span>
           <div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <span class="seats-label">קבוצה קטנה, אינטימית ודיסקרטית<br>עד 15 מקומות בלבד</span>
           <div class="pay-note"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>התשלום יוסדר בשיחה טלפונית לאחר ההרשמה.</span></div>
@@ -222,7 +222,7 @@
         <div class="role">יועצת ומנחת הורים מוסמכת</div>
         <ul>
           <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>קבוצה קטנה של עד 15 משתתפות</li>
-          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>מחיר מסובסד בזכות עיריית קרית אתא</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>מחיר מסובסד בזכות עיריית קרית אתא, לתושבות העיר</li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>התשלום יוסדר בשיחה טלפונית לאחר ההרשמה</li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>יש שאלה? בחרי "שיחה חוזרת" ונחזור אלייך</li>
         </ul>
@@ -277,6 +277,8 @@
                 </div>
               </div>
               <div class="hp" aria-hidden="true"><label>אתר <input name="website" tabindex="-1" autocomplete="off"></label></div>
+              <label class="consent consent--resident"><input type="checkbox" name="resident"><span><b>אני תושבת קרית אתא</b> <small>(הקורס מסובסד ע"י עיריית קרית אתא ומיועד לתושבות העיר בלבד)</small></span></label>
+              <div class="err" data-for="resident" style="margin:-10px 0 14px"></div>
               <label class="consent"><input type="checkbox" name="consent"><span>אני מאשרת שהפרטים שמסרתי ישמשו ליצירת קשר בנוגע לקורס בלבד ולא יועברו לגורם אחר.</span></label>
               <div class="err" data-for="consent" style="margin:-10px 0 14px"></div>
               <button class="btn btn--gold" type="submit"><span class="spinner"></span><span id="regBtn">שמרו לי מקום בקורס</span></button>
@@ -320,6 +322,7 @@
       </div>
       <div class="faq">
         <details class="rv"><summary>איך משלמים על הקורס?</summary><p>אחרי ההרשמה נחזור אלייך בטלפון, ונסדיר את התשלום בשיחה. המחיר לכל הקורס הוא 880 ₪, מחיר מסובסד בזכות עיריית קרית אתא.</p></details>
+        <details class="rv"><summary>מי יכולה להירשם לקבוצה בקרית אתא?</summary><p>הקורס בקרית אתא מסובסד ע"י העירייה, ולכן מיועד לתושבות קרית אתא בלבד. גרה במקום אחר? אפשר לבדוק את <a href="rechasim.html">הקבוצה ברכסים</a>.</p></details>
         <details class="rv"><summary>מה קורה אם הקבוצה כבר מלאה?</summary><p>אפשר להצטרף לרשימת ההמתנה דרך אותו טופס. אם יתפנה מקום, ניצור איתך קשר מיד לפי הסדר.</p></details>
         <details class="rv"><summary>איפה ומתי מתקיים הקורס?</summary><p>במרכז צעירים, רח' מורדי הגטאות 24 בקרית אתא, בימי שלישי בשעה 21:00. הקורס כולל 15 מפגשים שבועיים, כל מפגש עד שעה וחצי, ונפתח ב-ה' בטבת (15/12).</p></details>
         <details class="rv"><summary>אפשר לשאול שאלות לפני שנרשמים?</summary><p>בטח. בחרי באפשרות "שיחה חוזרת" בטופס ההרשמה, השאירי שם וטלפון, ונחזור אלייך.</p></details>
