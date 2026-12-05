@@ -1,4 +1,4 @@
-import { config, KEYS, courseOf } from './_lib/config.js';
+import { config, KEYS, COURSES, courseOf } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { layout, esc, sendSafely } from './_lib/mail.js';
 import { readAdminToken, consumeAdminToken, adminAtomic, getRecord } from './_lib/store.js';
@@ -75,8 +75,11 @@ export default async function handler(req, res) {
 
     if (status === 'OK') {
       const now = await getRecord(c, data.email);
-      if (now?.rec) await sendRegisteredConfirmation(c, now.rec, { fromWaitlist: true });
-      return res.status(200).json({ message: `✓ ${name} אושרה ל${c.title}, ונשלח אליה מייל אישור.` });
+      const other = c.id === 'ka' ? COURSES.rech : COURSES.ka;
+      const elsewhere = await getRecord(other, data.email);
+      const regElsewhere = elsewhere?.kind === 'registered';
+      if (now?.rec) await sendRegisteredConfirmation(c, now.rec, { fromWaitlist: true, otherRegCity: regElsewhere ? other.city : '' });
+      return res.status(200).json({ message: `✓ ${name} אושרה ל${c.title}, ונשלח אליה מייל אישור.${regElsewhere ? ` שימי לב: היא רשומה גם לקורס ב${other.city}. במייל שלה יש תזכורת לבטל שם אם היא עוברת.` : ''}` });
     }
 
     // דילוג: הוסרה מהרשימה

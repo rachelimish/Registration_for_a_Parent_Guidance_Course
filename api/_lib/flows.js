@@ -1,4 +1,4 @@
-import { config, KEYS } from './config.js';
+import { config, KEYS, COURSES } from './config.js';
 import { redis } from './redis.js';
 import { layout, fancyLayout, detailsTable, actionButton, esc, sendSafely } from './mail.js';
 import { createAdminPair, getRecord } from './store.js';
@@ -25,7 +25,7 @@ export function rowsOf(c, rec) {
 }
 
 // מייל אישור לנרשמת (גם אחרי אישור ממתינה)
-export function sendRegisteredConfirmation(c, rec, { fromWaitlist = false } = {}) {
+export function sendRegisteredConfirmation(c, rec, { fromWaitlist = false, otherWaitCity = '', otherRegCity = '', otherPage = '' } = {}) {
   return sendSafely({
     to: rec.email,
     replyTo: config.noReply,
@@ -40,6 +40,8 @@ export function sendRegisteredConfirmation(c, rec, { fromWaitlist = false } = {}
           ? `שמחים לבשר שהתפנה מקום ב<b>${esc(c.title)}</b>, ומקומך בקבוצה שמור.`
           : `שמחים שהצטרפת ל<b>${esc(c.title)}</b>. מקומך בקבוצה שמור.`,
         'מחכה לנו דרך משותפת של 15 מפגשים, להוביל בנחת, כי זה בטבע שלך!',
+        ...(otherWaitCity ? [`<span style="display:block;background:#fbefd2;border-radius:12px;padding:12px 16px;"><b>תזכורת חשובה:</b> את רשומה גם ברשימת ההמתנה לקורס ב${esc(otherWaitCity)}. אם יתפנה לך מקום שם ותחליטי לעבור, נא לבטל את ההרשמה כאן, כדי לפנות את המקום לאחרות.</span>`] : []),
+        ...(otherRegCity ? [`<span style="display:block;background:#fbefd2;border-radius:12px;padding:12px 16px;"><b>תזכורת חשובה:</b> את רשומה גם לקורס ב${esc(otherRegCity)}. אם את עוברת לקבוצה הזו, נא לבטל את ההרשמה ב${esc(otherRegCity)} דרך הכפתור "לניהול ההרשמה שלי" שבמייל האישור משם, כדי לפנות את המקום לאחרות.</span>`] : []),
       ],
       factsTitle: `פרטי הקורס ב${c.city}`,
       facts: c.facts,
@@ -76,12 +78,15 @@ export async function offerBlockHtml(c, email) {
   const found = await getRecord(c, email);
   if (!found || found.kind !== 'waitlist') return '';
   const r = found.rec;
+  const other = c.id === 'ka' ? COURSES.rech : COURSES.ka;
+  const elsewhere = await getRecord(other, email);
   const { approve, skip } = await createAdminPair(c, email);
   const base = `${config.siteUrl}/api/admin?t=`;
   return `
     <div style="margin:18px 0 6px;padding:16px 18px;background:#fbefd2;border-radius:14px;">
       <b style="font-size:18px;color:#20414a;">הממתינה הבאה בתור (${esc(c.city)}):</b>
       ${detailsTable(rowsOf(c, r))}
+      ${elsewhere?.kind === 'registered' ? `<p style="margin:6px 0;color:#7a3e8f;"><b>שימי לב:</b> היא רשומה כרגע לקורס ב${esc(other.city)}. אם היא עוברת לכאן - כדאי להזכיר לה לבטל שם.</p>` : ''}
       <p style="margin:6px 0;"><a href="tel:${esc(r.phone)}" style="color:#3f6670;font-weight:bold;">לחיצה לחיוג אליה</a></p>
       <p style="margin:10px 0 4px;">אחרי שדיברת איתה, בחרי:</p>
       ${actionButton(base + approve, `אשרי את ${r.name} לקורס`, '#3f6670')}

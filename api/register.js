@@ -35,11 +35,14 @@ export default async function handler(req, res) {
   try {
     if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
 
-    // אי אפשר להירשם לשני הקורסים: מי שרשומה (או ממתינה) בקורס השני - צריכה לבטל שם קודם
+    // אי אפשר להירשם לשני הקורסים: מי שרשומה בקורס השני - צריכה לבטל שם קודם.
+    // מי שרק ממתינה בקורס השני - כן יכולה להירשם כאן (ותקבל תזכורת לפנות מקום אם יתפנה לה שם)
     const other = c.id === 'ka' ? COURSES.rech : COURSES.ka;
-    if (await getRecord(other, email) || await findByPhone(other, phone)) {
+    const otherRec = (await getRecord(other, email)) || (await findByPhone(other, phone));
+    if (otherRec?.kind === 'registered') {
       return res.status(200).json({ ok: false, code: 'OTHER_COURSE', city: other.city, page: other.page });
     }
+    const waitingElsewhere = otherRec?.kind === 'waitlist';
 
     const token = newToken();
     const record = {
@@ -71,10 +74,11 @@ export default async function handler(req, res) {
             <p>${esc(name)} נרשמה ל<b>${esc(c.title)}</b>. אלו הפרטים שמילאה:</p>
             ${detailsTable(rowsOf(c, record))}
             ${cbNote}
+            ${waitingElsewhere ? `<p style="background:#fbefd2;border-radius:12px;padding:12px 16px;"><b>שימי לב:</b> ${esc(name)} נמצאת גם ברשימת ההמתנה של הקורס ב${esc(other.city)}.</p>` : ''}
             <p style="font-size:18px;"><b>נרשמו עד כה ב${esc(c.city)}: ${position} מתוך ${c.maxSeats}</b></p>
             <p>יש לחזור אליה טלפונית להסדרת התשלום.</p>`),
         }),
-        sendRegisteredConfirmation(c, record),
+        sendRegisteredConfirmation(c, record, { otherWaitCity: waitingElsewhere ? other.city : '' }),
       ]);
       return res.status(200).json({ ok: true, code: 'OK', token });
     }

@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     const here = courseByCity(city);
     const other = here.id === 'ka' ? COURSES.rech : COURSES.ka;
     // רשומה לקורס השני? לא משאירים פרטים לקורס הזה
-    if (await findByPhone(other, phone)) return res.status(200).json({ ok: true, code: 'REGISTERED_OTHER', city: other.city, page: other.page });
+    if ((await findByPhone(other, phone))?.kind === 'registered') return res.status(200).json({ ok: true, code: 'REGISTERED_OTHER', city: other.city, page: other.page });
     const reg = await findByPhone(here, phone);
     if (reg) return res.status(200).json({ ok: true, code: reg.kind === 'registered' ? 'REGISTERED' : 'WAITLISTED' });
 

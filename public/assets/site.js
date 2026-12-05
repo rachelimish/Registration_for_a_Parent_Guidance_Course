@@ -239,7 +239,7 @@
     const otherToken = mem.get(OTHER_TKEY);
     if (forms && !token && otherToken && $('#registerForm')) {
       fetch('/api/me?t=' + encodeURIComponent(otherToken), { cache: 'no-store' }).then(r => r.json()).then(d => {
-        if ((d.state === 'registered' || d.state === 'waitlist') && (d.course || 'ka') !== COURSE) renderOther(forms, d);
+        if (d.state === 'registered' && (d.course || 'ka') !== COURSE) renderOther(forms, d);
         else if (d.state === 'none') mem.del(OTHER_TKEY);
       }).catch(() => {});
     }
