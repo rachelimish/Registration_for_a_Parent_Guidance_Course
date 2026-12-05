@@ -262,9 +262,16 @@
   const walker = $('#walker');
   const stepsObs = new IntersectionObserver(entries => {
     if (!entries[0].isIntersecting) return;
-    $$('.step').forEach((s, i) => setTimeout(() => s.classList.add('on'), 140 * i));
-    walker?.classList.add('go');
-    setTimeout(() => walker?.classList.add('done'), 2300);
+    const steps = $$('.step'), path = $('.path');
+    steps.forEach((s, i) => setTimeout(() => {
+      s.classList.add('on');
+      if (!walker || !path) return;
+      // הברווזון קופץ מעיגול לעיגול
+      const pr = path.getBoundingClientRect(), sr = s.querySelector('i').getBoundingClientRect();
+      walker.style.right = (pr.right - sr.right + (sr.width - walker.offsetWidth) / 2) + 'px';
+      walker.classList.remove('hop'); void walker.offsetWidth; walker.classList.add('hop');
+      if (i === steps.length - 1) setTimeout(() => walker.classList.add('done'), 450);
+    }, 520 * i));
     stepsObs.disconnect();
   }, { threshold: 0.4 });
 
