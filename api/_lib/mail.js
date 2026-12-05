@@ -27,14 +27,14 @@ function signature() {
   return `<tr><td style="padding:18px 0 0;"><a href="${config.siteUrl}" target="_blank"><img src="${config.siteUrl}/assets/email-signature.gif" width="600" alt="חנה שרה מישקובסקי - יועצת ומנחת הורים מוסמכת - להוביל בנחת, זה בטבע שלך! - ${esc(config.contactEmail)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:16px;"></a></td></tr>`;
 }
 
-function shell(inner, { preheader = '', footer = '' } = {}) {
+function shell(inner, { preheader = '', footer = '', sig = true } = {}) {
   return `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;padding:0;background:${C.cream};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.cream};"><tr><td align="center" style="padding:26px 12px 34px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;direction:rtl;text-align:right;font-family:${FONT};color:${C.ink};">
 ${inner}
-${signature()}
+${sig ? signature() : ''}
 <tr><td style="padding:18px 20px 0;text-align:center;font-size:13px;line-height:1.6;color:${C.muted};font-family:${FONT};">${footer}</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -68,6 +68,7 @@ ${button && config.siteUrl ? `<tr><td align="center" style="background:${C.paper
   <a href="${config.siteUrl}${button.path || ''}" target="_blank" style="display:inline-block;background:${C.gold};color:#2d2004;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 30px;border-radius:999px;">${esc(button.text)}</a>${buttonNote ? `<div style="margin-top:10px;font-size:14px;line-height:1.6;color:${C.muted};">${buttonNote}</div>` : ''}</td></tr>` : ''}
 <tr><td style="background:${C.paper};padding:22px 34px 30px;border-radius:0 0 20px 20px;font-size:17px;line-height:1.6;">בברכה,<br><b style="color:${C.teal900};">חנה שרה מישקובסקי</b><br><span style="color:${C.muted};font-size:15px;">יועצת ומנחת הורים מוסמכת</span></td></tr>`;
   return shell(inner, {
+    sig: false,
     preheader,
     footer: `זהו מייל אוטומטי, ואין להשיב עליו.<br>לשאלות אפשר לכתוב אל <a href="mailto:${esc(config.contactEmail)}" style="color:${C.teal700};font-weight:bold;">${esc(config.contactEmail)}</a>`,
   });
