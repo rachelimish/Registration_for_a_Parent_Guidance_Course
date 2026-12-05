@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     if (status === 'DUP_WAIT') return res.status(200).json({ ok: false, code: 'DUPLICATE_WAITLIST' });
 
     // השאירה קודם פרטים לשיחה חוזרת? (לפי מספר הטלפון)
-    const earlier = (await listRecords(KEYS.callbacks)).filter((c) => digits(c.phone) === phone);
+    const earlier = (await listRecords(KEYS.callbacks)).filter((c) => digits(c.phone) === phone && (c.city || 'קרית אתא') === 'קרית אתא');
     const cbNote = earlier.length
       ? `<p style="background:#fbefd2;border-radius:12px;padding:12px 16px;"><b>שימי לב:</b> ${esc(name)} השאירה קודם פרטים לשיחה חוזרת (בתאריך ${esc(earlier[earlier.length - 1].requestedAtIsrael || '')}). ${status === 'OK' ? 'אין צורך לחזור אליה בנוגע לקורס, רק להסדרת התשלום.' : 'עכשיו היא ברשימת ההמתנה.'}</p>`
       : '';

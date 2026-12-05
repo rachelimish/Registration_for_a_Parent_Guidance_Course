@@ -582,3 +582,35 @@
 .me__confirm textarea{width:100%;box-sizing:border-box;border:1.5px solid #d8d2c2;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;resize:vertical;background:#fff}
 .me__btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .me__btns .btn{flex:1 1 160px}
+
+/* מתג קבוצות: קרית אתא / רכסים */
+.city{display:inline-flex;gap:4px;padding:3px;margin-bottom:8px;background:rgba(255,255,255,.75);border:1.5px solid rgba(63,102,112,.25);border-radius:999px;box-shadow:var(--shadow-sm);backdrop-filter:blur(4px)}
+.city a{padding:4px 16px;border-radius:999px;font-weight:700;font-size:15px;color:var(--teal-800);text-decoration:none;transition:background .25s,color .25s}
+.city a:hover{background:rgba(227,168,58,.18)}
+.city a[aria-current]{background:var(--teal-700);color:#fff}
+.city--bar{margin:0 12px 0 0;padding:3px;box-shadow:none}
+.city--bar a{padding:4px 12px;font-size:14.5px}
+/* רכסים */
+.logos__partner--r{height:44px}
+.partners--r img{height:38px;background:#fff;border-radius:8px;padding:3px 6px}
+.side-title{display:block;font-family:var(--display);font-size:clamp(28px,3vw,36px);line-height:1.1;color:#fff;margin:8px 0 14px}
+.tel-btns{display:grid;gap:10px}
+.tel-btn{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:16px;background:var(--gold);color:#2d2004;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.15);transition:transform .2s,box-shadow .2s}
+.tel-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.tel-btn svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
+.tel-btn span{display:flex;flex-direction:column;line-height:1.2}
+.tel-btn small{font-size:14px;font-weight:600;opacity:.85}
+.tel-btn b{font-size:22px;letter-spacing:.5px}
+.ticket__side .price-note{display:block;margin-top:14px}
+.matnas-reg{text-align:center;padding:8px 4px}
+.matnas-reg__logo{height:70px;width:auto;margin:0 auto 10px;display:block}
+.matnas-reg .tel-btns{max-width:340px;margin:16px auto 0}
+.matnas-reg .tel-btn{justify-content:center}
+.matnas-reg__alt{margin-top:18px;color:var(--muted);font-size:16px}
+.matnas-reg__alt .linkish{margin:0;min-height:0}
+@media (max-width:640px){
+  .city--bar{display:none}
+  .city a{padding:5px 14px;font-size:15px}
+  .logos__partner--r{height:26px}
+  .partners--r img{height:30px}
+}

@@ -178,7 +178,8 @@
 
   $('#callbackForm')?.addEventListener('submit', e => {
     e.preventDefault();
-    submit(e.target, '/api/callback', none, code => {
+    const city = e.target.dataset.city;
+    submit(e.target, '/api/callback', () => (city ? { city } : {}), code => {
       const card = $('#panel-callback');
       if (code === 'REGISTERED') showResult(card, 'info', 'את כבר רשומה לקורס', 'אין צורך להשאיר פרטים. נחזור אלייך בקרוב להסדרת התשלום.');
       else if (code === 'WAITLISTED') showResult(card, 'info', 'את כבר ברשימת ההמתנה', 'אין צורך להשאיר פרטים. אם יתפנה מקום, ניצור איתך קשר.');
@@ -229,7 +230,7 @@
     }
     const token = mem.get(TKEY);
     const forms = $('.forms');
-    if (forms && token) {
+    if (forms && token && $('#registerForm')) {
       fetch('/api/me?t=' + encodeURIComponent(token), { cache: 'no-store' }).then(r => r.json()).then(d => {
         if (d.state === 'registered' || d.state === 'waitlist') renderMe(forms, token, d, !!m);
         else if (d.state === 'none') mem.del(TKEY);

@@ -16,6 +16,8 @@ export default async function handler(req, res) {
 
   const name = clean(body.name, 80);
   const phone = normalizePhone(body.phone);
+  const city = body.city === 'rechasim' ? 'רכסים' : 'קרית אתא';
+  const rech = city === 'רכסים';
 
   const errors = {};
   if (name.length < 2) errors.name = 'נא למלא שם';
@@ -27,15 +29,15 @@ export default async function handler(req, res) {
     if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
 
     // כבר רשומה לקורס או ממתינה? לא צריך שיחה חוזרת, ולא נשלח מייל
-    const reg = await findByPhone(phone);
+    const reg = rech ? null : await findByPhone(phone);
     if (reg) return res.status(200).json({ ok: true, code: reg.kind === 'registered' ? 'REGISTERED' : 'WAITLISTED' });
 
     // כבר השאירה פרטים עם אותו מספר? מאשרים לה, אבל בלי מייל נוסף אלייך
-    const before = (await listRecords(KEYS.callbacks)).some((c) => digits(c.phone) === phone);
+    const before = (await listRecords(KEYS.callbacks)).some((c) => digits(c.phone) === phone && (c.city || 'קרית אתא') === city);
     if (before) return res.status(200).json({ ok: true, code: 'ALREADY' });
 
     const record = {
-      name, phone: formatPhone(phone),
+      name, phone: formatPhone(phone), city,
       requestedAt: new Date().toISOString(),
       requestedAtIsrael: israelTime(),
     };
@@ -43,11 +45,12 @@ export default async function handler(req, res) {
 
     await sendSafely({
       to: config.adminEmail,
-      subject: `מישהי ביקשה שיחה חוזרת - ${name}`,
-      html: layout('בקשה לשיחה חוזרת', `
+      subject: `${rech ? 'רכסים: ' : ''}מישהי ביקשה שיחה חוזרת - ${name}`,
+      html: layout(rech ? 'בקשה לשיחה חוזרת - רכסים' : 'בקשה לשיחה חוזרת - קרית אתא', `
         <p>שלום וברכה,</p>
-        <p>${esc(name)} השאירה פרטים באתר ומבקשת שיחזרו אליה בנוגע ל${esc(config.courseName)}:</p>
-        ${detailsTable([['שם', record.name], ['טלפון', record.phone], ['תאריך', record.requestedAtIsrael]])}
+        <p>${esc(name)} השאירה פרטים באתר ומבקשת שיחזרו אליה בנוגע ל${esc(config.courseName)} <b>${rech ? 'ברכסים' : 'בקרית אתא'}</b>:</p>
+        ${rech ? '<p style="background:#fbefd2;border-radius:12px;padding:10px 14px;"><b>שימי לב: הפנייה מעמוד רכסים.</b> ההרשמה לקבוצה שם מתבצעת דרך המתנ"ס.</p>' : ''}
+        ${detailsTable([['שם', record.name], ['טלפון', record.phone], ['קבוצה', city], ['תאריך', record.requestedAtIsrael]])}
         <p><a href="tel:${esc(phone)}" style="color:#3f6670;font-weight:bold;">לחיצה לחיוג</a></p>`),
     });
 

@@ -37,7 +37,7 @@ export default async function handler(req, res) {
         <p>עבר חודש מסיום הקורס. כפי שסיכמנו, לפני שהפרטים נמחקים מהאתר, הנה כל הרשימות במקום אחד. כדאי לשמור את המייל הזה.</p>
         ${table('נרשמות לקורס', reg, [...base, ['תאריך הרשמה', (r) => r.registeredAtIsrael]])}
         ${table('רשימת המתנה', wait, [...base, ['תאריך', (r) => r.registeredAtIsrael]])}
-        ${table('בקשות לשיחה חוזרת', cbs, [['שם', (r) => r.name], ['טלפון', (r) => r.phone], ['תאריך', (r) => r.requestedAtIsrael]])}
+        ${table('בקשות לשיחה חוזרת', cbs, [['שם', (r) => r.name], ['טלפון', (r) => r.phone], ['קבוצה', (r) => r.city || 'קרית אתא'], ['תאריך', (r) => r.requestedAtIsrael]])}
         ${table('בקשות לייעוץ פרטני', cons, [...base, ['תאריך', (r) => r.requestedAtIsrael]])}
         <p style="margin-top:20px;">מעכשיו הפרטים האלה נמחקו מהאתר.</p>`),
     });
