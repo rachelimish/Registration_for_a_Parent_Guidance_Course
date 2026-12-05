@@ -1,6 +1,7 @@
 import { config, KEYS } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { layout, fancyLayout, detailsTable, esc, sendSafely } from './_lib/mail.js';
+import { listRecords, digits } from './_lib/store.js';
 import {
   clean, normalizeEmail, isEmail, normalizePhone, isPhone, formatPhone,
   looksLikeBot, clientIp, israelTime, readBody,
@@ -39,6 +40,20 @@ export default async function handler(req, res) {
   try {
     if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
 
+    // בקשה אחת בכל ${config.consultCooldownDays} ימים (לפי טלפון או מייל)
+    const mine = (await listRecords(KEYS.consultations))
+      .filter((c) => digits(c.phone) === phone || (c.email && c.email === email))
+      .sort((a, b) => (a.requestedAt < b.requestedAt ? 1 : -1));
+    const last = mine[0];
+    if (last) {
+      const nextAt = Date.parse(last.requestedAt) + config.consultCooldownDays * 864e5;
+      if (Date.now() < nextAt) {
+        const d = (ms) => { const [dd, mm] = new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric' }).split('/'); return `${dd}/${mm}`; };
+        return res.status(200).json({ ok: true, code: 'RECENT', since: d(Date.parse(last.requestedAt)), nextDate: d(nextAt), nextAt });
+      }
+    }
+    const prevNote = last ? `<p style="background:#fbefd2;border-radius:12px;padding:10px 14px;"><b>פונה חוזרת</b> - בקשה קודמת: ${esc(last.requestedAtIsrael || '')}</p>` : '';
+
     const record = {
       name, phone: formatPhone(phone), email, mode: MODES[mode],
       times, days, notes,
@@ -62,11 +77,12 @@ export default async function handler(req, res) {
       sendSafely({
         to: config.adminEmail,
         replyTo: email,
-        subject: `בקשה חדשה לייעוץ פרטני (${record.mode}) - ${name}`,
+        subject: `${last ? 'בקשה חוזרת' : 'בקשה חדשה'} לייעוץ פרטני - ${name}`,
         html: layout('בקשה חדשה לייעוץ פרטני', `
           <p>שלום וברכה,</p>
           <p>${esc(name)} מבקשת לתאם ייעוץ פרטני. אלו הפרטים שמילאה:</p>
           ${detailsTable(rows)}
+          ${prevNote}
           <p><a href="tel:${esc(phone)}" style="color:#3f6670;font-weight:bold;">לחיצה לחיוג</a></p>`),
       }),
       sendSafely({
@@ -86,7 +102,7 @@ export default async function handler(req, res) {
       }),
     ]);
 
-    return res.status(200).json({ ok: true, code: 'OK' });
+    return res.status(200).json({ ok: true, code: 'OK', nextAt: Date.now() + config.consultCooldownDays * 864e5 });
   } catch (err) {
     console.error('consult error:', err?.message || err);
     return res.status(500).json({ ok: false, code: 'SERVER' });

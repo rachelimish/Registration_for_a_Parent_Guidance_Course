@@ -40,7 +40,7 @@ ${signature()}
 }
 
 // מייל מעוצב לנרשמות ולפונות (באנר, כותרת, כרטיס פרטים, "מה הלאה")
-export function fancyLayout({ preheader, kicker, title, greeting, paragraphs = [], facts = [], factsTitle = 'פרטי הקורס', next, button }) {
+export function fancyLayout({ preheader, kicker, title, greeting, paragraphs = [], facts = [], factsTitle = 'פרטי הקורס', next, button, buttonNote }) {
   const banner = config.siteUrl
     ? `<tr><td style="border-radius:20px 20px 0 0;overflow:hidden;"><a href="${config.siteUrl}" target="_blank"><img src="${config.siteUrl}/og-image.jpg" width="600" alt="קורס הנחיית הורים - להוביל בנחת, זה בטבע שלך!" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:20px 20px 0 0;"></a></td></tr>`
     : `<tr><td style="background:${C.teal900};border-radius:20px 20px 0 0;padding:28px 30px;color:#fff;font-size:24px;font-weight:bold;">קורס הנחיית הורים</td></tr>`;
@@ -65,7 +65,7 @@ ${next ? `<tr><td style="background:${C.paper};padding:14px 34px 8px;">
     <b style="color:#f3c98d;font-size:17px;">מה הלאה?</b><br>${next}
   </td></tr></table></td></tr>` : ''}
 ${button && config.siteUrl ? `<tr><td align="center" style="background:${C.paper};padding:18px 34px 4px;">
-  <a href="${config.siteUrl}${button.path || ''}" target="_blank" style="display:inline-block;background:${C.gold};color:#2d2004;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 30px;border-radius:999px;">${esc(button.text)}</a></td></tr>` : ''}
+  <a href="${config.siteUrl}${button.path || ''}" target="_blank" style="display:inline-block;background:${C.gold};color:#2d2004;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 30px;border-radius:999px;">${esc(button.text)}</a>${buttonNote ? `<div style="margin-top:10px;font-size:14px;line-height:1.6;color:${C.muted};">${buttonNote}</div>` : ''}</td></tr>` : ''}
 <tr><td style="background:${C.paper};padding:22px 34px 30px;border-radius:0 0 20px 20px;font-size:17px;line-height:1.6;">בברכה,<br><b style="color:${C.teal900};">חנה שרה מישקובסקי</b><br><span style="color:${C.muted};font-size:15px;">יועצת ומנחת הורים מוסמכת</span></td></tr>`;
   return shell(inner, {
     preheader,
@@ -81,6 +81,11 @@ export function layout(title, bodyHtml) {
   return shell(inner, { footer: 'הודעה אוטומטית מאתר ההרשמה לקורס הנחיית הורים' });
 }
 
+// כפתור למייל פנימי אלייך
+export function actionButton(href, text, color = C.teal700) {
+  return `<a href="${href}" target="_blank" style="display:inline-block;margin:6px 0 6px 10px;background:${color};color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:12px 24px;border-radius:999px;">${esc(text)}</a>`;
+}
+
 export function detailsTable(rows) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:12px 0;">${rows
     .map(([k, v]) => `<tr><td style="padding:10px 12px;background:#f5eedb;border-bottom:2px solid #fffdf8;width:110px;font-weight:bold;color:#20414a;">${esc(k)}</td><td style="padding:10px 12px;border-bottom:1px solid #efe7d2;">${esc(v)}</td></tr>`)
@@ -91,6 +96,11 @@ export async function sendMail({ to, subject, html, replyTo }) {
   if (!to) return;
   if (config.mailDryRun) {
     console.log(`[MAIL DRY RUN] to=${to} subject=${subject}`);
+    if (process.env.MAIL_DUMP_DIR) {
+      const fs = await import('node:fs');
+      const n = String(Date.now()) + Math.random().toString(36).slice(2, 6);
+      fs.writeFileSync(`${process.env.MAIL_DUMP_DIR}/${n}.html`, `<!-- to=${to} | subject=${subject} -->\n${html}`);
+    }
     return;
   }
   // שליחה דרך EmailJS: מחובר לג'ימייל בהתחברות רגילה, שולח גם לנרשמות וגם אלייך

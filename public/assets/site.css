@@ -566,3 +566,19 @@
   .c-hero{padding:104px 0 80px}
   .c-hero__grid{grid-template-columns:1fr;gap:40px}
 }
+
+/* מי שכבר רשומה: כרטיס במקום הטפסים */
+.forms.is-me > .choice,.forms.is-me > .card:not(.me){display:none}
+.me .result{padding-bottom:6px}
+.me__d{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:14px auto 4px;padding:10px 16px;background:var(--cream);border-radius:14px;max-width:420px;color:var(--muted);font-size:16px}
+.me__d b{color:var(--teal-900);unicode-bidi:isolate}
+.me__actions{margin-top:14px}
+.me__late{font-size:16px}
+.me__late a,.me .result p a{color:var(--teal-700);font-weight:700}
+.me__notme{display:block;margin:4px auto 0;font-size:15px;font-weight:600;color:var(--muted)}
+.me__confirm{max-width:420px;margin:6px auto 0;text-align:start;background:#fff8ea;border:1.5px dashed #d9c98f;border-radius:16px;padding:16px 18px}
+.me__confirm p{margin:0 0 10px;color:var(--ink)}
+.me__confirm label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.me__confirm textarea{width:100%;box-sizing:border-box;border:1.5px solid #d8d2c2;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;resize:vertical;background:#fff}
+.me__btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.me__btns .btn{flex:1 1 160px}

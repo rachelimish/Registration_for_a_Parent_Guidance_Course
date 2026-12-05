@@ -1,6 +1,7 @@
 import { config, KEYS } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
+import { findByPhone, listRecords, digits } from './_lib/store.js';
 import {
   clean, normalizePhone, isPhone, formatPhone, looksLikeBot, clientIp, israelTime, readBody,
 } from './_lib/validate.js';
@@ -24,6 +25,14 @@ export default async function handler(req, res) {
 
   try {
     if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
+
+    // כבר רשומה לקורס או ממתינה? לא צריך שיחה חוזרת, ולא נשלח מייל
+    const reg = await findByPhone(phone);
+    if (reg) return res.status(200).json({ ok: true, code: reg.kind === 'registered' ? 'REGISTERED' : 'WAITLISTED' });
+
+    // כבר השאירה פרטים עם אותו מספר? מאשרים לה, אבל בלי מייל נוסף אלייך
+    const before = (await listRecords(KEYS.callbacks)).some((c) => digits(c.phone) === phone);
+    if (before) return res.status(200).json({ ok: true, code: 'ALREADY' });
 
     const record = {
       name, phone: formatPhone(phone),

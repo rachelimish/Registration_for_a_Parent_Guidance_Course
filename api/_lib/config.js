@@ -15,6 +15,18 @@ export const config = {
   // תאריך ושעת סגירת ההרשמה (שעון ישראל). אחרי המועד הטפסים נסגרים.
   deadline: env.REG_DEADLINE || '2026-12-15T21:00:00+02:00',
 
+  // עד מתי אפשר לבטל דרך האתר (עד סוף 14/12). אחרי זה - רק דרך המייל
+  cancelUntil: env.CANCEL_UNTIL || '2026-12-15T00:00:00+02:00',
+
+  // סוף הקורס (המפגש ה-15). הקישורים האישיים במיילים פגים אחריו
+  courseEnd: env.COURSE_END || '2027-03-24T00:00:00+02:00',
+
+  // חודש אחרי סוף הקורס: נשלח אלייך סיכום מלא, ואז כל הפרטים נמחקים
+  purgeAt: env.PURGE_AT || '2027-04-23T08:00:00+03:00',
+
+  // בקשה לייעוץ פרטני: אפשר לשלוח בקשה חדשה רק אחרי מספר הימים הזה
+  consultCooldownDays: Number(env.CONSULT_COOLDOWN_DAYS || 10),
+
   // כתובת האתר (לתמונות במיילים). ב-Vercel מתמלאת לבד.
   siteUrl: env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : ''),
 
@@ -59,7 +71,16 @@ export const KEYS = {
   waitlist: 'course:waitlist',           // רשימת המתנה (Hash: מייל -> פרטים)
   callbacks: 'course:callbacks',         // בקשות לשיחה חוזרת (List)
   consultations: 'course:consultations', // בקשות לייעוץ פרטני (List)
+  tokens: 'course:tokens',               // קישורים אישיים (Hash: קוד -> מייל)
+  held: 'course:held',                   // מקומות שמורים לממתינות אחרי ביטול
+  offered: 'course:offered',             // ממתינות שפרטיהן נשלחו אלייך וממתינות להחלטה
+  adminPrefix: 'course:admin:',          // כפתורי הפעולה במיילים אלייך (חד-פעמיים)
+  purged: 'course:purged',               // סימון שהמחיקה בסוף הקורס בוצעה
 };
+
+const past = (iso, now) => { const t = Date.parse(iso); return Number.isFinite(t) && now >= t; };
+export const canCancelNow = (now = Date.now()) => !past(config.cancelUntil, now);
+export const linksExpired = (now = Date.now()) => past(config.courseEnd, now);
 
 export function isClosed(now = Date.now()) {
   const t = Date.parse(config.deadline);

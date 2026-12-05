@@ -3,6 +3,14 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const loadedAt = Date.now();
+  // זיכרון בדפדפן (עטוף, כי בחלק מהדפדפנים הוא חסום)
+  const mem = {
+    get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+    del: k => { try { localStorage.removeItem(k); } catch {} },
+  };
+  const TKEY = 'courseToken';
+  const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let state = 'open';
 
   // ----- כמה ימים נותרו לפתיחה (לפי שעון ישראל) -----
@@ -114,7 +122,7 @@
       if (data.code === 'RATE') { formError(form, 'נשלחו יותר מדי בקשות. נסי שוב מאוחר יותר.'); return; }
       if (data.code === 'CLOSED') { applyState('closed'); return; }
       if (!res.ok || data.code === 'SERVER') { formError(form, 'משהו השתבש. נסי שוב בעוד רגע.'); return; }
-      onDone(data.code);
+      onDone(data.code, data);
     } catch {
       formError(form, 'אין חיבור לאינטרנט כרגע. נסי שוב בעוד רגע.');
     } finally {
@@ -156,7 +164,8 @@
   $('#registerForm')?.addEventListener('submit', e => {
     e.preventDefault();
     const card = $('#panel-register');
-    submit(e.target, '/api/register', none, code => {
+    submit(e.target, '/api/register', none, (code, data) => {
+      if (data?.token) mem.set(TKEY, data.token);
       if (code === 'OK') {
         showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.<br><small style="display:block;margin-top:8px">לא קיבלת מייל? בדקי בתיקיית הספאם וסמני "לא ספאם".</small>', false, afterRegisterHtml());
         celebrate();
@@ -169,7 +178,12 @@
 
   $('#callbackForm')?.addEventListener('submit', e => {
     e.preventDefault();
-    submit(e.target, '/api/callback', none, () => showResult($('#panel-callback'), 'ok', 'הפרטים התקבלו!', 'תודה! נחזור אלייך טלפונית בהקדם.'));
+    submit(e.target, '/api/callback', none, code => {
+      const card = $('#panel-callback');
+      if (code === 'REGISTERED') showResult(card, 'info', 'את כבר רשומה לקורס', 'אין צורך להשאיר פרטים. נחזור אלייך בקרוב להסדרת התשלום.');
+      else if (code === 'WAITLISTED') showResult(card, 'info', 'את כבר ברשימת ההמתנה', 'אין צורך להשאיר פרטים. אם יתפנה מקום, ניצור איתך קשר.');
+      else showResult(card, 'ok', 'הפרטים התקבלו!', code === 'ALREADY' ? 'קיבלנו את הפרטים שלך, ונחזור אלייך בהקדם.' : 'תודה! נחזור אלייך טלפונית בהקדם.');
+    });
   });
 
   $('#consultForm')?.addEventListener('submit', e => {
@@ -181,8 +195,108 @@
       times: $$('input[name=times]:checked', form).map(i => i.value),
       notes: form.elements.notes.value,
     });
-    submit(form, '/api/consult', extra, () => showResult($('#panel-consult'), 'ok', 'הבקשה התקבלה!', 'תודה! נחזור אלייך בהקדם כדי לתאם יחד את המועד הנוח לך. שלחנו לך גם מייל אישור (אם הוא לא מופיע, כדאי להציץ בתיקיית הספאם).'));
+    submit(form, '/api/consult', extra, (code, data) => {
+      if (code === 'RECENT') { rememberConsult(data.nextAt); return showConsultRecent(data.nextAt); }
+      rememberConsult(data?.nextAt);
+      showResult($('#panel-consult'), 'ok', 'הבקשה התקבלה!', 'תודה! נחזור אלייך בהקדם כדי לתאם יחד את המועד הנוח לך. שלחנו לך גם מייל אישור (אם הוא לא מופיע, כדאי להציץ בתיקיית הספאם).');
+    });
   });
+
+  // ----- ייעוץ פרטני: בקשה אחת בכל 10 ימים -----
+  const COOLDOWN = 10 * 864e5;
+  const dm = ms => new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric' });
+  function rememberConsult(nextAt) { if (nextAt) mem.set('consultNext', String(nextAt)); }
+  function showConsultRecent(nextAt) {
+    const card = $('#panel-consult'); if (!card) return;
+    const since = Number(nextAt) - COOLDOWN;
+    showResult(card, 'info', 'הבקשה שלך כבר אצלנו', `קיבלנו את בקשתך מ-${dm(since)}, ונחזור אלייך בהקדם.<br>אפשר לשלוח בקשה חדשה החל מ-${dm(Number(nextAt))}.`, false,
+      '<button class="linkish" type="button" data-notme>לא את? לבקשה חדשה</button>');
+    $('[data-notme]', card).addEventListener('click', () => { mem.del('consultNext'); location.reload(); });
+  }
+  {
+    const n = Number(mem.get('consultNext'));
+    if ($('#consultForm') && n > Date.now()) showConsultRecent(n);
+  }
+
+  // ----- זיהוי מי שכבר נרשמה: מהדפדפן, או מהקישור האישי במייל -----
+  {
+    const qp = new URLSearchParams(location.search);
+    const m = qp.get('m');
+    if (m) {
+      mem.set(TKEY, m);
+      qp.delete('m');
+      history.replaceState(null, '', location.pathname + (qp.toString() ? '?' + qp : '') + location.hash);
+    }
+    const token = mem.get(TKEY);
+    const forms = $('.forms');
+    if (forms && token) {
+      fetch('/api/me?t=' + encodeURIComponent(token), { cache: 'no-store' }).then(r => r.json()).then(d => {
+        if (d.state === 'registered' || d.state === 'waitlist') renderMe(forms, token, d, !!m);
+        else if (d.state === 'none') mem.del(TKEY);
+      }).catch(() => {});
+    }
+  }
+  function renderMe(forms, token, d, fromLink) {
+    const reg = d.state === 'registered';
+    const card = document.createElement('div');
+    card.className = 'card me';
+    const mail = `<a href="mailto:${d.contact}">${d.contact}</a>`;
+    const cancelArea = (!reg || d.canCancel)
+      ? `<button class="linkish me__cancel" type="button">${reg ? 'ביטול ההרשמה' : 'יציאה מרשימת ההמתנה'}</button>`
+      : `<p class="me__late">לביטול ההרשמה יש לפנות אלינו במייל ${mail}</p>`;
+    card.innerHTML = `<div class="result result--${reg ? 'ok' : 'info'}">
+      <div class="result__icon">${icon[reg ? 'ok' : 'info']}</div>
+      <h3>שלום ${escHtml(d.name)}, ${reg ? 'את רשומה לקורס ✓' : `את ברשימת ההמתנה, במקום ${d.position}`}</h3>
+      <p>${reg ? 'מקומך בקבוצה שמור. נתקשר אלייך להסדרת התשלום.' : 'אם יתפנה מקום, ניצור איתך קשר לפי סדר ההרשמה.'}</p>
+      <div class="me__d"><span>טלפון: <b dir="ltr">${escHtml(d.phone)}</b></span><span>מייל: <b dir="ltr">${escHtml(d.email)}</b></span></div>
+      ${reg ? afterRegisterHtml() : ''}
+      <div class="me__actions">${cancelArea}</div>
+      <button class="linkish me__notme" type="button">לא את? להרשמה חדשה</button>
+    </div>`;
+    forms.classList.add('is-me');
+    forms.appendChild(card);
+    $('.me__notme', card).addEventListener('click', () => { mem.del(TKEY); location.reload(); });
+    $('.me__cancel', card)?.addEventListener('click', () => askCancel(card, token, reg, d));
+    if (fromLink) setTimeout(() => $('#signup')?.scrollIntoView({ behavior: 'smooth' }), 300);
+  }
+  function askCancel(card, token, reg, d) {
+    const area = $('.me__actions', card);
+    area.innerHTML = `<div class="me__confirm">
+      <p><b>${reg ? 'את בטוחה שתרצי לבטל את ההרשמה?' : 'את בטוחה שתרצי לצאת מרשימת ההמתנה?'}</b></p>
+      <label for="cancelReason">רוצה לספר לנו למה? <span class="opt">(לא חובה)</span></label>
+      <textarea id="cancelReason" maxlength="400" rows="2"></textarea>
+      <div class="form-error" role="alert"></div>
+      <div class="me__btns">
+        <button class="btn btn--teal btn--sm" type="button" data-yes><span class="spinner"></span><span>${reg ? 'כן, לבטל' : 'כן, לצאת מהרשימה'}</span></button>
+        <button class="btn btn--line btn--sm" type="button" data-no>${reg ? 'לא, השאירי אותי רשומה' : 'לא, השאירי אותי ברשימה'}</button>
+      </div></div>`;
+    $('#cancelReason', area).focus();
+    $('[data-no]', area).addEventListener('click', () => { card.remove(); renderMe($('.forms'), token, d); });
+    $('[data-yes]', area).addEventListener('click', async e => {
+      const btn = e.currentTarget; btn.disabled = true; btn.classList.add('loading');
+      const err = $('.form-error', area);
+      try {
+        const r = await fetch('/api/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: token, reason: $('#cancelReason', area).value }) });
+        const res = await r.json().catch(() => ({}));
+        if (res.ok) {
+          mem.del(TKEY);
+          const mail = `<a href="mailto:${res.contact}">${res.contact}</a>`;
+          showResult(card, 'info', reg ? 'ההרשמה בוטלה' : 'יצאת מרשימת ההמתנה',
+            reg ? `שלחנו לך מייל אישור על הביטול.<br>אם כבר הסדרת תשלום, נא לפנות אלינו במייל ${mail}.` : 'שלחנו לך מייל אישור.',
+            false, '<button class="linkish" type="button" data-again>התחרטת? להרשמה מחדש</button>');
+          $('[data-again]', card).addEventListener('click', () => location.reload());
+        } else if (res.code === 'TOO_LATE') {
+          err.innerHTML = `כבר לא ניתן לבטל דרך האתר. לביטול יש לפנות אלינו במייל <a href="mailto:${res.contact}">${res.contact}</a>.`; err.classList.add('show');
+        } else if (res.code === 'NOT_FOUND') {
+          mem.del(TKEY); location.reload();
+        } else {
+          err.textContent = 'משהו השתבש. נסי שוב בעוד רגע.'; err.classList.add('show');
+        }
+      } catch {
+        err.textContent = 'אין חיבור לאינטרנט כרגע. נסי שוב בעוד רגע.'; err.classList.add('show');
+      } finally { btn.disabled = false; btn.classList.remove('loading'); }
+    });
+  }
 
   // ----- תפריט נגישות (נשמר בדפדפן של המבקרת) -----
   const root = document.documentElement;

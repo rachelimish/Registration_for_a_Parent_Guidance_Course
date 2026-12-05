@@ -1,6 +1,8 @@
 import { config, KEYS, isClosed } from './_lib/config.js';
-import { registerAtomic, rateLimited } from './_lib/redis.js';
-import { layout, fancyLayout, detailsTable, esc, sendSafely } from './_lib/mail.js';
+import { rateLimited } from './_lib/redis.js';
+import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
+import { registerAtomic, newToken, digits, listRecords } from './_lib/store.js';
+import { sendRegisteredConfirmation, sendWaitlistConfirmation, rowsOf } from './_lib/flows.js';
 import {
   clean, normalizeEmail, isEmail, normalizePhone, isPhone, formatPhone,
   looksLikeBot, clientIp, israelTime, readBody,
@@ -32,26 +34,23 @@ export default async function handler(req, res) {
   try {
     if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
 
+    const token = newToken();
     const record = {
-      name, phone: formatPhone(phone), email, notes,
+      name, phone: formatPhone(phone), email, notes, token,
       registeredAt: new Date().toISOString(),
       registeredAtIsrael: israelTime(),
     };
 
-    const { status, position } = await registerAtomic(
-      KEYS.registrations, KEYS.waitlist, email, JSON.stringify(record), config.maxSeats,
-    );
+    const { status, position } = await registerAtomic(email, record, phone, token);
 
     if (status === 'DUP') return res.status(200).json({ ok: false, code: 'DUPLICATE' });
     if (status === 'DUP_WAIT') return res.status(200).json({ ok: false, code: 'DUPLICATE_WAITLIST' });
 
-    const rows = [
-      ['שם', record.name],
-      ['טלפון', record.phone],
-      ['מייל', record.email],
-      ...(notes ? [['הערות', notes]] : []),
-      ['תאריך', record.registeredAtIsrael],
-    ];
+    // השאירה קודם פרטים לשיחה חוזרת? (לפי מספר הטלפון)
+    const earlier = (await listRecords(KEYS.callbacks)).filter((c) => digits(c.phone) === phone);
+    const cbNote = earlier.length
+      ? `<p style="background:#fbefd2;border-radius:12px;padding:12px 16px;"><b>שימי לב:</b> ${esc(name)} השאירה קודם פרטים לשיחה חוזרת (בתאריך ${esc(earlier[earlier.length - 1].requestedAtIsrael || '')}). ${status === 'OK' ? 'אין צורך לחזור אליה בנוגע לקורס, רק להסדרת התשלום.' : 'עכשיו היא ברשימת ההמתנה.'}</p>`
+      : '';
 
     if (status === 'OK') {
       await Promise.all([
@@ -62,38 +61,17 @@ export default async function handler(req, res) {
           html: layout('נרשמה משתתפת חדשה לקורס', `
             <p>שלום וברכה,</p>
             <p>${esc(name)} נרשמה ל${esc(config.courseName)}. אלו הפרטים שמילאה:</p>
-            ${detailsTable(rows)}
+            ${detailsTable(rowsOf(record))}
+            ${cbNote}
             <p style="font-size:18px;"><b>נרשמו עד כה: ${position} מתוך ${config.maxSeats}</b></p>
             <p>יש לחזור אליה טלפונית להסדרת התשלום.</p>`),
         }),
-        sendSafely({
-          to: email,
-          replyTo: config.noReply,
-          subject: `נרשמת בהצלחה ל${config.courseName}`,
-          html: fancyLayout({
-            preheader: 'מקומך בקורס שמור! כל הפרטים בפנים.',
-            kicker: 'ההרשמה התקבלה',
-            title: 'נרשמת בהצלחה לקורס!',
-            greeting: `שלום ${name},`,
-            paragraphs: [
-              `איזה כיף שהצטרפת ל<b>${esc(config.courseName)}</b>. מקומך בקבוצה שמור.`,
-              'מחכה לנו דרך משותפת של 15 מפגשים, להוביל בנחת, כי זה בטבע שלך!',
-            ],
-            facts: [
-              ['פתיחה', "יום שלישי, ה' בטבת (15/12), בשעה 21:00"],
-              ['מקום', "מרכז צעירים, רח' מורדי הגטאות 24, קרית אתא"],
-              ['מפגשים', '15 מפגשים שבועיים, כל מפגש עד שעה וחצי, עם כיבוד קל'],
-              ['מחיר', '880 ש״ח, מחיר מסובסד בסבסוד עיריית קרית אתא'],
-            ],
-            next: 'בימים הקרובים נתקשר אלייך כדי להסדיר את התשלום ולענות על כל שאלה.',
-            button: { text: 'לפרטי הקורס באתר', path: '/' },
-          }),
-        }),
+        sendRegisteredConfirmation(record),
       ]);
-      return res.status(200).json({ ok: true, code: 'OK' });
+      return res.status(200).json({ ok: true, code: 'OK', token });
     }
 
-    // הקורס מלא - נכנסה לרשימת המתנה
+    // הקורס מלא (או שהמקומות שמורים לממתינות) - נכנסה לרשימת המתנה
     await Promise.all([
       sendSafely({
         to: config.adminEmail,
@@ -102,26 +80,12 @@ export default async function handler(req, res) {
         html: layout('הצטרפות לרשימת ההמתנה', `
           <p>שלום וברכה,</p>
           <p>הקורס מלא, ו${esc(name)} הצטרפה לרשימת ההמתנה במקום <b>${position}</b>.</p>
-          ${detailsTable(rows)}`),
+          ${detailsTable(rowsOf(record))}
+          ${cbNote}`),
       }),
-      sendSafely({
-        to: email,
-        replyTo: config.noReply,
-        subject: `נרשמת לרשימת ההמתנה ל${config.courseName}`,
-        html: fancyLayout({
-          preheader: 'צירפנו אותך לרשימת ההמתנה.',
-          kicker: 'רשימת המתנה',
-          title: 'נרשמת לרשימת ההמתנה',
-          greeting: `שלום ${name},`,
-          paragraphs: [
-            `תודה על ההתעניינות ב<b>${esc(config.courseName)}</b>.`,
-            'כל המקומות בקבוצה כבר תפוסים, ולכן צירפנו אותך לרשימת ההמתנה.',
-          ],
-          next: 'אם יתפנה מקום, ניצור איתך קשר מיד, לפי סדר ההרשמה.',
-        }),
-      }),
+      sendWaitlistConfirmation(record),
     ]);
-    return res.status(200).json({ ok: true, code: 'WAITLIST' });
+    return res.status(200).json({ ok: true, code: 'WAITLIST', token });
   } catch (err) {
     console.error('register error:', err?.message || err);
     return res.status(500).json({ ok: false, code: 'SERVER' });
