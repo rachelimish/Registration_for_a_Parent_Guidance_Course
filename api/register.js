@@ -1,7 +1,7 @@
-import { config, KEYS, courseOf, isClosedFor } from './_lib/config.js';
+import { config, KEYS, COURSES, courseOf, isClosedFor } from './_lib/config.js';
 import { rateLimited } from './_lib/redis.js';
 import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
-import { registerAtomic, newToken, digits, listRecords } from './_lib/store.js';
+import { registerAtomic, newToken, digits, listRecords, getRecord, findByPhone } from './_lib/store.js';
 import { sendRegisteredConfirmation, sendWaitlistConfirmation, rowsOf, courseTag, subjPrefix } from './_lib/flows.js';
 import {
   clean, normalizeEmail, isEmail, normalizePhone, isPhone, formatPhone,
@@ -34,6 +34,12 @@ export default async function handler(req, res) {
 
   try {
     if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
+
+    // אי אפשר להירשם לשני הקורסים: מי שרשומה (או ממתינה) בקורס השני - צריכה לבטל שם קודם
+    const other = c.id === 'ka' ? COURSES.rech : COURSES.ka;
+    if (await getRecord(other, email) || await findByPhone(other, phone)) {
+      return res.status(200).json({ ok: false, code: 'OTHER_COURSE', city: other.city, page: other.page });
+    }
 
     const token = newToken();
     const record = {

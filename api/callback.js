@@ -1,4 +1,4 @@
-import { config, KEYS, courseByCity } from './_lib/config.js';
+import { config, KEYS, COURSES, courseByCity } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { layout, detailsTable, esc, sendSafely } from './_lib/mail.js';
 import { findByPhone, listRecords, digits } from './_lib/store.js';
@@ -29,7 +29,11 @@ export default async function handler(req, res) {
     if (await rateLimited(clientIp(req))) return res.status(429).json({ ok: false, code: 'RATE' });
 
     // כבר רשומה לקורס או ממתינה? לא צריך שיחה חוזרת, ולא נשלח מייל
-    const reg = await findByPhone(courseByCity(city), phone);
+    const here = courseByCity(city);
+    const other = here.id === 'ka' ? COURSES.rech : COURSES.ka;
+    // רשומה לקורס השני? לא משאירים פרטים לקורס הזה
+    if (await findByPhone(other, phone)) return res.status(200).json({ ok: true, code: 'REGISTERED_OTHER', city: other.city, page: other.page });
+    const reg = await findByPhone(here, phone);
     if (reg) return res.status(200).json({ ok: true, code: reg.kind === 'registered' ? 'REGISTERED' : 'WAITLISTED' });
 
     // כבר השאירה פרטים עם אותו מספר? מאשרים לה, אבל בלי מייל נוסף אלייך

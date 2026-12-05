@@ -12,6 +12,8 @@
   // באיזה עמוד אנחנו: קרית אתא (ka) או רכסים (rech) - לכל קורס הרשמה נפרדת
   const COURSE = document.body.dataset.course === 'rech' ? 'rech' : 'ka';
   const TKEY = COURSE === 'rech' ? 'courseToken_rech' : 'courseToken';
+  const OTHER_TKEY = COURSE === 'rech' ? 'courseToken' : 'courseToken_rech';
+  const otherInfo = c => (c === 'rech' ? { city: 'רכסים', page: 'rechasim.html' } : { city: 'קרית אתא', page: './' });
   const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let state = 'open';
 
@@ -174,6 +176,7 @@
       }
       else if (code === 'WAITLIST') showResult(card, 'info', 'נרשמת לרשימת ההמתנה', 'כל המקומות בקבוצה תפוסים. אם יתפנה מקום ניצור איתך קשר מיד. שלחנו לך מייל אישור.<br><small style="display:block;margin-top:8px">לא קיבלת מייל? בדקי בתיקיית הספאם וסמני "לא ספאם".</small>');
       else if (code === 'DUPLICATE') showResult(card, 'info', 'כבר נרשמת לקורס', 'כתובת המייל הזו כבר רשומה לקורס, ואין צורך להירשם שוב.', true);
+      else if (code === 'OTHER_COURSE') showOther(card, data, 'register');
       else if (code === 'DUPLICATE_WAITLIST') showResult(card, 'info', 'כבר נמצאת ברשימת ההמתנה', 'כתובת המייל הזו כבר רשומה ברשימת ההמתנה. ניצור קשר אם יתפנה מקום.', true);
     });
   });
@@ -183,7 +186,8 @@
     const city = e.target.dataset.city;
     submit(e.target, '/api/callback', () => (city ? { city } : {}), code => {
       const card = $('#panel-callback');
-      if (code === 'REGISTERED') showResult(card, 'info', 'את כבר רשומה לקורס', 'אין צורך להשאיר פרטים. נחזור אלייך בקרוב להסדרת התשלום.');
+      if (code === 'REGISTERED_OTHER') showOther(card, data, 'callback');
+      else if (code === 'REGISTERED') showResult(card, 'info', 'את כבר רשומה לקורס', 'אין צורך להשאיר פרטים. נחזור אלייך בקרוב להסדרת התשלום.');
       else if (code === 'WAITLISTED') showResult(card, 'info', 'את כבר ברשימת ההמתנה', 'אין צורך להשאיר פרטים. אם יתפנה מקום, ניצור איתך קשר.');
       else showResult(card, 'ok', 'הפרטים התקבלו!', code === 'ALREADY' ? 'קיבלנו את הפרטים שלך, ונחזור אלייך בהקדם.' : 'תודה! נחזור אלייך טלפונית בהקדם.');
     });
@@ -232,12 +236,38 @@
     }
     const token = mem.get(TKEY);
     const forms = $('.forms');
+    const otherToken = mem.get(OTHER_TKEY);
+    if (forms && !token && otherToken && $('#registerForm')) {
+      fetch('/api/me?t=' + encodeURIComponent(otherToken), { cache: 'no-store' }).then(r => r.json()).then(d => {
+        if ((d.state === 'registered' || d.state === 'waitlist') && (d.course || 'ka') !== COURSE) renderOther(forms, d);
+        else if (d.state === 'none') mem.del(OTHER_TKEY);
+      }).catch(() => {});
+    }
     if (forms && token && $('#registerForm')) {
       fetch('/api/me?t=' + encodeURIComponent(token), { cache: 'no-store' }).then(r => r.json()).then(d => {
         if ((d.state === 'registered' || d.state === 'waitlist') && (d.course || 'ka') === COURSE) renderMe(forms, token, d, !!m);
         else if (d.state === 'none') mem.del(TKEY);
       }).catch(() => {});
     }
+  }
+  // רשומה לקורס השני: אי אפשר להירשם (או להשאיר פרטים) גם כאן, עד שמבטלים שם
+  function showOther(card, d, why) {
+    const link = `<a class="btn btn--teal btn--sm" href="${d.page.replace(/^\//, '') || './'}" style="margin-top:12px;width:auto">לעמוד הקורס ב${d.city}</a>`;
+    showResult(card, 'info', `את כבר רשומה לקורס ב${d.city}`,
+      why === 'callback'
+        ? `נחזור אלייך בקרוב בנוגע לקורס ב${d.city}, אין צורך להשאיר פרטים.<br>אם תרצי לעבור לקבוצה כאן, יש לבטל קודם את ההרשמה ב${d.city}.`
+        : `אי אפשר להירשם לשתי הקבוצות.<br>אם תרצי לעבור לקבוצה כאן, יש לבטל קודם את ההרשמה ב${d.city} - דרך הכפתור "לניהול ההרשמה שלי" במייל האישור, או בעמוד הקורס ב${d.city}.`,
+      false, link);
+  }
+  function renderOther(forms, d) {
+    const o = otherInfo(d.course);
+    const card = document.createElement('div');
+    card.className = 'card me';
+    forms.classList.add('is-me');
+    forms.appendChild(card);
+    showOther(card, { city: o.city, page: o.page }, 'register');
+    $('.result', card).insertAdjacentHTML('beforeend', '<button class="linkish me__notme" type="button">לא את? להרשמה חדשה</button>');
+    $('.me__notme', card).addEventListener('click', () => { mem.del(OTHER_TKEY); location.reload(); });
   }
   function renderMe(forms, token, d, fromLink) {
     const reg = d.state === 'registered';
