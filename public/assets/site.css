@@ -415,7 +415,7 @@
   .note--hero svg{width:52px;height:36px;right:-56px;top:8px;stroke:#c2701a;stroke-width:2.6}
   @keyframes nudge{0%,100%{transform:translateY(-55%) rotate(-7deg)}50%{transform:translateY(-55%) rotate(-3deg) scale(1.07)}}
   .price-wrap{position:relative;display:inline-block}
-  .price-ring{position:absolute;top:-8px;left:-22px;width:calc(100% + 44px);height:calc(100% + 16px);overflow:visible}
+  .price-ring{position:absolute;top:-8px;left:-22px;width:calc(100% + 44px);max-width:none;height:calc(100% + 16px);overflow:visible}
   .price-ring path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.4s ease .3s}
   .rv.in .price-ring path{stroke-dashoffset:0}
   .note--price{top:-40px;left:-14px;color:var(--peach);transform:rotate(-8deg);font-size:28px}
@@ -682,3 +682,6 @@
 
 .arrive__kids img{display:block;height:42px;width:auto;max-width:none;filter:drop-shadow(0 2px 3px rgba(31,63,68,.12))}
 .arrive.show .arrive__kids img{animation:kidHop 1.3s 2.2s ease-in-out infinite}
+
+.only-res{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 8px 6px 14px;border:1.5px solid rgba(243,201,141,.7);border-radius:999px;color:#fff;font-weight:700;font-size:16px}
+.only-res b{background:var(--gold);color:#2d2004;font-weight:800;padding:2px 12px;border-radius:999px;font-size:16.5px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
