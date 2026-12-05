@@ -71,6 +71,7 @@ export default async function handler(req, res) {
       }),
       email && sendSafely({
         to: email,
+        replyTo: config.adminEmail,
         subject: 'קיבלנו את בקשתך לייעוץ פרטני',
         html: layout('הבקשה התקבלה!', `
           <p>שלום ${esc(name)},</p>

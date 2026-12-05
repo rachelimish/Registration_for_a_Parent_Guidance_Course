@@ -68,6 +68,7 @@ export default async function handler(req, res) {
         }),
         sendSafely({
           to: email,
+          replyTo: config.adminEmail,
           subject: `נרשמת בהצלחה ל${config.courseName}`,
           html: layout('ההרשמה התקבלה בהצלחה!', `
             <p>שלום ${esc(name)},</p>
@@ -78,7 +79,6 @@ export default async function handler(req, res) {
             מקום: מרכז צעירים, רח' מורדי הגטאות 24, קרית אתא<br>
             15 מפגשים שבועיים, כל מפגש עד שעה וחצי<br>
             מחיר מסובסד: 880 ש״ח</p>
-            <p><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent('קורס הנחיית הורים - מפגש ראשון')}&amp;dates=20261215T190000Z/20261215T203000Z&amp;location=${encodeURIComponent('מרכז צעירים, מורדי הגטאות 24, קרית אתא')}" style="display:inline-block;background:#3f6670;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:999px;">הוספת המפגש הראשון ליומן גוגל</a></p>
             <p>מחכה לראותך,<br>חנה שרה מישקובסקי</p>`),
         }),
       ]);
@@ -98,6 +98,7 @@ export default async function handler(req, res) {
       }),
       sendSafely({
         to: email,
+        replyTo: config.adminEmail,
         subject: `נרשמת לרשימת ההמתנה ל${config.courseName}`,
         html: layout('נרשמת לרשימת ההמתנה', `
           <p>שלום ${esc(name)},</p>
