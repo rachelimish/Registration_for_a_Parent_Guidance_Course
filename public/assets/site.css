@@ -679,3 +679,6 @@
 
 .pick__btn{cursor:pointer}
 .pick__btn.is-here{cursor:default}
+
+.arrive__kids img{display:block;height:42px;width:auto;max-width:none;filter:drop-shadow(0 2px 3px rgba(31,63,68,.12))}
+.arrive.show .arrive__kids img{animation:kidHop 1.3s 2.2s ease-in-out infinite}
