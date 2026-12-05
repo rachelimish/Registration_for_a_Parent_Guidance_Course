@@ -337,6 +337,23 @@
   .final{background:linear-gradient(180deg,var(--cream) 0%,#efe2bd 100%);text-align:center;overflow:hidden}
   .final .h2{max-width:760px;margin-inline:auto}
   .final .cta-row{justify-content:center}
+  /* הסלוגן מודגש בתחתית */
+  .slogan{position:relative;display:inline-block;color:var(--gold-deep);white-space:nowrap}
+  .slogan svg{position:absolute;inset-inline:0;bottom:-8px;width:100%;height:14px;overflow:visible}
+  .slogan path{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 1.2s ease .4s}
+  .rv.in .slogan path{stroke-dashoffset:0}
+  /* ברווזה וברווזונים שוחים על המים בתחתית העמוד */
+  .final--parade{padding-bottom:150px}
+  .parade{position:absolute;inset-inline:0;bottom:0;height:120px;pointer-events:none;overflow:hidden}
+  .parade__water{position:absolute;inset-inline:0;bottom:0;width:100%;height:60px}
+  .parade__line{position:absolute;bottom:30px;left:0;direction:ltr;display:flex;align-items:flex-end;gap:10px;animation:swim 42s linear infinite;will-change:transform}
+  .parade__d{position:relative;display:block;animation:bobd 1.8s ease-in-out infinite alternate}
+  .parade__d:nth-child(2){animation-delay:-.4s}.parade__d:nth-child(3){animation-delay:-.9s}.parade__d:nth-child(4){animation-delay:-1.3s}.parade__d:nth-child(5){animation-delay:-.2s}
+  .parade__d::after{content:"";position:absolute;bottom:-2px;right:-16px;width:34px;height:8px;border-radius:50%;border-top:2px solid rgba(63,102,112,.3)}
+  .duck--mom{width:110px;height:76px}
+  .duck--kid{width:48px;height:36px}
+  @keyframes swim{from{transform:translateX(100vw)}to{transform:translateX(-120%)}}
+  @keyframes bobd{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
   footer{background:var(--teal-950);color:#b8cdcf;padding:36px 0;font-size:15px}
   .footer__row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .partners{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:10px 16px}
@@ -478,6 +495,10 @@
     .sticky-cta .btn{width:100%}
     .walker,.note--price{display:none}
     .note--hero{display:none}
+    .final--parade{padding-bottom:120px}
+    .parade__line{transform-origin:left bottom;animation-duration:26s}
+    .duck--mom{width:72px;height:50px}
+    .duck--kid{width:32px;height:24px}
     .hero__vid{filter:none}
     .a11y-btn{bottom:84px;width:46px;height:46px}
     .a11y-panel{bottom:140px}

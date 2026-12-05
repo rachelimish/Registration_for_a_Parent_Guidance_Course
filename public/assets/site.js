@@ -133,27 +133,10 @@
   const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + '&text=' + encodeURIComponent(EVENT.title) + '&dates=' + EVENT.start + '/' + EVENT.end
     + '&details=' + encodeURIComponent(EVENT.details) + '&location=' + encodeURIComponent(EVENT.location);
-  function downloadIcs() {
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//hanasara//course//HE', 'BEGIN:VEVENT',
-      'UID:course-2026-12-15@hanasara', 'DTSTAMP:' + EVENT.start, 'DTSTART:' + EVENT.start, 'DTEND:' + EVENT.end,
-      'SUMMARY:' + EVENT.title, 'DESCRIPTION:' + EVENT.details, 'LOCATION:' + EVENT.location.replace(/,/g, '\\,'),
-      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + EVENT.title, 'END:VALARM',
-      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'kurs-hanhayat-horim.ics' });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }
-  const shareText = 'נרשמתי לקורס הנחיית הורים עם חנה שרה מישקובסקי בקרית אתא. קבוצה חדשה נפתחת ב-15/12 והמקומות מוגבלים - אולי תצטרפי גם את? ';
-  const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
   function afterRegisterHtml() {
-    const wa = 'https://wa.me/?text=' + encodeURIComponent(shareText + location.origin);
     return `<div class="after">
       <span class="after__label">שלא תשכחי:</span>
       <a class="btn btn--teal btn--sm" href="${gcal}" target="_blank" rel="noopener">הוסיפי ליומן גוגל</a>
-      <button class="btn btn--line btn--sm" type="button" id="icsBtn">יומן אחר (אייפון / אאוטלוק)</button>
-      <span class="after__label">מכירה עוד אמא שזה בשבילה?</span>
-      <a class="btn btn--wa btn--sm" href="${wa}" target="_blank" rel="noopener">${WA} שתפי חברה בוואטסאפ</a>
     </div>`;
   }
   const DUCKY = '<svg viewBox="0 0 40 34" aria-hidden="true"><ellipse cx="22" cy="24" rx="15" ry="9" fill="#f6cf5c"/><path d="M30 21c4-1 8 1 9 4-4 2-8 2-10 0z" fill="#efc04a"/><circle cx="13" cy="13" r="8" fill="#f6cf5c"/><circle cx="11" cy="11.5" r="1.4" fill="#22363b"/><path d="M5 13.5l-5 1.5 5 2z" fill="#e3893a"/></svg>';
@@ -176,7 +159,6 @@
     submit(e.target, '/api/register', none, code => {
       if (code === 'OK') {
         showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.<br><small style="display:block;margin-top:8px">לא קיבלת מייל? בדקי בתיקיית הספאם וסמני "לא ספאם".</small>', false, afterRegisterHtml());
-        $('#icsBtn', card)?.addEventListener('click', downloadIcs);
         celebrate();
       }
       else if (code === 'WAITLIST') showResult(card, 'info', 'נרשמת לרשימת ההמתנה', 'כל המקומות בקבוצה תפוסים. אם יתפנה מקום ניצור איתך קשר מיד. שלחנו לך מייל אישור.<br><small style="display:block;margin-top:8px">לא קיבלת מייל? בדקי בתיקיית הספאם וסמני "לא ספאם".</small>');
