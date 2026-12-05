@@ -242,27 +242,43 @@
 
   // השלבים "נדלקים" אחד אחרי השני, והברווזון צועד עד המפגש ה-15
   const walker = $('#walker');
-  const stepsObs = new IntersectionObserver(entries => {
-    if (!entries[0].isIntersecting) return;
-    const steps = $$('.step'), path = $('.path');
+  const runJourney = () => {
+    const steps = $$('.step'), path = $('.path'), arrive = $('#arrive');
     steps.forEach((s, i) => setTimeout(() => {
       s.classList.add('on');
       if (!walker || !path) return;
-      // הברווזון קופץ מעיגול לעיגול
+      // הברווזה קופצת מעיגול לעיגול
       const pr = path.getBoundingClientRect(), sr = s.querySelector('i').getBoundingClientRect();
       walker.style.right = (pr.right - sr.right + (sr.width - walker.offsetWidth) / 2) + 'px';
       walker.classList.remove('hop'); void walker.offsetWidth; walker.classList.add('hop');
       if (i === steps.length - 1) setTimeout(() => {
         // הגיעה למפגש ה-15: מתיישבת, והברווזונים מתאספים סביבה
         walker.classList.add('done');
-        const arrive = $('#arrive');
         if (arrive) {
           const p2 = path.getBoundingClientRect(), s2 = s.querySelector('i').getBoundingClientRect();
           arrive.style.setProperty('--cx', (s2.left - p2.left + s2.width / 2) + 'px');
           arrive.classList.add('show');
         }
+        // אחרי כמה שניות - המסלול מתחיל מחדש
+        setTimeout(() => {
+          walker.classList.add('fade'); arrive?.classList.add('fade');
+          setTimeout(() => {
+            walker.classList.add('reset');
+            walker.classList.remove('done', 'hop', 'fade');
+            walker.style.right = '0px';
+            arrive?.classList.remove('show', 'fade');
+            steps.forEach(x => x.classList.remove('on'));
+            void walker.offsetWidth;
+            walker.classList.remove('reset');
+            setTimeout(runJourney, 700);
+          }, 600);
+        }, 6000);
       }, 450);
     }, 520 * i));
+  };
+  const stepsObs = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) return;
+    runJourney();
     stepsObs.disconnect();
   }, { threshold: 0.4 });
 

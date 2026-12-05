@@ -427,6 +427,8 @@
   /* ברווזון שצועד במסלול עד המפגש ה-15 */
   .walker{position:absolute;right:0;top:-70px;width:52px;height:49px;transition:right .42s cubic-bezier(.4,0,.2,1);z-index:3}
   .walker.hop{animation:hop .42s ease-out}
+  .walker.fade,.arrive.fade{opacity:0;transition:opacity .5s}
+  .walker.reset{transition:none}
   @keyframes hop{0%{transform:translateY(0)}45%{transform:translateY(-20px)}100%{transform:translateY(0)}}
   .walker svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:waddle .35s ease-in-out infinite alternate;filter:drop-shadow(0 2px 4px rgba(31,63,68,.14))}
   @keyframes waddle{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
