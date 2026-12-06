@@ -1,9 +1,10 @@
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
-import { config, KEYS, COURSES } from './_lib/config.js';
+import { config, KEYS, COURSES, courseOf } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { esc } from './_lib/mail.js';
-import { hashRecords, listRecords, digits, cbId, csId, rgId, handledMap } from './_lib/store.js';
-import { israelTime, readBody } from './_lib/validate.js';
+import { hashRecords, listRecords, digits, cbId, csId, rgId, recKey, handledMap, getRecord, findByPhone, cancelAtomic, manualAddAtomic, newToken } from './_lib/store.js';
+import { afterCancel, sendRegisteredConfirmation, sendWaitlistConfirmation } from './_lib/flows.js';
+import { israelTime, readBody, clean, normalizeEmail, isEmail, normalizePhone, isPhone, formatPhone } from './_lib/validate.js';
 
 // דף הניהול: נכנסים רק עם הקישור הסודי (ADMIN_PANEL_KEY) וגם הסיסמה (ADMIN_PANEL_PASSWORD).
 // קוד שגוי או חסר = הדף פשוט "לא קיים" (404). אחרי סיסמה נכונה הדפדפן זוכר אותך 30 יום.
@@ -74,6 +75,36 @@ a{color:inherit}
 @media(max-width:520px){.top__logo{width:58px;height:58px}.top h1{font-size:24px}}
 .tb{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:rgba(255,255,255,.12);color:#fff}
 .tb:hover{background:rgba(255,255,255,.22)}
+a.tb{text-decoration:none;display:inline-block}
+.t-manual{background:#e8e4f6;color:#4a3d8a}.t-gray{background:#efebe1;color:#6b6b6b}
+.del{font:inherit;font-size:15px;line-height:1;border:0;background:transparent;cursor:pointer;opacity:.45;padding:6px;margin-inline-start:4px;vertical-align:middle;border-radius:8px}
+.del:hover{opacity:1;background:#fbe9e7}
+.act{white-space:nowrap}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.phead h2{margin-bottom:10px}
+.addbtn{margin-top:12px;font:inherit;font-weight:800;border:0;border-radius:999px;padding:9px 20px;background:#e3a83a;color:#20414a;cursor:pointer;box-shadow:0 4px 12px rgba(185,129,26,.25)}
+.addbtn:hover{background:#ebb754}
+.modal{position:fixed;inset:0;background:rgba(20,40,46,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.on{display:flex}
+.mbox{background:#fffdf8;border-radius:20px;max-width:460px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mbox h3{margin:0;background:#20414a;color:#fff;padding:16px 22px;font-family:'Secular One',Assistant,sans-serif;font-weight:400;font-size:22px;border-radius:20px 20px 0 0}
+.mbox .in{padding:18px 22px 22px}
+.mbox label{display:block;font-weight:700;margin:10px 0 4px}
+.mbox input[type=text],.mbox input[type=tel],.mbox input[type=email],.mbox textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:2px solid #d9c98f;background:#fff}
+.mbox input:focus,.mbox textarea:focus{outline:none;border-color:#3f6670}
+.mbox .ck{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:12px;cursor:pointer}
+.mbox .ck input{width:18px;height:18px;accent-color:#3f6670}
+.mbox .seg{display:flex;gap:8px;margin-top:4px}
+.mbox .seg label{flex:1;margin:0;text-align:center;border:2px solid #d9c98f;border-radius:999px;padding:8px;cursor:pointer;font-weight:700}
+.mbox .seg input{display:none}
+.mbox .seg label:has(input:checked){background:#20414a;border-color:#20414a;color:#fff}
+.mbox .hint{font-size:14px;color:#5b6d72;margin-top:4px}
+.mbox .warn{background:#fbefd2;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}
+.mbox .err{color:#a33;font-weight:700;margin-top:10px;min-height:1.2em}
+.mbox .btns{display:flex;gap:10px;margin-top:16px}
+.mbox .btns button{flex:1;font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px;cursor:pointer}
+.b-ok{background:#3f6670;color:#fff}.b-no{background:#efe6d2;color:#20414a}.b-red{background:#b3412f;color:#fff}
+.mbox button:disabled{opacity:.6;cursor:wait}
 .bar{height:5px;background:#e3a83a}
 .wrap{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -167,17 +198,18 @@ const mail = (m) => (m ? `<a class="ltr" href="mailto:${esc(m)}">${esc(m)}</a>` 
 const tagCity = (city) => `<span class="tag ${city === 'רכסים' ? 't-rech' : 't-ka'}">${esc(city)}</span>`;
 const hay = (...xs) => esc(xs.filter(Boolean).join(' ').toLowerCase());
 
-function courseRows(list, { offered = {}, waiting = false, idOf, handled = {} } = {}) {
+function courseRows(list, { offered = {}, waiting = false, idOf, handled = {}, c } = {}) {
   if (!list.length) return `<div class="empty">${waiting ? 'אין ממתינות כרגע' : 'עוד אין נרשמות'}</div>`;
+  const del = '<button class="del" title="מחיקה" aria-label="מחיקה">🗑</button>';
   const act = (r) => {
-    if (!idOf) return '<div class="act"></div>';
+    if (!idOf) return `<div class="act">${del}</div>`;
     const h = handled[idOf(r)];
-    return `<div class="act"><button class="mk" data-label="חזרנו אליה" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : 'חזרנו אליה'}</button><div class="when" data-p="חזרנו: ">${h ? `חזרנו: ${esc(h.atIsrael || '')}` : ''}</div></div>`;
+    return `<div class="act"><button class="mk" data-label="חזרנו אליה" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : 'חזרנו אליה'}</button>${del}<div class="when" data-p="חזרנו: ">${h ? `חזרנו: ${esc(h.atIsrael || '')}` : ''}</div></div>`;
   };
   return `<div class="list">${list.map((r, i) => `
-  <div class="row${idOf && handled[idOf(r)] ? ' done' : ''}"${idOf ? ` data-id="${esc(idOf(r))}"` : ''} data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}">
+  <div class="row${idOf && handled[idOf(r)] ? ' done' : ''}"${idOf ? ` data-id="${esc(idOf(r))}"` : ''} data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}" data-key="${esc(recKey(r))}" data-course="${c.id}" data-name="${esc(r.name)}" data-mail="${r.email ? 1 : ''}" data-kind="${waiting ? 'wait' : 'reg'}">
     <span class="n">${i + 1}</span>
-    <div><div class="nm">${esc(r.name)}${waiting && offered[r.email] ? '<span class="tag t-gold">פרטיה נשלחו אלייך, ממתין להחלטה</span>' : ''}</div><div class="sub">${esc(r.registeredAtIsrael || '')}</div></div>
+    <div><div class="nm">${esc(r.name)}${r.manual ? '<span class="tag t-manual">נוספה ידנית</span>' : ''}${!r.email ? '<span class="tag t-gray">אין מייל</span>' : ''}${waiting && offered[recKey(r)] ? '<span class="tag t-gold">פרטיה נשלחו אלייך, ממתין להחלטה</span>' : ''}</div><div class="sub">${esc(r.registeredAtIsrael || '')}</div></div>
     <div class="c3">${tel(r.phone)}</div>
     <div class="c4">${mail(r.email)}</div>
     ${act(r)}
@@ -227,10 +259,11 @@ async function dashboard(k) {
   const csOpen = cons.filter((r) => !handled[csId(r)]).length;
 
   const coursePane = (X, id) => `<div class="pane" id="${id}">
-    <h2>נרשמות <small>${X.reg.length} מתוך ${X.c.maxSeats}${X.held ? ` · ${X.held} מקומות שמורים לממתינות` : ''}${X.reg.length ? ` · ${X.regOpen} עוד לא חזרנו אליהן` : ''}</small></h2>
-    ${courseRows(X.reg, { idOf: (r) => rgId(X.c, r), handled })}
+    <div class="phead"><h2>נרשמות <small>${X.reg.length} מתוך ${X.c.maxSeats}${X.held ? ` · ${X.held} מקומות שמורים לממתינות` : ''}${X.reg.length ? ` · ${X.regOpen} עוד לא חזרנו אליהן` : ''}</small></h2>
+    <button class="addbtn" data-add="${X.c.id}">+ הוספת נרשמת</button></div>
+    ${courseRows(X.reg, { idOf: (r) => rgId(X.c, r), handled, c: X.c })}
     <h2>רשימת המתנה <small>${X.wait.length ? `${X.wait.length}, לפי סדר ההצטרפות` : ''}</small></h2>
-    ${courseRows(X.wait, { offered: X.offered, waiting: true })}
+    ${courseRows(X.wait, { offered: X.offered, waiting: true, c: X.c })}
   </div>`;
 
   const cbPane = `<div class="pane" id="cb"><h2>השאירו פרטים לשיחה חוזרת <small>${cbOpen} מחכות</small></h2>
@@ -252,7 +285,7 @@ async function dashboard(k) {
 
   return shell('לוח הניהול - להוביל בנחת', `
 <div class="top"><div class="top__in"><span class="top__logo"><img src="/assets/panel-ducks.png" alt=""></span><h1><span class="brand">להוביל בנחת · חנה שרה מישקובסקי</span>לוח הניהול<small>עודכן: ${esc(israelTime())}</small></h1>
-<button class="tb" onclick="location.reload()">↻ רענון</button><button class="tb" id="out">יציאה</button></div></div><div class="bar"></div>
+<a class="tb" href="/" target="_blank" rel="noopener">לאתר ↗</a><button class="tb" onclick="location.reload()">↻ רענון</button><button class="tb" id="out">יציאה</button></div></div><div class="bar"></div>
 <div class="wrap">
   <div class="stats">
     ${stat('ka', A.reg.length, A.c.maxSeats, 'נרשמות בקרית אתא', [A.regOpen ? `${A.regOpen} עוד לא חזרנו אליהן` : '', A.wait.length ? `${A.wait.length} בהמתנה` : ''].filter(Boolean).join(' · ') || 'חזרנו לכולן ✓')}
@@ -269,6 +302,28 @@ async function dashboard(k) {
   <input class="search" id="q" type="search" placeholder="חיפוש לפי שם, טלפון או מייל" aria-label="חיפוש">
   ${coursePane(A, 'ka')}${coursePane(B, 'rech')}${cbPane}${csPane}
 </div>
+<div class="modal" id="addM" role="dialog" aria-modal="true"><div class="mbox"><h3 id="addT">הוספת נרשמת</h3><form class="in" id="addF" novalidate>
+  <label for="a_name">שם מלא</label><input type="text" id="a_name" required maxlength="80">
+  <label for="a_phone">טלפון</label><input type="tel" id="a_phone" required dir="ltr" style="text-align:right">
+  <label for="a_email">מייל <span style="font-weight:400;color:#5b6d72">(לא חובה)</span></label><input type="email" id="a_email" dir="ltr" style="text-align:right">
+  <label>להוסיף ל</label>
+  <div class="seg"><label><input type="radio" name="a_t" value="reg" checked>קורס</label><label><input type="radio" name="a_t" value="wait">רשימת המתנה</label></div>
+  <label class="ck" id="a_resW"><input type="checkbox" id="a_res" checked>תושבת קרית אתא</label>
+  <label for="a_notes">הערות <span style="font-weight:400;color:#5b6d72">(לא חובה)</span></label><textarea id="a_notes" rows="2" maxlength="500"></textarea>
+  <label class="ck"><input type="checkbox" id="a_send" checked>לשלוח לה מייל אישור</label>
+  <div class="hint" id="a_sendH">המייל יישלח רק אם הוזנה כתובת מייל.</div>
+  <div class="warn" id="a_full" hidden></div>
+  <div class="err" id="a_err" role="alert"></div>
+  <div class="btns"><button type="submit" class="b-ok" id="a_go">הוספה</button><button type="button" class="b-no" data-close>ביטול</button></div>
+</form></div></div>
+<div class="modal" id="delM" role="dialog" aria-modal="true"><div class="mbox"><h3>מחיקה</h3><div class="in">
+  <p id="d_q" style="font-size:18px;margin:0"></p>
+  <div class="warn" id="d_info"></div>
+  <label class="ck" id="d_sendW"><input type="checkbox" id="d_send" checked>לשלוח לה מייל שההרשמה בוטלה</label>
+  <div class="hint">אי אפשר לבטל מחיקה.</div>
+  <div class="err" id="d_err" role="alert"></div>
+  <div class="btns"><button class="b-red" id="d_go">כן, למחוק</button><button class="b-no" data-close>ביטול</button></div>
+</div></div></div>
 <script>
 const K = ${JSON.stringify(k)};
 function go(t) {
@@ -322,11 +377,112 @@ document.addEventListener('click', async (ev) => {
   } catch (e) { alert('לא נשמר. ייתכן שצריך להיכנס מחדש - נסי לרענן את הדף.'); }
   b.disabled = false;
 });
+// ---------- הוספה ומחיקה ----------
+const $ = (id) => document.getElementById(id);
+const post = (o) => fetch('/api/panel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ k: K, ...o }) }).then((r) => r.json());
+const CITY = { ka: 'קרית אתא', rech: 'רכסים' };
+document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => b.closest('.modal').classList.remove('on'));
+document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('on'); }));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal.on').forEach((m) => m.classList.remove('on')); });
+let addCourse = 'ka', force = false;
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.addbtn'); if (!b) return;
+  addCourse = b.dataset.add; force = false;
+  $('addF').reset(); $('a_full').hidden = true; $('a_err').textContent = ''; $('a_go').textContent = 'הוספה';
+  $('addT').textContent = 'הוספת נרשמת - ' + CITY[addCourse];
+  $('a_resW').style.display = addCourse === 'ka' ? '' : 'none';
+  $('addM').classList.add('on'); setTimeout(() => $('a_name').focus(), 50);
+});
+$('addF').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const go = $('a_go'); go.disabled = true; $('a_err').textContent = '';
+  try {
+    const d = await post({ action: 'add', course: addCourse, force,
+      name: $('a_name').value, phone: $('a_phone').value, email: $('a_email').value, notes: $('a_notes').value,
+      target: document.querySelector('input[name=a_t]:checked').value, resident: $('a_res').checked, sendMail: $('a_send').checked });
+    if (d.ok) { $('addM').classList.remove('on'); location.reload(); return; }
+    if (d.code === 'FULL') {
+      force = true; $('a_full').hidden = false;
+      $('a_full').innerHTML = '<b>הקורס מלא</b> (' + d.count + ' מתוך ' + d.max + '). להוסיף אותה בכל זאת, מעבר למכסה?';
+      go.textContent = 'כן, להוסיף מעבר למכסה';
+    } else $('a_err').textContent = d.message || 'משהו השתבש. נסי שוב.';
+  } catch (e) { $('a_err').textContent = 'משהו השתבש. נסי שוב.'; }
+  go.disabled = false;
+};
+let delRow = null;
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.del'); if (!b) return;
+  delRow = b.closest('.row'); const reg = delRow.dataset.kind === 'reg';
+  $('d_q').innerHTML = 'למחוק את <b></b> ' + (reg ? 'מהקורס' : 'מרשימת ההמתנה') + ' ב' + CITY[delRow.dataset.course] + '?';
+  $('d_q').querySelector('b').textContent = delRow.dataset.name;
+  $('d_info').textContent = reg
+    ? 'המקום שלה יתפנה. אם יש רשימת המתנה, המקום יישמר לממתינה הראשונה ופרטיה יישלחו אלייך במייל, כמו בביטול רגיל.'
+    : 'היא תוסר מרשימת ההמתנה. אם פרטיה נשלחו אלייך לגבי מקום פנוי, המקום יעבור לממתינה הבאה.';
+  const hasMail = !!delRow.dataset.mail;
+  $('d_sendW').style.display = hasMail ? '' : 'none'; $('d_send').checked = true;
+  $('d_err').textContent = '';
+  $('delM').classList.add('on');
+});
+$('d_go').onclick = async function () {
+  this.disabled = true; $('d_err').textContent = '';
+  try {
+    const d = await post({ action: 'delete', course: delRow.dataset.course, key: delRow.dataset.key, sendMail: $('d_send').checked });
+    if (d.ok) { location.reload(); return; }
+    $('d_err').textContent = d.message || 'לא נמחק. נסי לרענן את הדף.';
+  } catch (e) { $('d_err').textContent = 'משהו השתבש. נסי שוב.'; }
+  this.disabled = false;
+};
 document.getElementById('out').onclick = async () => {
   await fetch('/api/panel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: 'logout', k: K }) });
   location.reload();
 };
 </script>`);
+}
+
+// ---------- הוספה ידנית ----------
+async function manualAdd(b) {
+  const c = courseOf(b.course);
+  const name = clean(b.name, 80);
+  const phone = normalizePhone(b.phone);
+  const email = normalizeEmail(b.email || '');
+  const notes = clean(b.notes, 500);
+  if (name.length < 2) return { ok: false, message: 'נא למלא שם' };
+  if (!isPhone(phone)) return { ok: false, message: 'מספר הטלפון אינו תקין' };
+  if (email && !isEmail(email)) return { ok: false, message: 'כתובת המייל אינה תקינה (אפשר גם להשאיר ריק)' };
+  const other = c.id === 'ka' ? COURSES.rech : COURSES.ka;
+  const otherRec = (email && await getRecord(other, email)) || await findByPhone(other, phone);
+  if (otherRec?.kind === 'registered') return { ok: false, message: `${otherRec.rec.name} כבר רשומה לקורס ב${other.city}. צריך למחוק אותה משם קודם.` };
+
+  const key = email || `nomail:${phone}`;
+  const token = newToken();
+  const record = {
+    name, phone: formatPhone(phone), email, notes, token, manual: true,
+    ...(c.id === 'ka' && b.resident === true ? { resident: true } : {}),
+    registeredAt: new Date().toISOString(),
+    registeredAtIsrael: israelTime(),
+  };
+  const target = b.target === 'wait' ? 'wait' : 'reg';
+  const { status, position } = await manualAddAtomic(c, key, record, phone, token, target, b.force === true);
+  if (status === 'DUP') return { ok: false, message: 'כבר רשומה לקורס הזה (לפי הטלפון או המייל).' };
+  if (status === 'DUP_WAIT') return { ok: false, message: 'כבר נמצאת ברשימת ההמתנה של הקורס הזה (לפי הטלפון או המייל).' };
+  if (status === 'FULL') return { ok: false, code: 'FULL', count: position, max: c.maxSeats };
+  if (email && b.sendMail === true) {
+    if (status === 'OK') await sendRegisteredConfirmation(c, record);
+    else await sendWaitlistConfirmation(c, record);
+  }
+  return { ok: true, status, position };
+}
+
+// ---------- מחיקה (כמו ביטול רגיל, כולל הטיפול במקום שהתפנה) ----------
+async function adminDelete(b) {
+  const c = courseOf(b.course);
+  const key = String(b.key || '').slice(0, 200);
+  const found = key && await getRecord(c, key);
+  if (!found) return { ok: false, message: 'לא נמצאה. אולי כבר נמחקה - נסי לרענן את הדף.' };
+  const { status, next } = await cancelAtomic(c, key, found.rec.token || '');
+  if (status === 'NONE') return { ok: false, message: 'לא נמצאה. נסי לרענן את הדף.' };
+  await afterCancel(c, found.rec, key, status, next, { byAdmin: true, notifyUser: b.sendMail === true });
+  return { ok: true };
 }
 
 export default async function handler(req, res) {
@@ -356,6 +512,8 @@ export default async function handler(req, res) {
     }
     if (!cookieOk(req)) return json(res, 401, { ok: false, code: 'LOGIN' });
 
+    if (body.action === 'add') return json(res, 200, await manualAdd(body));
+    if (body.action === 'delete') return json(res, 200, await adminDelete(body));
     if (body.action === 'mark') {
       const id = String(body.id || '');
       if (!/^(cb|cs|rg)\|/.test(id) || id.length > 200) return json(res, 400, { ok: false });

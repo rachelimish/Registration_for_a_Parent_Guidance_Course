@@ -59,12 +59,15 @@ redis.call('HSET', KEYS[2], email, ARGV[2])
 return 'WAIT:' .. redis.call('HLEN', KEYS[2])
 `;
 
-// ARGV: email, token
+// ARGV: email, token, maxSeats
 const CANCEL = LUA_HELPERS + `
 local email = ARGV[1]
 if redis.call('HEXISTS', KEYS[1], email) == 1 then
   redis.call('HDEL', KEYS[1], email)
   redis.call('HDEL', KEYS[5], ARGV[2])
+  -- נוספו מעבר למכסה? אם הקורס עדיין מלא אחרי המחיקה - לא התפנה מקום
+  local held0 = tonumber(redis.call('GET', KEYS[3]) or '0')
+  if ARGV[3] and redis.call('HLEN', KEYS[1]) + held0 >= tonumber(ARGV[3]) then return 'REGFULL:' end
   local c = nextCand()
   if c then
     redis.call('INCR', KEYS[3])
@@ -121,6 +124,30 @@ const split = (out) => {
 export const newToken = () => randomBytes(24).toString('base64url');
 export const digits = (s) => String(s ?? '').replace(/\D/g, '');
 
+// הוספה ידנית מלוח הניהול. ARGV: key, json, maxSeats, phoneDigits, token, tokenValue, target (reg|wait), force (1|0)
+const MANUAL_ADD = LUA_HELPERS + `
+local key = ARGV[1]
+if redis.call('HEXISTS', KEYS[1], key) == 1 or phoneOwner(KEYS[1], ARGV[4]) then return 'DUP:' end
+if redis.call('HEXISTS', KEYS[2], key) == 1 or phoneOwner(KEYS[2], ARGV[4]) then return 'DUP_WAIT:' end
+if ARGV[7] == 'wait' then
+  redis.call('HSET', KEYS[5], ARGV[5], ARGV[6])
+  redis.call('HSET', KEYS[2], key, ARGV[2])
+  return 'WAIT:' .. redis.call('HLEN', KEYS[2])
+end
+local n = redis.call('HLEN', KEYS[1])
+local held = tonumber(redis.call('GET', KEYS[3]) or '0')
+if n + held >= tonumber(ARGV[3]) and ARGV[8] ~= '1' then return 'FULL:' .. n end
+redis.call('HSET', KEYS[5], ARGV[5], ARGV[6])
+redis.call('HSET', KEYS[1], key, ARGV[2])
+return 'OK:' .. (n + 1)
+`;
+
+export async function manualAddAtomic(c, key, record, phoneDigits, token, target, force) {
+  const out = await redis('EVAL', MANUAL_ADD, 5, ...K(c), key, JSON.stringify(record), c.maxSeats, phoneDigits, token, tokenValue(c, key), target, force ? '1' : '0');
+  const [status, n] = split(out);
+  return { status, position: n ? Number(n) : undefined };
+}
+
 export async function registerAtomic(c, email, record, phoneDigits, token) {
   const out = await redis('EVAL', REGISTER, 5, ...K(c), email, JSON.stringify(record), c.maxSeats, phoneDigits, token, tokenValue(c, email));
   const [status, n] = split(out);
@@ -128,7 +155,7 @@ export async function registerAtomic(c, email, record, phoneDigits, token) {
 }
 
 export async function cancelAtomic(c, email, token) {
-  const [status, next] = split(await redis('EVAL', CANCEL, 5, ...K(c), email, token));
+  const [status, next] = split(await redis('EVAL', CANCEL, 5, ...K(c), email, token, c.maxSeats));
   return { status, next: next || null };
 }
 
@@ -221,7 +248,9 @@ export const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 
 // מזהים לסימוני "חזרנו אליה" / "טופל" בדף הניהול
 export const cbId = (r) => `cb|${r.city || 'קרית אתא'}|${r.requestedAt}|${digits(r.phone)}`;
-export const rgId = (c, r) => `rg|${c.id}|${r.email}`;
+// המפתח של רשומה: המייל, ולמי שנוספה ידנית בלי מייל - לפי הטלפון
+export const recKey = (r) => r.email || `nomail:${digits(r.phone)}`;
+export const rgId = (c, r) => `rg|${c.id}|${recKey(r)}`;
 export const csId = (r) => `cs|${r.requestedAt}|${digits(r.phone)}`;
 export async function handledMap() {
   const arr = await redis('HGETALL', KEYS.handled) || [];

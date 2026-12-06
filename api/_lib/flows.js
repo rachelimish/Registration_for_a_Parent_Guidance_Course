@@ -1,7 +1,8 @@
 import { config, KEYS, COURSES } from './config.js';
 import { redis } from './redis.js';
 import { layout, fancyLayout, detailsTable, actionButton, esc, sendSafely } from './mail.js';
-import { createAdminPair, getRecord } from './store.js';
+import { createAdminPair, getRecord, rgId } from './store.js';
+import { israelTime } from './validate.js';
 
 // כתובת העמוד של הקורס, עם הקוד האישי
 export const manageButton = (c, token) => (token
@@ -19,7 +20,8 @@ export function rowsOf(c, rec) {
     ['שם', rec.name],
     ['טלפון', rec.phone],
     ['מייל', rec.email],
-    ...(rec.resident ? [['תושבת קרית אתא', 'כן (אישרה בטופס)']] : []),
+    ...(rec.resident ? [['תושבת קרית אתא', rec.manual ? 'כן' : 'כן (אישרה בטופס)']] : []),
+    ...(rec.manual ? [['אופן ההרשמה', 'נוספה ידנית בלוח הניהול']] : []),
     ...(rec.notes ? [['הערות', rec.notes]] : []),
     ['תאריך', rec.registeredAtIsrael || ''],
   ];
@@ -101,3 +103,64 @@ export async function seatOpenedHtml(c) {
 }
 
 export { KEYS, redis, layout };
+
+// אחרי ביטול (על ידי הנרשמת באתר, או מחיקה שלך בלוח הניהול):
+// מטפל במקום שהתפנה, שולח לך מייל, ושולח לה מייל ביטול (אם יש לה מייל ונבחר לשלוח)
+export async function afterCancel(c, r, key, status, next, { reason = '', byAdmin = false, notifyUser = true } = {}) {
+  const stillFull = status === 'REGFULL';
+  const wasRegistered = status === 'REG' || stillFull;
+  await redis('HDEL', KEYS.handled, rgId(c, { email: key })).catch(() => {});
+
+  let seatHtml = '';
+  if (stillFull) seatHtml = `<p style="background:#e3eeee;border-radius:12px;padding:10px 14px;">הקורס היה מעבר למכסה, ולכן גם אחרי הביטול הוא עדיין מלא. לא התפנה מקום חדש.</p>`;
+  else if (wasRegistered) seatHtml = next ? await offerBlockHtml(c, next) : await seatOpenedHtml(c);
+  else if (status === 'WAITOFF') {
+    seatHtml = `<p><b>שימי לב:</b> ${esc(r.name)} הייתה הממתינה שפרטיה נשלחו אלייך לגבי מקום פנוי.</p>`
+      + (next ? await offerBlockHtml(c, next) : await seatOpenedHtml(c));
+  }
+
+  const what = byAdmin
+    ? (wasRegistered ? 'נמחקה מהקורס בלוח הניהול' : 'נמחקה מרשימת ההמתנה בלוח הניהול')
+    : (wasRegistered ? 'ביטלה את ההרשמה לקורס' : 'יצאה מרשימת ההמתנה');
+  const userMail = notifyUser && r.email;
+  const jobs = [
+    sendSafely({
+      to: config.adminEmail,
+      replyTo: r.email || undefined,
+      subject: `${subjPrefix(c)}${r.name} ${what}`,
+      html: layout(`${wasRegistered ? 'ביטול הרשמה' : 'יציאה מרשימת ההמתנה'} - ${c.city}`, `
+        ${courseTag(c)}
+        <p>שלום וברכה,</p>
+        <p>${esc(r.name)} ${what} (${esc(israelTime())}).</p>
+        ${detailsTable(rowsOf(c, r))}
+        ${byAdmin ? `<p>${userMail ? 'נשלח אליה מייל על הביטול.' : (r.email ? 'לא נשלח אליה מייל (כך בחרת).' : 'אין לה כתובת מייל, ולכן לא נשלח אליה מייל.')}</p>` : (reason ? `<p><b>הסיבה שכתבה:</b> ${esc(reason)}</p>` : '<p>לא צוינה סיבה.</p>')}
+        ${wasRegistered ? '<p style="background:#fbefd2;border-radius:12px;padding:10px 14px;">אם כבר שילמה, יש להסדיר איתה החזר.</p>' : ''}
+        ${seatHtml}`),
+    }),
+  ];
+  if (userMail) {
+    jobs.push(sendSafely({
+      to: r.email,
+      replyTo: config.noReply,
+      subject: wasRegistered ? `ההרשמה ל${c.title} בוטלה` : `יצאת מרשימת ההמתנה ל${c.title}`,
+      html: fancyLayout({
+        preheader: wasRegistered ? 'ההרשמה שלך בוטלה.' : 'הוסרת מרשימת ההמתנה.',
+        kicker: `${wasRegistered ? 'ביטול הרשמה' : 'רשימת המתנה'} · ${c.city}`,
+        title: wasRegistered ? 'ההרשמה בוטלה' : 'יצאת מרשימת ההמתנה',
+        greeting: `שלום ${r.name},`,
+        paragraphs: [
+          wasRegistered
+            ? `ביטלנו את הרשמתך ל<b>${esc(c.title)}</b>${byAdmin ? '' : ', כפי שביקשת'}.`
+            : `הסרנו אותך מרשימת ההמתנה ל<b>${esc(c.title)}</b>${byAdmin ? '' : ', כפי שביקשת'}.`,
+          ...(wasRegistered ? [`<b>אם כבר הסדרת תשלום</b>, נא לפנות אלינו במייל <a href="mailto:${esc(config.contactEmail)}" style="color:#3f6670;font-weight:bold;">${esc(config.contactEmail)}</a> להסדרת ההחזר.`] : []),
+        ],
+        next: byAdmin
+          ? `לכל שאלה אפשר לפנות אלינו במייל ${esc(config.contactEmail)}.`
+          : 'התחרטת? אפשר להירשם שוב באתר בכל עת, כל עוד ההרשמה פתוחה. נשמח לראותך!',
+        button: { text: 'לאתר הקורס', path: c.page },
+      }),
+    }));
+  }
+  await Promise.all(jobs);
+  return wasRegistered;
+}
