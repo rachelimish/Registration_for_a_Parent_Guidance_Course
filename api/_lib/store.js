@@ -142,6 +142,61 @@ redis.call('HSET', KEYS[1], key, ARGV[2])
 return 'OK:' .. (n + 1)
 `;
 
+// עריכת פרטים מלוח הניהול (כולל שינוי מייל = שינוי מפתח). ARGV: kind, oldKey, newKey, json, phoneDigits, token, newTokenValue
+const EDIT = LUA_HELPERS + `
+local hk = KEYS[2]
+if ARGV[1] == 'reg' then hk = KEYS[1] end
+local old, new = ARGV[2], ARGV[3]
+if redis.call('HEXISTS', hk, old) == 0 then return 'GONE:' end
+if new ~= old and (redis.call('HEXISTS', KEYS[1], new) == 1 or redis.call('HEXISTS', KEYS[2], new) == 1) then return 'DUP:' end
+for _, key in ipairs({KEYS[1], KEYS[2]}) do
+  local all = redis.call('HGETALL', key)
+  for i = 1, #all, 2 do
+    if not (key == hk and all[i] == old) then
+      local ok, r = pcall(cjson.decode, all[i + 1])
+      if ok and digits(r.phone) == ARGV[5] then return 'DUP_PHONE:' .. (r.name or '') end
+    end
+  end
+end
+redis.call('HDEL', hk, old)
+redis.call('HSET', hk, new, ARGV[4])
+if ARGV[6] ~= '' then redis.call('HSET', KEYS[5], ARGV[6], ARGV[7]) end
+if new ~= old and redis.call('HEXISTS', KEYS[4], old) == 1 then
+  redis.call('HDEL', KEYS[4], old)
+  redis.call('HSET', KEYS[4], new, '1')
+end
+return 'OK:'
+`;
+
+export async function editAtomic(c, kind, oldKey, newKey, record, phoneDigits) {
+  const [status, info] = split(await redis('EVAL', EDIT, 5, ...K(c), kind, oldKey, newKey, JSON.stringify(record), phoneDigits, record.token || '', tokenValue(c, newKey)));
+  return { status, info };
+}
+
+// העברה ידנית מרשימת ההמתנה לקורס. ARGV: key, maxSeats, force
+const PROMOTE = LUA_HELPERS + `
+local key = ARGV[1]
+if redis.call('HEXISTS', KEYS[2], key) == 0 then return 'GONE:' end
+local offered = redis.call('HEXISTS', KEYS[4], key) == 1
+local n = redis.call('HLEN', KEYS[1])
+local held = tonumber(redis.call('GET', KEYS[3]) or '0')
+-- מי שהמקום כבר שמור לה (פרטיה נשלחו אלייך) - תמיד נכנסת למקום השמור
+if not offered and n + held >= tonumber(ARGV[2]) and ARGV[3] ~= '1' then return 'FULL:' .. n end
+local j = redis.call('HGET', KEYS[2], key)
+redis.call('HDEL', KEYS[2], key)
+redis.call('HSET', KEYS[1], key, j)
+if offered then
+  redis.call('HDEL', KEYS[4], key)
+  releaseHeld()
+end
+return 'OK:' .. (n + 1)
+`;
+
+export async function promoteAtomic(c, key, force) {
+  const [status, n] = split(await redis('EVAL', PROMOTE, 5, ...K(c), key, c.maxSeats, force ? '1' : '0'));
+  return { status, position: n ? Number(n) : undefined };
+}
+
 export async function manualAddAtomic(c, key, record, phoneDigits, token, target, force) {
   const out = await redis('EVAL', MANUAL_ADD, 5, ...K(c), key, JSON.stringify(record), c.maxSeats, phoneDigits, token, tokenValue(c, key), target, force ? '1' : '0');
   const [status, n] = split(out);
