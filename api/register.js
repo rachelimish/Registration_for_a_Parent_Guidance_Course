@@ -69,7 +69,7 @@ export default async function handler(req, res) {
         sendSafely({
           to: config.adminEmail,
           replyTo: email,
-          subject: `${subjPrefix(c)}נרשמה משתתפת חדשה (${position}/${c.maxSeats}) - ${name}`,
+          subject: `${subjPrefix(c)}נרשמה משתתפת חדשה - ${name} - מקום ${position} מתוך ${c.maxSeats}`,
           html: layout(`נרשמה משתתפת חדשה - ${c.city}`, `
             ${courseTag(c)}
             <p>שלום וברכה,</p>
@@ -90,7 +90,7 @@ export default async function handler(req, res) {
       sendSafely({
         to: config.adminEmail,
         replyTo: email,
-        subject: `${subjPrefix(c)}הצטרפה לרשימת ההמתנה (מקום ${position}) - ${name}`,
+        subject: `${subjPrefix(c)}הצטרפה לרשימת ההמתנה - ${name} - מקום ${position}`,
         html: layout(`הצטרפות לרשימת ההמתנה - ${c.city}`, `
           ${courseTag(c)}
           <p>שלום וברכה,</p>

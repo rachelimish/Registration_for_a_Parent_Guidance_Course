@@ -103,8 +103,14 @@ export function detailsTable(rows) {
     .join('')}</table>`;
 }
 
-export async function sendMail({ to, subject, html, replyTo }) {
+// EmailJS הופך תווים מסוימים בשורת הנושא לקוד (למשל / הופך ל-&#x2F;). מחליפים אותם בתווים דומים שלא נפגעים.
+const safeSubject = (s) => String(s ?? '')
+  .replace(/\//g, ' מתוך ').replace(/'/g, '׳').replace(/"/g, '״').replace(/`/g, '׳')
+  .replace(/&/g, 'ו').replace(/[<>=]/g, '').replace(/\s{2,}/g, ' ').trim();
+
+export async function sendMail({ to, subject: rawSubject, html, replyTo }) {
   if (!to) return;
+  const subject = safeSubject(rawSubject);
   if (config.mailDryRun) {
     console.log(`[MAIL DRY RUN] to=${to} subject=${subject}`);
     if (process.env.MAIL_DUMP_DIR) {
