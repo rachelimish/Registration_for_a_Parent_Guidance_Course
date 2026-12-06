@@ -756,7 +756,7 @@ async function exportXlsx(c) {
   const now = israelTime();
   const base = [{ h: '#', w: 5, style: 'center' }, { h: 'שם', w: 22 }, { h: 'טלפון', w: 15, style: 'center' }, { h: 'מייל', w: 28 }, { h: 'תאריך הרשמה', w: 17, style: 'center' }];
   const extra = c.id === 'ka' ? [{ h: 'תושבת קרית אתא', w: 12, style: 'center' }] : [];
-  const regCols = [...base, { h: 'חזרנו אליה', w: 17, style: 'ok' }, { h: 'שולם?', w: 9, style: 'paid' }, { h: 'אופן תשלום', w: 12, style: 'center' }, { h: 'תאריך סימון התשלום', w: 17, style: 'center' }, ...extra, { h: 'הערה שלה', w: 28 }, { h: 'הערות שלי', w: 30 }, { h: 'אופן הרשמה', w: 13, style: 'center' }];
+  const regCols = [...base, { h: 'חזרנו אליה', w: 17, style: 'ok' }, { h: 'שולם?', w: 9, style: 'paid', list: ['כן', 'לא'] }, { h: 'אופן תשלום', w: 12, style: 'center', list: ['מזומן', 'צ׳ק'] }, { h: 'תאריך סימון התשלום', w: 17, style: 'center' }, ...extra, { h: 'הערה שלה', w: 28 }, { h: 'הערות שלי', w: 30 }, { h: 'אופן הרשמה', w: 13, style: 'center' }];
   const waitCols = [...base, { h: 'סטטוס', w: 22, style: 'gold' }, ...extra, { h: 'הערה שלה', w: 28 }, { h: 'הערות שלי', w: 30 }, { h: 'אופן הרשמה', w: 13, style: 'center' }];
   const common = (r, i) => [String(i + 1), r.name, r.phone, r.email || '', r.registeredAtIsrael || ''];
   const tail = (r) => [...(c.id === 'ka' ? [r.resident ? 'כן' : ''] : []), r.notes || '', r.adminNote || '', r.manual ? 'ידנית' : 'באתר'];

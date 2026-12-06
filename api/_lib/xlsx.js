@@ -78,6 +78,10 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="49" fontId="6" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+<dxfs count="2">
+<dxf><font><b/><color rgb="FF24613D"/></font><fill><patternFill patternType="solid"><fgColor rgb="FFE6F4EA"/><bgColor rgb="FFE6F4EA"/></patternFill></fill></dxf>
+<dxf><font><b/><color rgb="FF94620C"/></font><fill><patternFill patternType="solid"><fgColor rgb="FFFBEFD2"/><bgColor rgb="FFFBEFD2"/></patternFill></fill></dxf>
+</dxfs>
 </styleSheet>`;
 
 // רוחב הבאנר = רוחב הטבלה (בפיקסלים)
@@ -99,7 +103,7 @@ function sheetXml(sh) {
   sh.rows.forEach((vals, ri) => {
     const r = HEADER_ROW + 1 + ri;
     rows.push(`<row r="${r}" ht="24" customHeight="0">${vals.map((v, i) => {
-      const st = cols[i].style === 'paid' ? (v === 'כן' ? 6 : 7) : cols[i].style === 'center' ? 5 : cols[i].style === 'ok' ? (v ? 6 : 5) : cols[i].style === 'gold' ? (v ? 7 : 5) : 4;
+      const st = cols[i].style === 'paid' || cols[i].style === 'center' ? 5 : cols[i].style === 'ok' ? (v ? 6 : 5) : cols[i].style === 'gold' ? (v ? 7 : 5) : 4;
       return cell(r, i, v, st);
     }).join('')}</row>`);
   });
@@ -115,6 +119,13 @@ function sheetXml(sh) {
 <sheetData>${rows.join('')}</sheetData>
 ${sh.rows.length ? `<autoFilter ref="A${HEADER_ROW}:${last}${lastRow}"/>` : ''}
 <mergeCells count="2"><mergeCell ref="A2:${last}2"/><mergeCell ref="A3:${last}3"/></mergeCells>
+${(() => {
+  // רשימות נפתחות (למשל מזומן / צ'ק) - גם לשורות ריקות מתחת, להוספה ידנית באקסל
+  const first = HEADER_ROW + 1, end = lastRow + 40;
+  const cf = cols.map((c, i) => (c.style === 'paid' ? `<conditionalFormatting sqref="${colName(i)}${first}:${colName(i)}${end}"><cfRule type="cellIs" dxfId="0" priority="${i * 2 + 1}" operator="equal"><formula>"כן"</formula></cfRule><cfRule type="cellIs" dxfId="1" priority="${i * 2 + 2}" operator="equal"><formula>"לא"</formula></cfRule></conditionalFormatting>` : '')).join('');
+  const dv = cols.map((c, i) => (c.list ? `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="בחירה מהרשימה" error="יש לבחור מהרשימה: ${x(c.list.join(' / '))}" sqref="${colName(i)}${first}:${colName(i)}${end}"><formula1>"${x(c.list.join(','))}"</formula1></dataValidation>` : '')).filter(Boolean);
+  return cf + (dv.length ? `<dataValidations count="${dv.length}">${dv.join('')}</dataValidations>` : '');
+})()}
 <pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
 <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
 <drawing r:id="rId1"/>
