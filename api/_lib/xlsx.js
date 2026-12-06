@@ -99,7 +99,7 @@ function sheetXml(sh) {
   sh.rows.forEach((vals, ri) => {
     const r = HEADER_ROW + 1 + ri;
     rows.push(`<row r="${r}" ht="24" customHeight="0">${vals.map((v, i) => {
-      const st = cols[i].style === 'center' ? 5 : cols[i].style === 'ok' ? (v ? 6 : 5) : cols[i].style === 'gold' ? (v ? 7 : 5) : 4;
+      const st = cols[i].style === 'paid' ? (v === 'כן' ? 6 : 7) : cols[i].style === 'center' ? 5 : cols[i].style === 'ok' ? (v ? 6 : 5) : cols[i].style === 'gold' ? (v ? 7 : 5) : 4;
       return cell(r, i, v, st);
     }).join('')}</row>`);
   });

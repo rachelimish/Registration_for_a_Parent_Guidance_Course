@@ -90,6 +90,9 @@ a.tb{text-decoration:none;display:inline-block}
 .ed,.up{font:inherit;border:0;background:transparent;cursor:pointer;border-radius:8px;vertical-align:middle}
 .ed{font-size:14px;opacity:.55;padding:6px}.ed:hover{opacity:1;background:#e3eeee}
 .up{font-size:14px;font-weight:800;color:#3f6670;border:2px solid #3f6670;border-radius:999px;padding:5px 12px;background:#fff}.up:hover{background:#e3eeee}
+.pay{font:inherit;font-weight:700;font-size:14px;border:2px solid #d9c98f;background:#fffdf8;color:#94620c;border-radius:999px;padding:5px 12px;cursor:pointer;margin-inline-end:6px;white-space:nowrap}
+.pay:hover{border-color:#b9811a}
+.pay.on{background:#e6f4ea;border-color:#bfe0cb;color:#24613d}
 .row .note.mine{background:#efeaf8;color:#3e3470;white-space:pre-wrap}
 .mbox select{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:2px solid #d9c98f;background:#fff}
 .addbtn{font:inherit;font-weight:800;border:0;border-radius:999px;padding:9px 20px;background:#e3a83a;color:#20414a;cursor:pointer;box-shadow:0 4px 12px rgba(185,129,26,.25)}
@@ -159,7 +162,9 @@ h2 small{font-family:Assistant,sans-serif;font-size:15px;color:#5b6d72;font-weig
  .row{grid-template-columns:30px 1fr auto}
  .row .c3,.row .c4{grid-column:2/-1}
  .row .note{grid-column:1/-1}
- .row .act{grid-row:1;grid-column:3}
+ .row .act{grid-row:auto;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;text-align:right;padding-top:6px;border-top:1px dashed #efe7d2}
+ .row .act .when{flex-basis:100%;margin:0}
+ .row .act .pay{margin:0}
 }
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
 .card{background:#fffdf8;border-radius:22px;box-shadow:0 14px 40px rgba(31,63,68,.14);max-width:420px;width:100%;overflow:hidden}
@@ -203,6 +208,7 @@ document.getElementById('f').onsubmit = async function (ev) {
 </script>`);
 }
 
+const PAY = { cash: 'מזומן', check: 'צ׳ק' };
 const tel = (p) => `<a class="ltr" href="tel:${esc(digits(p))}">${esc(p)}</a>`;
 const mail = (m) => (m ? `<a class="ltr" href="mailto:${esc(m)}">${esc(m)}</a>` : '');
 const tagCity = (city) => `<span class="tag ${city === 'רכסים' ? 't-rech' : 't-ka'}">${esc(city)}</span>`;
@@ -214,7 +220,8 @@ function courseRows(list, { offered = {}, waiting = false, idOf, handled = {}, c
   const act = (r) => {
     if (!idOf) return `<div class="act"><button class="up" title="העברה לקורס">⬆ לקורס</button>${del}</div>`;
     const h = handled[idOf(r)];
-    return `<div class="act"><button class="mk" data-label="חזרנו אליה" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : 'חזרנו אליה'}</button>${del}<div class="when" data-p="חזרנו: ">${h ? `חזרנו: ${esc(h.atIsrael || '')}` : ''}</div></div>`;
+    const pay = `<button class="pay${r.paid ? ' on' : ''}" data-pay="${r.paid?.method || ''}">${r.paid ? `✓ שולם · ${PAY[r.paid.method] || ''}` : '💳 תשלום'}</button>`;
+    return `<div class="act">${pay}<button class="mk" data-label="חזרנו אליה" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : 'חזרנו אליה'}</button>${del}<div class="when" data-p="חזרנו: ">${h ? `חזרנו: ${esc(h.atIsrael || '')}` : ''}</div>${r.paid ? `<div class="when">שולם: ${esc(r.paid.atIsrael || '')}</div>` : ''}</div>`;
   };
   return `<div class="list">${list.map((r, i) => `
   <div class="row${idOf && handled[idOf(r)] ? ' done' : ''}"${idOf ? ` data-id="${esc(idOf(r))}"` : ''} data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}" data-key="${esc(recKey(r))}" data-course="${c.id}" data-name="${esc(r.name)}" data-mail="${r.email ? 1 : ''}" data-kind="${waiting ? 'wait' : 'reg'}" data-rec="${esc(JSON.stringify({ name: r.name, phone: r.phone, email: r.email || '', notes: r.notes || '', adminNote: r.adminNote || '', resident: !!r.resident }))}">
@@ -270,7 +277,7 @@ async function dashboard(k) {
   const csOpen = cons.filter((r) => !handled[csId(r)]).length;
 
   const coursePane = (X, id) => `<div class="pane" id="${id}">
-    <div class="phead"><h2>נרשמות <small>${X.reg.length} מתוך ${X.c.maxSeats}${X.held ? ` · ${X.held} מקומות שמורים לממתינות` : ''}${X.reg.length ? ` · ${X.regOpen} עוד לא חזרנו אליהן` : ''}</small></h2>
+    <div class="phead"><h2>נרשמות <small>${X.reg.length} מתוך ${X.c.maxSeats}${X.held ? ` · ${X.held} מקומות שמורים לממתינות` : ''}${X.reg.length ? ` · ${X.regOpen} עוד לא חזרנו אליהן · ${X.reg.filter((r) => r.paid).length} שילמו` : ''}</small></h2>
     <div class="tools"><button class="addbtn" data-add="${X.c.id}">+ הוספת נרשמת</button><a class="tool" href="/api/panel?k=${encodeURIComponent(k)}&amp;export=${X.c.id}">⬇ הורדה לאקסל</a><button class="tool" data-bc="${X.c.id}">✉ מייל לקבוצה</button></div></div>
     ${courseRows(X.reg, { idOf: (r) => rgId(X.c, r), handled, c: X.c })}
     <h2>רשימת המתנה <small>${X.wait.length ? `${X.wait.length}, לפי סדר ההצטרפות` : ''}</small></h2>
@@ -337,6 +344,12 @@ async function dashboard(k) {
   <div class="err" id="e_err" role="alert"></div>
   <div class="btns"><button type="submit" class="b-ok" id="e_go">שמירה</button><button type="button" class="b-no" data-close>ביטול</button></div>
 </form></div></div>
+<div class="modal" id="payM" role="dialog" aria-modal="true"><div class="mbox"><h3>תשלום</h3><div class="in">
+  <p id="p_q" style="font-size:18px;margin:0 0 6px"></p>
+  <div class="seg"><label><input type="radio" name="p_m" value="">לא שולם</label><label><input type="radio" name="p_m" value="cash">מזומן</label><label><input type="radio" name="p_m" value="check">צ׳ק</label></div>
+  <div class="err" id="p_err" role="alert"></div>
+  <div class="btns"><button class="b-ok" id="p_go">שמירה</button><button class="b-no" data-close>ביטול</button></div>
+</div></div></div>
 <div class="modal" id="upM" role="dialog" aria-modal="true"><div class="mbox"><h3>העברה לקורס</h3><div class="in">
   <p id="u_q" style="font-size:18px;margin:0"></p>
   <div class="warn" id="u_full" hidden></div>
@@ -490,6 +503,25 @@ $('edF').onsubmit = async (ev) => {
   } catch (e) { $('e_err').textContent = 'משהו השתבש. נסי שוב.'; }
   go.disabled = false;
 };
+// ---------- תשלום ----------
+let payRow = null;
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.pay'); if (!b) return;
+  payRow = b.closest('.row');
+  $('p_q').innerHTML = 'האם <b></b> שילמה, ובאיזה אופן?'; $('p_q').querySelector('b').textContent = payRow.dataset.name;
+  const cur = b.dataset.pay || '';
+  document.querySelectorAll('input[name=p_m]').forEach((r) => { r.checked = r.value === cur; });
+  $('p_err').textContent = ''; $('payM').classList.add('on');
+});
+$('p_go').onclick = async function () {
+  this.disabled = true; $('p_err').textContent = '';
+  try {
+    const d = await post({ action: 'pay', course: payRow.dataset.course, key: payRow.dataset.key, method: (document.querySelector('input[name=p_m]:checked') || {}).value || '' });
+    if (d.ok) { location.reload(); return; }
+    $('p_err').textContent = d.message || 'לא נשמר. נסי לרענן את הדף.';
+  } catch (e) { $('p_err').textContent = 'משהו השתבש. נסי שוב.'; }
+  this.disabled = false;
+};
 // ---------- העברה מרשימת ההמתנה לקורס ----------
 let upRow = null, upForce = false;
 document.addEventListener('click', (ev) => {
@@ -610,6 +642,20 @@ async function adminDelete(b) {
   return { ok: true };
 }
 
+// ---------- סימון תשלום (מזומן / צ'ק) ----------
+const SET_IF_EXISTS = "if redis.call('HEXISTS', KEYS[1], ARGV[1]) == 1 then redis.call('HSET', KEYS[1], ARGV[1], ARGV[2]) return 1 end return 0";
+async function setPaid(b) {
+  const c = courseOf(b.course);
+  const key = String(b.key || '').slice(0, 200);
+  const found = key && await getRecord(c, key);
+  if (!found || found.kind !== 'registered') return { ok: false, message: 'לא נמצאה ברשימת הנרשמות. נסי לרענן את הדף.' };
+  const rec = { ...found.rec };
+  if (PAY[b.method]) rec.paid = { method: b.method, at: new Date().toISOString(), atIsrael: israelTime() };
+  else delete rec.paid;
+  const ok = await redis('EVAL', SET_IF_EXISTS, 1, c.keys.registrations, key, JSON.stringify(rec));
+  return Number(ok) ? { ok: true } : { ok: false, message: 'לא נשמר. נסי לרענן את הדף.' };
+}
+
 // ---------- עריכת פרטים והערות ----------
 async function adminEdit(b) {
   const c = courseOf(b.course);
@@ -710,14 +756,14 @@ async function exportXlsx(c) {
   const now = israelTime();
   const base = [{ h: '#', w: 5, style: 'center' }, { h: 'שם', w: 22 }, { h: 'טלפון', w: 15, style: 'center' }, { h: 'מייל', w: 28 }, { h: 'תאריך הרשמה', w: 17, style: 'center' }];
   const extra = c.id === 'ka' ? [{ h: 'תושבת קרית אתא', w: 12, style: 'center' }] : [];
-  const regCols = [...base, { h: 'חזרנו אליה', w: 17, style: 'ok' }, ...extra, { h: 'הערה שלה', w: 28 }, { h: 'הערות שלי', w: 30 }, { h: 'אופן הרשמה', w: 13, style: 'center' }];
+  const regCols = [...base, { h: 'חזרנו אליה', w: 17, style: 'ok' }, { h: 'שולם?', w: 9, style: 'paid' }, { h: 'אופן תשלום', w: 12, style: 'center' }, { h: 'תאריך סימון התשלום', w: 17, style: 'center' }, ...extra, { h: 'הערה שלה', w: 28 }, { h: 'הערות שלי', w: 30 }, { h: 'אופן הרשמה', w: 13, style: 'center' }];
   const waitCols = [...base, { h: 'סטטוס', w: 22, style: 'gold' }, ...extra, { h: 'הערה שלה', w: 28 }, { h: 'הערות שלי', w: 30 }, { h: 'אופן הרשמה', w: 13, style: 'center' }];
   const common = (r, i) => [String(i + 1), r.name, r.phone, r.email || '', r.registeredAtIsrael || ''];
   const tail = (r) => [...(c.id === 'ka' ? [r.resident ? 'כן' : ''] : []), r.notes || '', r.adminNote || '', r.manual ? 'ידנית' : 'באתר'];
   const called = reg.filter((r) => handled[rgId(c, r)]).length;
   return buildXlsx([
-    { name: 'נרשמות', title: `${c.title} · נרשמות`, subtitle: `${reg.length} נרשמות מתוך ${c.maxSeats} · חזרנו ל-${called} · הופק ב-${now}`,
-      columns: regCols, rows: reg.map((r, i) => [...common(r, i), handled[rgId(c, r)]?.atIsrael || '', ...tail(r)]), empty: 'עוד אין נרשמות' },
+    { name: 'נרשמות', title: `${c.title} · נרשמות`, subtitle: `${reg.length} נרשמות מתוך ${c.maxSeats} · חזרנו ל-${called} · שילמו ${reg.filter((r) => r.paid).length} · הופק ב-${now}`,
+      columns: regCols, rows: reg.map((r, i) => [...common(r, i), handled[rgId(c, r)]?.atIsrael || '', r.paid ? 'כן' : 'לא', r.paid ? PAY[r.paid.method] || '' : '', r.paid?.atIsrael || '', ...tail(r)]), empty: 'עוד אין נרשמות' },
     { name: 'רשימת המתנה', title: `${c.title} · רשימת המתנה`, subtitle: `${wait.length} ממתינות, לפי סדר ההצטרפות · הופק ב-${now}`,
       columns: waitCols, rows: wait.map((r, i) => [...common(r, i), offered.has(recKey(r)) ? 'פרטיה נשלחו אלייך' : '', ...tail(r)]), empty: 'אין ממתינות' },
   ]);
@@ -766,6 +812,7 @@ export default async function handler(req, res) {
 
     if (body.action === 'add') return json(res, 200, await manualAdd(body));
     if (body.action === 'delete') return json(res, 200, await adminDelete(body));
+    if (body.action === 'pay') return json(res, 200, await setPaid(body));
     if (body.action === 'edit') return json(res, 200, await adminEdit(body));
     if (body.action === 'promote') return json(res, 200, await adminPromote(body));
     if (body.action === 'broadcast') return json(res, 200, await broadcast(body));
