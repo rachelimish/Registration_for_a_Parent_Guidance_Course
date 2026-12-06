@@ -2,7 +2,7 @@ import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { config, KEYS, COURSES } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { esc } from './_lib/mail.js';
-import { hashRecords, listRecords, digits } from './_lib/store.js';
+import { hashRecords, listRecords, digits, cbId, csId, handledMap } from './_lib/store.js';
 import { israelTime, readBody } from './_lib/validate.js';
 
 // דף הניהול: נכנסים רק עם הקישור הסודי (ADMIN_PANEL_KEY) וגם הסיסמה (ADMIN_PANEL_PASSWORD).
@@ -57,19 +57,21 @@ function ipOf(req) {
   return (Array.isArray(xf) ? xf[0] : String(xf || '')).split(',')[0].trim() || req.socket?.remoteAddress || '';
 }
 
-// ---------- מזהים לסימון "חזרנו" ----------
-const cbId = (r) => `cb|${r.city || 'קרית אתא'}|${r.requestedAt}|${digits(r.phone)}`;
-const csId = (r) => `cs|${r.requestedAt}|${digits(r.phone)}`;
 
 // ---------- עיצוב ----------
 const CSS = `
 *{box-sizing:border-box}
 body{margin:0;background:#f5eedb;font-family:Assistant,'Segoe UI',Arial,sans-serif;color:#22363b;font-size:16px;line-height:1.5}
 a{color:inherit}
-.top{background:#20414a;color:#fff;padding:18px 20px 16px}
-.top__in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.top h1{margin:0;font-family:'Secular One',Assistant,sans-serif;font-weight:400;font-size:26px;flex:1}
+.top{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 100% 0,#2c5560 0,#20414a 55%,#1a363e 100%);color:#fff;padding:18px 20px 18px}
+.top::after{content:"";position:absolute;inset:auto -40px -60px auto;width:260px;height:260px;border-radius:50%;border:2px solid rgba(227,168,58,.18);pointer-events:none}
+.top__in{position:relative;z-index:1;max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top__logo{flex:none;width:72px;height:72px;border-radius:50%;padding:3px;background:#fffdf8;box-shadow:0 0 0 3px #e3a83a,0 8px 22px rgba(0,0,0,.3)}
+.top__logo img{display:block;width:100%;height:100%;border-radius:50%}
+.top h1{margin:0;font-family:'Secular One',Assistant,sans-serif;font-weight:400;font-size:28px;line-height:1.15;flex:1}
+.top h1 .brand{display:block;font-family:Assistant,sans-serif;font-weight:800;font-size:15px;color:#f3c98d;letter-spacing:.3px}
 .top small{display:block;font-family:Assistant,sans-serif;font-size:14px;color:#cfe0e0;margin-top:2px}
+@media(max-width:520px){.top__logo{width:58px;height:58px}.top h1{font-size:24px}}
 .tb{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:rgba(255,255,255,.12);color:#fff}
 .tb:hover{background:rgba(255,255,255,.22)}
 .bar{height:5px;background:#e3a83a}
@@ -121,7 +123,8 @@ h2 small{font-family:Assistant,sans-serif;font-size:15px;color:#5b6d72;font-weig
 }
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
 .card{background:#fffdf8;border-radius:22px;box-shadow:0 14px 40px rgba(31,63,68,.14);max-width:420px;width:100%;overflow:hidden}
-.card .hd{background:#20414a;color:#fff;padding:20px 26px;font-family:'Secular One',Assistant,sans-serif;font-size:24px}
+.card .hd{background:#20414a;color:#fff;padding:24px 26px 20px;font-family:'Secular One',Assistant,sans-serif;font-size:24px;text-align:center}
+.card .hd img{display:block;width:84px;height:84px;margin:0 auto 10px;border-radius:50%;padding:3px;background:#fffdf8;box-shadow:0 0 0 3px #e3a83a}
 .card form{padding:22px 26px 26px}
 .card label{display:block;font-weight:700;margin-bottom:6px}
 .card input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid #d9c98f;background:#fff}
@@ -140,7 +143,7 @@ function shell(title, body) {
 }
 
 function loginPage(k) {
-  return shell('כניסה ללוח הניהול', `<div class="login"><div class="card"><div class="hd">לוח הניהול</div>
+  return shell('כניסה ללוח הניהול', `<div class="login"><div class="card"><div class="hd"><img src="/assets/panel-ducks.png" alt="">לוח הניהול</div>
 <form id="f"><label for="p">סיסמה</label><input id="p" type="password" autocomplete="current-password" autofocus required>
 <button>כניסה</button><div class="err" id="e" role="alert"></div></form></div></div>
 <script>
@@ -202,11 +205,9 @@ async function dashboard(k) {
     const offered = Object.fromEntries((offeredArr || []).map((e) => [e, 1]));
     return { c, reg, wait, held: Number(held || 0), offered };
   };
-  const [A, B, cbsRaw, consRaw, handledArr] = await Promise.all([
-    load(ka), load(rech), listRecords(KEYS.callbacks), listRecords(KEYS.consultations), redis('HGETALL', KEYS.handled),
+  const [A, B, cbsRaw, consRaw, handled] = await Promise.all([
+    load(ka), load(rech), listRecords(KEYS.callbacks), listRecords(KEYS.consultations), handledMap(),
   ]);
-  const handled = {};
-  for (let i = 0; i < (handledArr || []).length; i += 2) { try { handled[handledArr[i]] = JSON.parse(handledArr[i + 1]); } catch { handled[handledArr[i]] = {}; } }
 
   // מי מהפונות כבר נרשמה בינתיים (לפי טלפון)
   const byPhone = {};
@@ -245,7 +246,7 @@ async function dashboard(k) {
   const stat = (tab, num, of, label, sub, alert) => `<button class="stat${alert ? ' alert' : ''}" data-go="${tab}"><b>${num}${of ? `<small> / ${of}</small>` : ''}</b><span>${label}</span><em>${sub}</em></button>`;
 
   return shell('לוח הניהול - להוביל בנחת', `
-<div class="top"><div class="top__in"><h1>לוח הניהול<small>עודכן: ${esc(israelTime())}</small></h1>
+<div class="top"><div class="top__in"><span class="top__logo"><img src="/assets/panel-ducks.png" alt=""></span><h1><span class="brand">להוביל בנחת · חנה שרה מישקובסקי</span>לוח הניהול<small>עודכן: ${esc(israelTime())}</small></h1>
 <button class="tb" onclick="location.reload()">↻ רענון</button><button class="tb" id="out">יציאה</button></div></div><div class="bar"></div>
 <div class="wrap">
   <div class="stats">

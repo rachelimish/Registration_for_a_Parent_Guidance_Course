@@ -218,3 +218,13 @@ export function maskEmail(e) {
   return `${u.slice(0, 2)}•••@${dom}`;
 }
 export const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+
+// מזהים לסימוני "חזרנו אליה" / "טופל" בדף הניהול
+export const cbId = (r) => `cb|${r.city || 'קרית אתא'}|${r.requestedAt}|${digits(r.phone)}`;
+export const csId = (r) => `cs|${r.requestedAt}|${digits(r.phone)}`;
+export async function handledMap() {
+  const arr = await redis('HGETALL', KEYS.handled) || [];
+  const out = {};
+  for (let i = 0; i < arr.length; i += 2) { try { out[arr[i]] = JSON.parse(arr[i + 1]); } catch { out[arr[i]] = {}; } }
+  return out;
+}

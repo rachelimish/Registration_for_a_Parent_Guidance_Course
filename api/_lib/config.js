@@ -65,6 +65,10 @@ export const config = {
   panelKey: env.ADMIN_PANEL_KEY || '',
   panelPassword: env.ADMIN_PANEL_PASSWORD || '',
 
+  // סיכום בוקר יומי: לאיזה מייל (ברירת מחדל: ADMIN_EMAIL). DAILY_SUMMARY=off מכבה אותו.
+  summaryEmail: env.SUMMARY_EMAIL || env.ADMIN_EMAIL || env.GMAIL_USER,
+  dailySummary: env.DAILY_SUMMARY !== 'off',
+
   // לבדיקות בלבד: מדפיס מיילים ללוג במקום לשלוח
   mailDryRun: env.MAIL_DRY_RUN === '1',
 };
