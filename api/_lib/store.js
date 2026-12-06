@@ -221,6 +221,7 @@ export const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 
 // מזהים לסימוני "חזרנו אליה" / "טופל" בדף הניהול
 export const cbId = (r) => `cb|${r.city || 'קרית אתא'}|${r.requestedAt}|${digits(r.phone)}`;
+export const rgId = (c, r) => `rg|${c.id}|${r.email}`;
 export const csId = (r) => `cs|${r.requestedAt}|${digits(r.phone)}`;
 export async function handledMap() {
   const arr = await redis('HGETALL', KEYS.handled) || [];

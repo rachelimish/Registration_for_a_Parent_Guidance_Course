@@ -2,7 +2,7 @@ import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { config, KEYS, COURSES } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { esc } from './_lib/mail.js';
-import { hashRecords, listRecords, digits, cbId, csId, handledMap } from './_lib/store.js';
+import { hashRecords, listRecords, digits, cbId, csId, rgId, handledMap } from './_lib/store.js';
 import { israelTime, readBody } from './_lib/validate.js';
 
 // דף הניהול: נכנסים רק עם הקישור הסודי (ADMIN_PANEL_KEY) וגם הסיסמה (ADMIN_PANEL_PASSWORD).
@@ -168,15 +168,20 @@ const mail = (m) => (m ? `<a class="ltr" href="mailto:${esc(m)}">${esc(m)}</a>` 
 const tagCity = (city) => `<span class="tag ${city === 'רכסים' ? 't-rech' : 't-ka'}">${esc(city)}</span>`;
 const hay = (...xs) => esc(xs.filter(Boolean).join(' ').toLowerCase());
 
-function courseRows(list, { offered = {}, waiting = false } = {}) {
+function courseRows(list, { offered = {}, waiting = false, idOf, handled = {} } = {}) {
   if (!list.length) return `<div class="empty">${waiting ? 'אין ממתינות כרגע' : 'עוד אין נרשמות'}</div>`;
+  const act = (r) => {
+    if (!idOf) return '<div class="act"></div>';
+    const h = handled[idOf(r)];
+    return `<div class="act"><button class="mk" data-label="חזרנו אליה" data-done="חזרנו אליה">${h ? '✓ חזרנו אליה' : 'חזרנו אליה'}</button><div class="when">${h ? esc(h.atIsrael || '') : ''}</div></div>`;
+  };
   return `<div class="list">${list.map((r, i) => `
-  <div class="row" data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}">
+  <div class="row${idOf && handled[idOf(r)] ? ' done' : ''}"${idOf ? ` data-id="${esc(idOf(r))}"` : ''} data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}">
     <span class="n">${i + 1}</span>
     <div><div class="nm">${esc(r.name)}${waiting && offered[r.email] ? '<span class="tag t-gold">פרטיה נשלחו אלייך, ממתין להחלטה</span>' : ''}</div><div class="sub">${esc(r.registeredAtIsrael || '')}</div></div>
     <div class="c3">${tel(r.phone)}</div>
     <div class="c4">${mail(r.email)}</div>
-    <div class="act"></div>
+    ${act(r)}
     ${r.notes ? `<div class="note">${esc(r.notes)}</div>` : ''}
   </div>`).join('')}</div>`;
 }
@@ -218,12 +223,13 @@ async function dashboard(k) {
   const newest = (a, b) => ((a.requestedAt || '') < (b.requestedAt || '') ? 1 : -1);
   const cbs = [...cbsRaw].sort(newest);
   const cons = [...consRaw].sort(newest);
+  for (const X of [A, B]) X.regOpen = X.reg.filter((r) => !handled[rgId(X.c, r)]).length;
   const cbOpen = cbs.filter((r) => !handled[cbId(r)]).length;
   const csOpen = cons.filter((r) => !handled[csId(r)]).length;
 
   const coursePane = (X, id) => `<div class="pane" id="${id}">
-    <h2>נרשמות <small>${X.reg.length} מתוך ${X.c.maxSeats}${X.held ? ` · ${X.held} מקומות שמורים לממתינות` : ''}</small></h2>
-    ${courseRows(X.reg)}
+    <h2>נרשמות <small>${X.reg.length} מתוך ${X.c.maxSeats}${X.held ? ` · ${X.held} מקומות שמורים לממתינות` : ''}${X.reg.length ? ` · ${X.regOpen} עוד לא חזרנו אליהן` : ''}</small></h2>
+    ${courseRows(X.reg, { idOf: (r) => rgId(X.c, r), handled })}
     <h2>רשימת המתנה <small>${X.wait.length ? `${X.wait.length}, לפי סדר ההצטרפות` : ''}</small></h2>
     ${courseRows(X.wait, { offered: X.offered, waiting: true })}
   </div>`;
@@ -250,8 +256,8 @@ async function dashboard(k) {
 <button class="tb" onclick="location.reload()">↻ רענון</button><button class="tb" id="out">יציאה</button></div></div><div class="bar"></div>
 <div class="wrap">
   <div class="stats">
-    ${stat('ka', A.reg.length, A.c.maxSeats, 'נרשמות בקרית אתא', A.wait.length ? `${A.wait.length} ברשימת המתנה` : 'אין רשימת המתנה')}
-    ${stat('rech', B.reg.length, B.c.maxSeats, 'נרשמות ברכסים', B.wait.length ? `${B.wait.length} ברשימת המתנה` : 'אין רשימת המתנה')}
+    ${stat('ka', A.reg.length, A.c.maxSeats, 'נרשמות בקרית אתא', [A.regOpen ? `${A.regOpen} עוד לא חזרנו אליהן` : '', A.wait.length ? `${A.wait.length} בהמתנה` : ''].filter(Boolean).join(' · ') || 'חזרנו לכולן ✓')}
+    ${stat('rech', B.reg.length, B.c.maxSeats, 'נרשמות ברכסים', [B.regOpen ? `${B.regOpen} עוד לא חזרנו אליהן` : '', B.wait.length ? `${B.wait.length} בהמתנה` : ''].filter(Boolean).join(' · ') || 'חזרנו לכולן ✓')}
     ${stat('cb', cbOpen, '', 'מחכות לשיחה חוזרת', `${cbs.length} פניות בסך הכל`, cbOpen > 0)}
     ${stat('cs', csOpen, '', 'מחכות לייעוץ פרטני', `${cons.length} בקשות בסך הכל`, csOpen > 0)}
   </div>
@@ -332,7 +338,7 @@ export default async function handler(req, res) {
 
     if (body.action === 'mark') {
       const id = String(body.id || '');
-      if (!/^(cb|cs)\|/.test(id) || id.length > 200) return json(res, 400, { ok: false });
+      if (!/^(cb|cs|rg)\|/.test(id) || id.length > 200) return json(res, 400, { ok: false });
       if (body.done) {
         const v = { at: new Date().toISOString(), atIsrael: israelTime() };
         await redis('HSET', KEYS.handled, id, JSON.stringify(v));

@@ -1,7 +1,7 @@
 import { config, KEYS, COURSES } from './_lib/config.js';
 import { redis } from './_lib/redis.js';
 import { layout, esc, sendSafely, panelUrl } from './_lib/mail.js';
-import { hashRecords, listRecords, cbId, csId, handledMap } from './_lib/store.js';
+import { hashRecords, listRecords, cbId, csId, rgId, handledMap } from './_lib/store.js';
 
 // רץ פעם ביום (Vercel Cron). לכל קורס בנפרד: חודש אחרי סופו נשלח אלייך סיכום מלא,
 // ורק אחרי שהמייל יצא - נמחקים הפרטים של אותו קורס (בקרית אתא גם בקשות הייעוץ הפרטני).
@@ -57,7 +57,7 @@ async function purgeCourse(c) {
   await redis('DEL', c.keys.registrations, c.keys.waitlist, c.keys.held, c.keys.offered, ...(c.id === 'ka' ? [KEYS.consultations] : []));
   // סימוני "חזרנו" / "טופל" של הקורס הזה
   const marks = await redis('HKEYS', KEYS.handled) || [];
-  const goneMarks = marks.filter((id) => id.startsWith(`cb|${c.city}|`) || (c.id === 'ka' && id.startsWith('cs|')));
+  const goneMarks = marks.filter((id) => id.startsWith(`cb|${c.city}|`) || id.startsWith(`rg|${c.id}|`) || (c.id === 'ka' && id.startsWith('cs|')));
   if (goneMarks.length) await redis('HDEL', KEYS.handled, ...goneMarks);
   await redis('SET', flag, new Date().toISOString());
   return { course: c.id, done: true, counts: { reg: reg.length, wait: wait.length, cbs: cbs.length, cons: cons.length } };
@@ -88,11 +88,13 @@ async function dailySummary() {
     const [reg, wait, held] = await Promise.all([hashRecords(c.keys.registrations), hashRecords(c.keys.waitlist), redis('GET', c.keys.held)]);
     const newReg = reg.filter((r) => isNew(r.registeredAt));
     const newWait = wait.filter((r) => isNew(r.registeredAt));
+    const notCalled = reg.filter((r) => !handled[rgId(c, r)]);
     subj.push(`${c.city}: ${reg.length}`);
     html += box(`<div style="font-size:19px;font-weight:bold;color:#20414a;">${esc(c.title)}</div>
       <div style="font-size:30px;font-weight:bold;color:#20414a;margin:4px 0;">${reg.length} <span style="font-size:17px;color:#5b6d72;">נרשמות מתוך ${c.maxSeats}</span></div>
       <div>רשימת המתנה: <b>${wait.length}</b>${Number(held) ? ` · מקומות שמורים לממתינות: <b>${Number(held)}</b>` : ''}</div>
       ${newReg.length ? `<div style="margin-top:10px;font-weight:bold;color:#24613d;">נרשמו ב-24 השעות האחרונות (${newReg.length}):</div><ul style="margin:4px 0;padding-inline-start:20px;">${names(newReg, 'registeredAtIsrael')}</ul>` : '<div style="margin-top:8px;color:#5b6d72;">לא היו נרשמות חדשות ב-24 השעות האחרונות.</div>'}
+      ${notCalled.length ? `<div style="margin-top:10px;font-weight:bold;color:#b9811a;">עוד לא חזרנו אליהן להסדר התשלום (${notCalled.length}):</div><ul style="margin:4px 0;padding-inline-start:20px;">${names(notCalled, 'registeredAtIsrael')}</ul>` : (reg.length ? '<div style="margin-top:8px;color:#24613d;font-weight:bold;">חזרנו לכל הנרשמות ✓</div>' : '')}
       ${newWait.length ? `<div style="margin-top:8px;font-weight:bold;color:#94620c;">הצטרפו לרשימת ההמתנה (${newWait.length}):</div><ul style="margin:4px 0;padding-inline-start:20px;">${names(newWait, 'registeredAtIsrael')}</ul>` : ''}`);
   }
   const cbLine = (r) => ({ ...r, where: `${r.city || 'קרית אתא'} · ${r.requestedAtIsrael || ''}` });

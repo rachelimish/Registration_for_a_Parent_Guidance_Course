@@ -1,7 +1,8 @@
 import { config, canCancelNow, linksExpired } from './_lib/config.js';
-import { tooMany } from './_lib/redis.js';
+import { tooMany, redis } from './_lib/redis.js';
 import { layout, fancyLayout, detailsTable, esc, sendSafely } from './_lib/mail.js';
-import { lookupToken, getRecord, cancelAtomic } from './_lib/store.js';
+import { lookupToken, getRecord, cancelAtomic, rgId } from './_lib/store.js';
+import { KEYS } from './_lib/config.js';
 import { offerBlockHtml, seatOpenedHtml, rowsOf, courseTag, subjPrefix } from './_lib/flows.js';
 import { clean, clientIp, israelTime, readBody } from './_lib/validate.js';
 
@@ -25,6 +26,7 @@ export default async function handler(req, res) {
     const { status, next } = await cancelAtomic(c, email, token);
     if (status === 'NONE') return res.status(200).json({ ok: false, code: 'NOT_FOUND' });
     const wasRegistered = status === 'REG';
+    if (wasRegistered) await redis('HDEL', KEYS.handled, rgId(c, { email })).catch(() => {});
 
     // מה קורה עם המקום שהתפנה
     let seatHtml = '';
