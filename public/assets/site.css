@@ -684,3 +684,5 @@
 .arrive.show .arrive__kids img{animation:kidHop 1.3s 2.2s ease-in-out infinite}
 
 .only-word{font-size:1.3em;font-weight:800;color:#fff;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:4px}
+.turn-line{white-space:nowrap;font-size:clamp(15px,1.72vw,25px)}
+@media (max-width:640px){.turn-line{font-size:3.7vw}.pain-turn{gap:8px}}
