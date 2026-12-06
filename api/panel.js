@@ -274,9 +274,28 @@ const K = ${JSON.stringify(k)};
 function go(t) {
   document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === t));
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.go === t));
+  cur = t;
   try { sessionStorage.setItem('panelTab', t); } catch (e) {}
 }
-document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
+document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+let cur = 'ka';
+// אחרי כל סימון: מעדכנים את המספרים למעלה, בלשוניות ובכותרות - בלי לרענן את הדף
+async function refreshCounts() {
+  try {
+    const r = await fetch(location.href, { credentials: 'same-origin', cache: 'no-store' });
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    for (const sel of ['.stats', '.tabs']) {
+      const a = document.querySelector(sel), b = doc.querySelector(sel);
+      if (a && b) a.innerHTML = b.innerHTML;
+    }
+    document.querySelectorAll('.pane').forEach((p) => {
+      const np = doc.getElementById(p.id); if (!np) return;
+      const mine = p.querySelectorAll('h2 small'), fresh = np.querySelectorAll('h2 small');
+      mine.forEach((el, i) => { if (fresh[i]) el.innerHTML = fresh[i].innerHTML; });
+    });
+    go(cur);
+  } catch (e) {}
+}
 let start = 'ka'; try { start = sessionStorage.getItem('panelTab') || 'ka'; } catch (e) {}
 go(start);
 document.getElementById('q').oninput = function () {
@@ -299,6 +318,7 @@ document.addEventListener('click', async (ev) => {
     b.textContent = done ? '✓ ' + b.dataset.done : b.dataset.label;
     b.title = done ? 'לחיצה מבטלת את הסימון' : '';
     const w = row.querySelector('.when'); w.textContent = done ? (w.dataset.p || '') + (d.atIsrael || '') : '';
+    refreshCounts();
   } catch (e) { alert('לא נשמר. ייתכן שצריך להיכנס מחדש - נסי לרענן את הדף.'); }
   b.disabled = false;
 });
