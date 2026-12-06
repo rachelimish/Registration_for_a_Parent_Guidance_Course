@@ -106,10 +106,9 @@ h2 small{font-family:Assistant,sans-serif;font-size:15px;color:#5b6d72;font-weig
 .t-gold{background:#fbefd2;color:#94620c}.t-green{background:#dcefe3;color:#24613d}
 .mk{font:inherit;font-weight:700;font-size:15px;border:2px solid #3f6670;background:#fff;color:#3f6670;border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
 .mk:hover{background:#e3eeee}
-.done .mk{background:#3f6670;color:#fff}
-.done{opacity:.62}
-.done .nm{text-decoration:line-through;text-decoration-color:rgba(32,65,74,.35)}
-.when{font-size:13px;color:#24613d;font-weight:700}
+.done .mk{background:#e6f4ea;border-color:#bfe0cb;color:#24613d;font-size:14px;padding:5px 16px}
+.done .mk:hover{background:#d6ecdd}
+.when{font-size:13px;color:#4f7a5d;font-weight:600;margin-top:3px}
 .empty{background:#fffdf8;border-radius:16px;padding:18px;color:#5b6d72;text-align:center}
 .sep{margin:18px 0 8px;font-weight:800;color:#5b6d72;font-size:15px}
 .search{width:100%;max-width:340px;font:inherit;padding:10px 16px;border-radius:999px;border:2px solid #d9c98f;background:#fffdf8;margin-bottom:4px}
@@ -173,7 +172,7 @@ function courseRows(list, { offered = {}, waiting = false, idOf, handled = {} } 
   const act = (r) => {
     if (!idOf) return '<div class="act"></div>';
     const h = handled[idOf(r)];
-    return `<div class="act"><button class="mk" data-label="חזרנו אליה" data-done="חזרנו אליה">${h ? '✓ חזרנו אליה' : 'חזרנו אליה'}</button><div class="when">${h ? esc(h.atIsrael || '') : ''}</div></div>`;
+    return `<div class="act"><button class="mk" data-label="חזרנו אליה" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : 'חזרנו אליה'}</button><div class="when" data-p="חזרנו: ">${h ? `חזרנו: ${esc(h.atIsrael || '')}` : ''}</div></div>`;
   };
   return `<div class="list">${list.map((r, i) => `
   <div class="row${idOf && handled[idOf(r)] ? ' done' : ''}"${idOf ? ` data-id="${esc(idOf(r))}"` : ''} data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}">
@@ -186,15 +185,15 @@ function courseRows(list, { offered = {}, waiting = false, idOf, handled = {} } 
   </div>`).join('')}</div>`;
 }
 
-function markable(list, idOf, handled, render, { label, doneLabel, emptyText }) {
+function markable(list, idOf, handled, render, { label, whenPrefix, emptyText }) {
   if (!list.length) return `<div class="empty">${emptyText}</div>`;
   const open = list.filter((r) => !handled[idOf(r)]);
   const closed = list.filter((r) => handled[idOf(r)]);
   const one = (r) => {
     const id = idOf(r); const h = handled[id];
     return `<div class="row${h ? ' done' : ''}" data-id="${esc(id)}" data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}">${render(r)}
-      <div class="act"><button class="mk" data-label="${esc(label)}" data-done="${esc(doneLabel)}">${h ? `✓ ${esc(doneLabel)}` : esc(label)}</button>
-      <div class="when">${h ? esc(h.atIsrael || '') : ''}</div></div></div>`;
+      <div class="act"><button class="mk" data-label="${esc(label)}" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : esc(label)}</button>
+      <div class="when" data-p="${esc(whenPrefix)}">${h ? `${esc(whenPrefix)}${esc(h.atIsrael || '')}` : ''}</div></div></div>`;
   };
   return `<div class="list">${open.map(one).join('') || '<div class="empty">אין פניות שמחכות. הכל טופל ✓</div>'}</div>
   ${closed.length ? `<div class="sep">טופלו (${closed.length})</div><div class="list">${closed.map(one).join('')}</div>` : ''}`;
@@ -238,7 +237,7 @@ async function dashboard(k) {
     ${markable(cbs, cbId, handled, (r) => `
       <span class="n">☎</span>
       <div><div class="nm">${esc(r.name)}${tagCity(r.city || 'קרית אתא')}${byPhone[digits(r.phone)] ? `<span class="tag t-green">${esc(byPhone[digits(r.phone)])}</span>` : ''}</div><div class="sub">${esc(r.requestedAtIsrael || '')}</div></div>
-      <div class="c3">${tel(r.phone)}</div><div class="c4"></div>`, { label: 'חזרנו אליה', doneLabel: 'חזרנו אליה', emptyText: 'עוד אין פניות' })}
+      <div class="c3">${tel(r.phone)}</div><div class="c4"></div>`, { label: 'חזרנו אליה', whenPrefix: 'חזרנו: ', emptyText: 'עוד אין פניות' })}
   </div>`;
 
   const csPane = `<div class="pane" id="cs"><h2>בקשות לייעוץ פרטני <small>${csOpen} מחכות</small></h2>
@@ -246,7 +245,7 @@ async function dashboard(k) {
       <span class="n">✦</span>
       <div><div class="nm">${esc(r.name)}</div><div class="sub">${esc(r.requestedAtIsrael || '')}</div></div>
       <div class="c3">${tel(r.phone)}</div><div class="c4">${mail(r.email)}</div>
-      <div class="note">ימים: ${esc((r.days || []).join(', ') || 'לא צוין')} · שעות: ${esc((r.times || []).join(', ') || 'לא צוין')}${r.notes ? `<br>${esc(r.notes)}` : ''}</div>`, { label: 'טופל', doneLabel: 'טופל', emptyText: 'עוד אין בקשות' })}
+      <div class="note">ימים: ${esc((r.days || []).join(', ') || 'לא צוין')} · שעות: ${esc((r.times || []).join(', ') || 'לא צוין')}${r.notes ? `<br>${esc(r.notes)}` : ''}</div>`, { label: 'טופל', whenPrefix: 'טופל: ', emptyText: 'עוד אין בקשות' })}
   </div>`;
 
   const stat = (tab, num, of, label, sub, alert) => `<button class="stat${alert ? ' alert' : ''}" data-go="${tab}"><b>${num}${of ? `<small> / ${of}</small>` : ''}</b><span>${label}</span><em>${sub}</em></button>`;
@@ -298,7 +297,8 @@ document.addEventListener('click', async (ev) => {
     if (!d.ok) throw 0;
     row.classList.toggle('done', done);
     b.textContent = done ? '✓ ' + b.dataset.done : b.dataset.label;
-    row.querySelector('.when').textContent = done ? (d.atIsrael || '') : '';
+    b.title = done ? 'לחיצה מבטלת את הסימון' : '';
+    const w = row.querySelector('.when'); w.textContent = done ? (w.dataset.p || '') + (d.atIsrael || '') : '';
   } catch (e) { alert('לא נשמר. ייתכן שצריך להיכנס מחדש - נסי לרענן את הדף.'); }
   b.disabled = false;
 });
