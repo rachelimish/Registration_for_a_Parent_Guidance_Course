@@ -55,6 +55,10 @@ async function purgeCourse(c) {
   await redis('DEL', KEYS.callbacks);
   for (const r of keep.reverse()) await redis('LPUSH', KEYS.callbacks, JSON.stringify(r));
   await redis('DEL', c.keys.registrations, c.keys.waitlist, c.keys.held, c.keys.offered, ...(c.id === 'ka' ? [KEYS.consultations] : []));
+  // סימוני "חזרנו" / "טופל" של הקורס הזה
+  const marks = await redis('HKEYS', KEYS.handled) || [];
+  const goneMarks = marks.filter((id) => id.startsWith(`cb|${c.city}|`) || (c.id === 'ka' && id.startsWith('cs|')));
+  if (goneMarks.length) await redis('HDEL', KEYS.handled, ...goneMarks);
   await redis('SET', flag, new Date().toISOString());
   return { course: c.id, done: true, counts: { reg: reg.length, wait: wait.length, cbs: cbs.length, cons: cons.length } };
 }

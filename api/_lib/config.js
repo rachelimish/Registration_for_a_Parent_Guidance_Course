@@ -61,6 +61,10 @@ export const config = {
   redisUrl: env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL,
   redisToken: env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN,
 
+  // דף הניהול שלך: קוד סודי בקישור + סיסמה. בלי שניהם הדף לא קיים.
+  panelKey: env.ADMIN_PANEL_KEY || '',
+  panelPassword: env.ADMIN_PANEL_PASSWORD || '',
+
   // לבדיקות בלבד: מדפיס מיילים ללוג במקום לשלוח
   mailDryRun: env.MAIL_DRY_RUN === '1',
 };
@@ -76,6 +80,7 @@ export const KEYS = {
   offered: 'course:offered',             // ממתינות שפרטיהן נשלחו אלייך וממתינות להחלטה
   adminPrefix: 'course:admin:',          // כפתורי הפעולה במיילים אלייך (חד-פעמיים)
   purged: 'course:purged',               // סימון שהמחיקה בסוף הקורס בוצעה
+  handled: 'course:handled',             // סימוני "חזרנו אליה" / "טופל" מדף הניהול
 };
 
 const past = (iso, now) => { const t = Date.parse(iso); return Number.isFinite(t) && now >= t; };

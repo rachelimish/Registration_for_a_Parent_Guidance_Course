@@ -75,10 +75,20 @@ ${button && config.siteUrl ? `<tr><td align="center" style="background:${C.paper
 }
 
 // מייל פנימי אלייך (הודעה על נרשמת / בקשה)
+// קישור קבוע ללוח הניהול שלך - מופיע בכל מייל שנשלח אלייך (נכנסים עם סיסמה)
+export function panelUrl() {
+  return config.panelKey && config.panelPassword && config.siteUrl ? `${config.siteUrl}/panel/${encodeURIComponent(config.panelKey)}` : '';
+}
+function panelLink() {
+  const u = panelUrl();
+  if (!u) return '';
+  return `<div style="margin-top:22px;padding-top:16px;border-top:1px solid #efe7d2;"><a href="${u}" target="_blank" style="display:inline-block;background:${C.teal900};color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:10px 22px;border-radius:999px;">ללוח הניהול: כל הנרשמות והפניות ←</a></div>`;
+}
+
 export function layout(title, bodyHtml) {
   const inner = `<tr><td style="background:${C.teal900};border-radius:20px 20px 0 0;padding:24px 30px;color:#ffffff;font-size:22px;font-weight:bold;font-family:${FONT};">${esc(title)}</td></tr>
 <tr><td style="height:5px;background:${C.gold};line-height:5px;font-size:0;">&nbsp;</td></tr>
-<tr><td style="background:${C.paper};padding:26px 30px 30px;border-radius:0 0 20px 20px;font-size:16px;line-height:1.7;color:${C.ink};">${bodyHtml}</td></tr>`;
+<tr><td style="background:${C.paper};padding:26px 30px 30px;border-radius:0 0 20px 20px;font-size:16px;line-height:1.7;color:${C.ink};">${bodyHtml}${panelLink()}</td></tr>`;
   return shell(inner, { footer: 'הודעה אוטומטית מאתר ההרשמה לקורס הנחיית הורים' });
 }
 
