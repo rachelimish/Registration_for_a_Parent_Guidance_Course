@@ -81,6 +81,8 @@ a.tb{text-decoration:none;display:inline-block}
 .t-manual{background:#e8e4f6;color:#4a3d8a}.t-gray{background:#efebe1;color:#6b6b6b}
 .del{font:inherit;font-size:15px;line-height:1;border:0;background:transparent;cursor:pointer;opacity:.45;padding:6px;margin-inline-start:4px;vertical-align:middle;border-radius:8px}
 .del:hover{opacity:1;background:#fbe9e7}
+.rm{font:inherit;font-size:15px;line-height:1;border:0;background:transparent;cursor:pointer;opacity:.45;padding:6px;margin-inline-start:4px;vertical-align:middle;border-radius:8px}
+.rm:hover{opacity:1;background:#fbe9e7}
 .act{white-space:nowrap}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .phead h2{margin-bottom:10px}
@@ -241,8 +243,8 @@ function markable(list, idOf, handled, render, { label, whenPrefix, emptyText })
   const closed = list.filter((r) => handled[idOf(r)]);
   const one = (r) => {
     const id = idOf(r); const h = handled[id];
-    return `<div class="row${h ? ' done' : ''}" data-id="${esc(id)}" data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}">${render(r)}
-      <div class="act"><button class="mk" data-label="${esc(label)}" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : esc(label)}</button>
+    return `<div class="row${h ? ' done' : ''}" data-id="${esc(id)}" data-name="${esc(r.name)}" data-s="${hay(r.name, r.phone, digits(r.phone), r.email)}">${render(r)}
+      <div class="act"><button class="mk" data-label="${esc(label)}" data-done="טופל" title="${h ? 'לחיצה מבטלת את הסימון' : ''}">${h ? '✓ טופל' : esc(label)}</button><button class="rm" title="מחיקה מהרשימה" aria-label="מחיקה מהרשימה">🗑</button>
       <div class="when" data-p="${esc(whenPrefix)}">${h ? `${esc(whenPrefix)}${esc(h.atIsrael || '')}` : ''}</div></div></div>`;
   };
   return `<div class="list">${open.map(one).join('') || '<div class="empty">אין פניות שמחכות. הכל טופל ✓</div>'}</div>
@@ -367,6 +369,12 @@ async function dashboard(k) {
   <div class="err" id="b_err" role="alert"></div>
   <div class="btns"><button type="submit" class="b-ok" id="b_go">המשך</button><button type="button" class="b-no" data-close>ביטול</button></div>
 </form></div></div>
+<div class="modal" id="rmM" role="dialog" aria-modal="true"><div class="mbox"><h3>מחיקה מהרשימה</h3><div class="in">
+  <p id="r_q" style="font-size:18px;margin:0"></p>
+  <div class="hint">היא לא תקבל על זה הודעה. אי אפשר לבטל מחיקה.</div>
+  <div class="err" id="r_err" role="alert"></div>
+  <div class="btns"><button class="b-red" id="r_go">כן, למחוק</button><button class="b-no" data-close>ביטול</button></div>
+</div></div></div>
 <div class="modal" id="delM" role="dialog" aria-modal="true"><div class="mbox"><h3>מחיקה</h3><div class="in">
   <p id="d_q" style="font-size:18px;margin:0"></p>
   <div class="warn" id="d_info"></div>
@@ -502,6 +510,24 @@ $('edF').onsubmit = async (ev) => {
     $('e_err').textContent = d.message || 'לא נשמר. נסי שוב.';
   } catch (e) { $('e_err').textContent = 'משהו השתבש. נסי שוב.'; }
   go.disabled = false;
+};
+// ---------- מחיקת פנייה (שיחה חוזרת / ייעוץ) ----------
+let rmRow = null;
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.rm'); if (!b) return;
+  rmRow = b.closest('.row'); const cs = rmRow.dataset.id.startsWith('cs|');
+  $('r_q').innerHTML = 'למחוק את ' + (cs ? 'בקשת הייעוץ' : 'הפנייה לשיחה חוזרת') + ' של <b></b> מהרשימה?';
+  $('r_q').querySelector('b').textContent = rmRow.dataset.name;
+  $('r_err').textContent = ''; $('rmM').classList.add('on');
+});
+$('r_go').onclick = async function () {
+  this.disabled = true; $('r_err').textContent = '';
+  try {
+    const d = await post({ action: 'removeRequest', id: rmRow.dataset.id });
+    if (d.ok) { location.reload(); return; }
+    $('r_err').textContent = d.message || 'לא נמחק. נסי לרענן את הדף.';
+  } catch (e) { $('r_err').textContent = 'משהו השתבש. נסי שוב.'; }
+  this.disabled = false;
 };
 // ---------- תשלום ----------
 let payRow = null;
@@ -639,6 +665,20 @@ async function adminDelete(b) {
   const { status, next } = await cancelAtomic(c, key, found.rec.token || '');
   if (status === 'NONE') return { ok: false, message: 'לא נמצאה. נסי לרענן את הדף.' };
   await afterCancel(c, found.rec, key, status, next, { byAdmin: true, notifyUser: b.sendMail === true });
+  return { ok: true };
+}
+
+// ---------- מחיקת פנייה לשיחה חוזרת / בקשת ייעוץ ----------
+async function removeRequest(b) {
+  const id = String(b.id || '').slice(0, 200);
+  const isCs = id.startsWith('cs|');
+  if (!isCs && !id.startsWith('cb|')) return { ok: false };
+  const key = isCs ? KEYS.consultations : KEYS.callbacks;
+  const raws = await redis('LRANGE', key, 0, -1) || [];
+  const raw = raws.find((x) => { try { const r = JSON.parse(x); return (isCs ? csId(r) : cbId(r)) === id; } catch { return false; } });
+  if (!raw) return { ok: false, message: 'לא נמצאה. אולי כבר נמחקה - נסי לרענן את הדף.' };
+  await redis('LREM', key, 1, raw);
+  await redis('HDEL', KEYS.handled, id);
   return { ok: true };
 }
 
@@ -812,6 +852,7 @@ export default async function handler(req, res) {
 
     if (body.action === 'add') return json(res, 200, await manualAdd(body));
     if (body.action === 'delete') return json(res, 200, await adminDelete(body));
+    if (body.action === 'removeRequest') return json(res, 200, await removeRequest(body));
     if (body.action === 'pay') return json(res, 200, await setPaid(body));
     if (body.action === 'edit') return json(res, 200, await adminEdit(body));
     if (body.action === 'promote') return json(res, 200, await adminPromote(body));
