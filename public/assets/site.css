@@ -358,6 +358,9 @@
   @keyframes swim{from{transform:translateX(100vw)}to{transform:translateX(-120%)}}
   @keyframes bobd{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
   footer{background:var(--teal-950);color:#b8cdcf;padding:36px 0;font-size:15px}
+  .legal{background:var(--teal-950);color:rgba(255,255,255,.55);font-size:13px;line-height:1.8;text-align:center;padding:12px 0 14px;border-top:1px solid rgba(255,255,255,.08)}
+  .legal b{color:rgba(243,201,141,.85);font-weight:700}
+  .legal i{font-style:normal;white-space:nowrap}
   .footer__row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .partners{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:10px 16px}
   .partners img{height:46px;width:auto}
@@ -391,7 +394,7 @@
   .a11y-grid .wide{grid-column:1/-1}
   .a11y-panel a{display:block;margin-top:12px;text-align:center;font-weight:700;color:var(--teal-700)}
   html{--z:1}
-  html[data-zoom] .hero,html[data-zoom] .facts-strip,html[data-zoom] main,html[data-zoom] footer{zoom:var(--z)}
+  html[data-zoom] .hero,html[data-zoom] .facts-strip,html[data-zoom] main,html[data-zoom] footer,html[data-zoom] .legal{zoom:var(--z)}
   html.a11y-contrast{--muted:#24363b;--teal-200:#e8f1f1}
   html.a11y-contrast .hero,html.a11y-contrast .facts-strip,html.a11y-contrast main,html.a11y-contrast footer{filter:contrast(1.25) saturate(1.1)}
   html.a11y-links a,html.a11y-links button,html.a11y-links summary,html.a11y-links .chip-opt span{outline:2px dashed var(--gold-deep)!important;outline-offset:2px;text-decoration:underline}
@@ -532,6 +535,7 @@
     .sticky-cta{position:fixed;inset-inline:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;transform:translateY(150%);transition:transform .3s ease}
     .sticky-cta.show{transform:none}
     .sticky-cta .btn{width:100%}
+    body:has(.sticky-cta) .legal{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
     .walker,.note--price{display:none}
     .note--hero{display:none}
     .final--parade{padding-bottom:130px}
