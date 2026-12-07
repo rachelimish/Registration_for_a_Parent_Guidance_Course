@@ -536,6 +536,7 @@
     .sticky-cta.show{transform:none}
     .sticky-cta .btn{width:100%}
     body:has(.sticky-cta) .legal{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+    .legal .wrap{padding-inline:58px}
     .walker,.note--price{display:none}
     .note--hero{display:none}
     .final--parade{padding-bottom:130px}
