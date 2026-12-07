@@ -119,18 +119,18 @@ export const COURSES = {
     page: '/rechasim.html',
     maxSeats: Number(env.RECH_MAX_SEATS || 10),
     lastSeatsFrom: Number(env.RECH_LAST_SEATS_FROM || 0),
-    // מועד הפתיחה ברכסים עוד לא נקבע - כשייקבע, מעדכנים כאן (או ב-Vercel)
-    deadline: env.RECH_DEADLINE || '2027-12-31T23:00:00+02:00',
-    cancelUntil: env.RECH_CANCEL_UNTIL || '2027-12-31T23:00:00+02:00',
-    cancelUntilText: env.RECH_CANCEL_UNTIL_TEXT || '',
-    courseEnd: env.RECH_COURSE_END || '2028-06-30T00:00:00+03:00',
-    purgeAt: env.RECH_PURGE_AT || '',
+    // פתיחה: יום שני ד' בטבת 14/12/2026 · ההרשמה עד תחילת המפגש הראשון · ביטול עד 13/12 (יום לפני)
+    // 15 מפגשים -> המפגש האחרון 22/3/2027 · מחיקת הנתונים חודש אחרי (22/4/2027)
+    deadline: env.RECH_DEADLINE || '2026-12-14T21:00:00+02:00',
+    cancelUntil: env.RECH_CANCEL_UNTIL || '2026-12-14T00:00:00+02:00',
+    cancelUntilText: env.RECH_CANCEL_UNTIL_TEXT || '13/12',
+    courseEnd: env.RECH_COURSE_END || '2027-03-23T00:00:00+02:00',
+    purgeAt: env.RECH_PURGE_AT || '2027-04-22T08:00:00+03:00',
     facts: [
-      ['פתיחה', 'מועד הפתיחה יפורסם בקרוב'],
+      ['פתיחה', "יום שני, ד' בטבת (14/12), בשעה 21:00"],
       ['מקום', 'מתנ"ס רכסים'],
-      ['מתי', 'ימי שני, בשעה 21:00'],
       ['מפגשים', '15 מפגשים שבועיים, כל מפגש עד שעה וחצי, עם כיבוד קל'],
-      ['מחיר', 'קורס מסובסד'],
+      ['מחיר', '880 ש״ח, מחיר מסובסד'],
     ],
     keys: { registrations: 'rech:registrations', waitlist: 'rech:waitlist', held: 'rech:held', offered: 'rech:offered' },
   },

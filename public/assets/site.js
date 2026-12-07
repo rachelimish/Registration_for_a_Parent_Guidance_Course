@@ -21,7 +21,8 @@
   {
     const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
     today.setHours(0, 0, 0, 0);
-    const days = Math.round((new Date(2026, 11, 15) - today) / 864e5);
+    const [sy, sm, sd] = (document.body.dataset.start || '2026-12-15').split('-').map(Number);
+    const days = Math.round((new Date(sy, sm - 1, sd) - today) / 864e5);
     const cd = $('#countdown');
     if (!cd) {}
     else if (days > 1) cd.textContent = ` · עוד ${days} ימים`;
