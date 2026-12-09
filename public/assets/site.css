@@ -157,10 +157,11 @@
   .big-title{font-family:var(--display);font-size:clamp(46px,5.6vw,76px);line-height:1.02;color:var(--teal-700);margin:0;text-wrap:balance}
   .big-sub{font-family:var(--display);font-size:clamp(24px,2.6vw,32px);color:var(--gold-deep);margin:12px 0 0}
   .pain-list{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:0}
-  .pain{display:flex;gap:14px;align-items:baseline;padding:14px 4px;border-bottom:1.5px dashed rgba(63,102,112,.28);font-size:22px;font-weight:700;color:var(--teal-900);line-height:1.35}
+  .pain{display:flex;gap:16px;align-items:center;padding:14px 4px;border-bottom:1.5px dashed rgba(63,102,112,.28);font-size:22px;font-weight:700;color:var(--teal-900);line-height:1.35}
   .pain:last-child{border-bottom:0}
-  .pain::before{content:"?";flex:none;font-family:var(--hand);font-weight:700;font-size:44px;line-height:.6;color:var(--gold);transform:rotate(-8deg) translateY(4px)}
-  .pain:nth-child(even)::before{color:var(--teal-500);transform:rotate(6deg) translateY(4px)}
+  /* סימן שאלה מסודר: עיגול עדין עם סימן נקי */
+  .pain::before{content:"?";flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-family:var(--body,inherit);font-weight:800;font-size:21px;line-height:1;color:var(--gold-deep);background:rgba(227,168,58,.14);box-shadow:inset 0 0 0 1.5px rgba(227,168,58,.45)}
+  .pain:nth-child(even)::before{color:var(--teal-700);background:rgba(63,102,112,.1);box-shadow:inset 0 0 0 1.5px rgba(63,102,112,.32)}
   .pain-turn{display:flex;align-items:center;gap:12px;margin-top:26px;font-family:var(--display);font-size:28px;color:var(--teal-800)}
   .hl-you{position:relative;display:inline-block;font-weight:400;color:var(--gold-deep);font-size:1.3em;padding:0 2px}
   .hl-you svg{position:absolute;inset-inline:-4px;bottom:-14px;width:calc(100% + 8px);height:12px;overflow:visible}
