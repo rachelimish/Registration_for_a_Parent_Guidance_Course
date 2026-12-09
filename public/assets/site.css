@@ -727,3 +727,12 @@
 .only-word{font-size:1.3em;font-weight:800;color:#fff;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:4px}
 .turn-line{white-space:nowrap;font-size:clamp(15px,1.72vw,25px)}
 @media (max-width:640px){.turn-line{font-size:3.7vw}.pain-turn{gap:8px}}
+
+/* רגליים לברווזים ששוחים - חותרות מתחת למים */
+.parade__d img{position:relative;z-index:1}
+.parade__d .kleg{position:absolute;bottom:-7px;width:10px;height:9px;z-index:0;overflow:visible;transform-origin:50% 0;animation:paddle .55s ease-in-out infinite alternate}
+.parade__d .kleg--far{animation-direction:alternate-reverse}
+.parade__d--mom .legs--swim{position:absolute;left:0;top:-5.4%;width:100%;height:auto;aspect-ratio:1;overflow:visible;z-index:0}
+.parade__d--mom .leg{animation:paddle .6s ease-in-out infinite alternate}
+.parade__d--mom .leg--far{animation-direction:alternate-reverse}
+@keyframes paddle{from{transform:rotate(24deg)}to{transform:rotate(-20deg)}}
