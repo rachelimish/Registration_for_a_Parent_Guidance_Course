@@ -733,6 +733,8 @@
 .parade__d .kleg{position:absolute;bottom:-7px;width:10px;height:9px;z-index:0;overflow:visible;transform-origin:50% 0;animation:paddle .55s ease-in-out infinite alternate}
 .parade__d .kleg--far{animation-direction:alternate-reverse}
 .parade__d--mom .legs--swim{position:absolute;left:0;top:-5.4%;width:100%;height:auto;aspect-ratio:1;overflow:visible;z-index:0}
-.parade__d--mom .leg{animation:paddle .6s ease-in-out infinite alternate}
+/* הברווזה ששוחה: רגליים מקופלות לאחור מתחת לבטן, עם תנועת חתירה קטנה ורכה */
+.parade__d--mom .leg{animation:tuck 1.1s ease-in-out infinite alternate}
 .parade__d--mom .leg--far{animation-direction:alternate-reverse}
+@keyframes tuck{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
 @keyframes paddle{from{transform:rotate(24deg)}to{transform:rotate(-20deg)}}
