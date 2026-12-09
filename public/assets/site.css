@@ -353,8 +353,8 @@
   .parade__d img{display:block;width:auto;max-width:none;opacity:.94}
   .parade__d--mom img{height:128px}
   /* ברווזונים שלמים ששטים אחרי אמא - כל אחד מתנדנד בקצב שלו, רק התחתית במים */
-  .parade__d--kid img{height:calc(var(--kh) * .4px)}
-  .parade__d--kid{margin-bottom:calc(16px - var(--kh) * .03px)}
+  .parade__d--kid img{height:calc(var(--kh) * .34px)}
+  .parade__d--kid{margin-bottom:calc(16px - var(--kh) * .025px)}
   .parade__d--kid:nth-child(2){margin-left:6px}
   .parade__d::after{display:none}
   @keyframes swim{from{transform:translateX(100vw)}to{transform:translateX(-120%)}}
@@ -454,7 +454,7 @@
   /* כל ברווזון הולך לבד, בקצב שלו: נכנס מימין, מאט, מתנדנד וצועד, ונעצר ליד אמא */
   .kid{position:relative;display:block;opacity:0;transform:translateX(var(--from,170px))}
   .kid__b{position:relative;display:block;transform-origin:50% 100%}
-  .kid img{position:relative;z-index:1;display:block;width:auto;max-width:none;zoom:1.12;filter:drop-shadow(0 2px 3px rgba(31,63,68,.13))}
+  .kid img{position:relative;z-index:1;display:block;width:auto;max-width:none;filter:drop-shadow(0 2px 3px rgba(31,63,68,.13))}
   .kleg{position:absolute;bottom:-7px;width:10px;height:9px;z-index:0;overflow:visible;transform-origin:50% 0}
   .kleg--far{margin-left:-1px}
   .kid--1{--from:150px;--d:.35s;--t:1.45s;--n:5;--w:.29s;--j:2.7s}
@@ -565,7 +565,7 @@
     .parade{height:120px}
     .parade__line{transform-origin:left bottom;animation-duration:26s}
     .parade__d--mom img{height:84px}
-    .parade__d--kid img{height:calc(var(--kh) * .27px)}
+    .parade__d--kid img{height:calc(var(--kh) * .23px)}
     .parade__d--kid{margin-bottom:calc(19px - var(--kh) * .03px)}
     .arrive{display:none}
     .path{margin-top:40px}
