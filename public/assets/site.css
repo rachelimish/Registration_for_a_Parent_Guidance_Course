@@ -356,7 +356,17 @@
   .parade__d--kid img{height:calc(var(--kh) * .34px)}
   .parade__d--kid{margin-bottom:calc(16px - var(--kh) * .025px)}
   .parade__d--kid:nth-child(2){margin-left:6px}
-  .parade__d::after{display:none}
+  /* שחייה אמיתית: אדוות שמתרחבות בקו המים, שובל קטן מאחור, והשתקפות עדינה */
+  .parade__d{--dep:30px}
+  .parade__d--kid{--dep:calc(14px + var(--kh) * .03px)}
+  .parade__d::before,.parade__d::after{content:"";position:absolute;pointer-events:none;display:block}
+  .parade__d::before{left:50%;bottom:calc(var(--dep) - 5px);width:118%;height:12px;margin-left:-59%;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);opacity:0;animation:ripple 2.8s ease-out infinite}
+  .parade__d:nth-child(2)::before{animation-delay:-.7s}.parade__d:nth-child(3)::before{animation-delay:-1.5s}.parade__d:nth-child(4)::before{animation-delay:-2.1s}.parade__d:nth-child(5)::before{animation-delay:-1s}
+  .parade__d::after{left:72%;bottom:calc(var(--dep) - 2px);width:70%;height:4px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,.65),rgba(255,255,255,0));filter:blur(.6px);transform-origin:left center;animation:wake 1.8s ease-in-out infinite alternate}
+  .parade__d--mom::after{width:42%;left:80%}
+  .parade__d img{-webkit-box-reflect:below -2px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
+  @keyframes ripple{0%{opacity:.75;transform:scale(.55)}100%{opacity:0;transform:scale(1.35)}}
+  @keyframes wake{from{transform:rotate(-4deg) scaleX(.85)}to{transform:rotate(3deg) scaleX(1.05)}}
   @keyframes swim{from{transform:translateX(100vw)}to{transform:translateX(-120%)}}
   @keyframes bobd{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
   footer{background:var(--teal-950);color:#b8cdcf;padding:36px 0;font-size:15px}
@@ -566,6 +576,8 @@
     .parade__line{transform-origin:left bottom;animation-duration:26s}
     .parade__d--mom img{height:84px}
     .parade__d--kid img{height:calc(var(--kh) * .23px)}
+    .parade__d::after{display:none}
+    .parade__d{--dep:24px}.parade__d--kid{--dep:calc(12px + var(--kh) * .03px)}
     .parade__d--kid{margin-bottom:calc(19px - var(--kh) * .03px)}
     .arrive{display:none}
     .path{margin-top:40px}
