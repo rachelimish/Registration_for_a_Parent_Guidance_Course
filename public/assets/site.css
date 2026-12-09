@@ -346,7 +346,7 @@
   .final--parade{padding-bottom:180px}
   .parade{position:absolute;inset-inline:0;bottom:0;height:160px;pointer-events:none;overflow:hidden}
   .parade__water{position:absolute;inset-inline:0;bottom:0;width:100%;height:60px}
-  .parade__line{position:absolute;bottom:4px;left:0;direction:ltr;display:flex;align-items:flex-end;gap:18px;animation:swim 42s linear infinite;will-change:transform}
+  .parade__line{position:absolute;bottom:4px;left:0;direction:ltr;display:flex;align-items:flex-end;gap:2px;animation:swim 42s linear infinite;will-change:transform}
   .parade__d{position:relative;display:block;animation:bobd 1.5s ease-in-out infinite alternate}
   .parade__d:nth-child(2){animation-delay:-.4s}.parade__d:nth-child(3){animation-delay:-.9s}.parade__d:nth-child(4){animation-delay:-1.3s}.parade__d:nth-child(5){animation-delay:-.2s}
   .parade__d::after{content:"";position:absolute;bottom:-2px;right:-16px;width:34px;height:8px;border-radius:50%;border-top:2px solid rgba(63,102,112,.3)}
@@ -355,11 +355,12 @@
   /* ברווזונים שלמים ששטים אחרי אמא - כל אחד מתנדנד בקצב שלו, רק התחתית במים */
   .parade__d--kid img{height:calc(var(--kh) * .34px)}
   .parade__d--kid{margin-bottom:calc(16px - var(--kh) * .025px)}
-  .parade__d--kid:nth-child(2){margin-left:16px}
+  .parade__d--kid:nth-child(2){margin-left:2px}
   /* שחייה אמיתית: אדוות שמתרחבות בקו המים, שובל קטן מאחור, והשתקפות עדינה */
   .parade__d{--dep:30px}
   .parade__d--kid{--dep:calc(14px + var(--kh) * .03px)}
-  .parade__d::before,.parade__d::after{content:"";position:absolute;pointer-events:none;display:block}
+  .parade__d::before{content:"";position:absolute;pointer-events:none;display:block}
+  .parade__d::after{display:none!important}
   .parade__d::before{left:50%;bottom:calc(var(--dep) - 5px);width:118%;height:12px;margin-left:-59%;border-radius:50%;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 5px rgba(255,255,255,.22),0 0 0 12px rgba(255,255,255,.08);opacity:0;animation:ripple 2.2s ease-out infinite}
   .parade__d:nth-child(2)::before{animation-delay:-.7s}.parade__d:nth-child(3)::before{animation-delay:-1.5s}.parade__d:nth-child(4)::before{animation-delay:-2.1s}.parade__d:nth-child(5)::before{animation-delay:-1s}
   .parade__d::after{left:62%;bottom:calc(var(--dep) - 8px);width:78%;height:18px;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.45) 45%,rgba(255,255,255,0));clip-path:polygon(0 50%,100% 0,100% 18%,9% 50%,100% 82%,100% 100%);filter:blur(.5px);transform-origin:left center;animation:wake 1.3s ease-in-out infinite alternate}
