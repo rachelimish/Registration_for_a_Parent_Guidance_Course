@@ -352,8 +352,10 @@
   .parade__d::after{content:"";position:absolute;bottom:-2px;right:-16px;width:34px;height:8px;border-radius:50%;border-top:2px solid rgba(63,102,112,.3)}
   .parade__d img{display:block;width:auto;max-width:none;opacity:.94}
   .parade__d--mom img{height:128px}
-  .parade__d--kids img{height:50px}
-  .parade__d--kids{margin-bottom:4px}
+  /* ברווזונים שלמים ששטים אחרי אמא - כל אחד מתנדנד בקצב שלו, רק התחתית במים */
+  .parade__d--kid img{height:calc(var(--kh) * .4px)}
+  .parade__d--kid{margin-bottom:calc(16px - var(--kh) * .03px)}
+  .parade__d--kid:nth-child(2){margin-left:6px}
   .parade__d::after{display:none}
   @keyframes swim{from{transform:translateX(100vw)}to{transform:translateX(-120%)}}
   @keyframes bobd{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
@@ -448,18 +450,31 @@
   .arrive{position:absolute;top:-70px;height:49px;left:var(--cx,0px);width:0;pointer-events:none;z-index:2}
   .arrive__glow{position:absolute;left:-70px;bottom:-14px;width:140px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(244,200,96,.95),rgba(244,200,96,.45) 55%,rgba(244,200,96,0));opacity:0;transform:scale(.3)}
   .arrive__glow::after{content:"";position:absolute;inset:-26px -20px;border-radius:50%;border:2px solid rgba(214,160,48,.55);opacity:0}
-  .arrive__kids{position:absolute;left:62px;bottom:-1px;display:flex;gap:2px;opacity:0;transform:translateX(160px)}
-  .arrive__kids i{display:block;width:30px;height:26px;filter:drop-shadow(0 2px 3px rgba(31,63,68,.12))}
-  .arrive__kids svg{width:100%;height:100%;display:block}
-  .arrive.show .arrive__kids i{animation:kidHop 1.2s 2.2s ease-in-out infinite}
-  .arrive__kids i:nth-child(2){animation-delay:2.5s!important}.arrive__kids i:nth-child(3){animation-delay:2.8s!important}.arrive__kids i:nth-child(4){animation-delay:3.1s!important}
+  .arrive__kids{position:absolute;left:58px;bottom:-4px;display:flex;align-items:flex-end;gap:5px}
+  /* כל ברווזון הולך לבד, בקצב שלו: נכנס מימין, מאט, מתנדנד וצועד, ונעצר ליד אמא */
+  .kid{position:relative;display:block;opacity:0;transform:translateX(var(--from,170px))}
+  .kid__b{position:relative;display:block;transform-origin:50% 100%}
+  .kid img{position:relative;z-index:1;display:block;width:auto;max-width:none;zoom:1.12;filter:drop-shadow(0 2px 3px rgba(31,63,68,.13))}
+  .kleg{position:absolute;bottom:-7px;width:10px;height:9px;z-index:0;overflow:visible;transform-origin:50% 0}
+  .kleg--far{margin-left:-1px}
+  .kid--1{--from:150px;--d:.35s;--t:1.45s;--n:5;--w:.29s;--j:2.7s}
+  .kid--2{--from:175px;--d:.7s;--t:1.6s;--n:5;--w:.32s;--j:3.3s;margin-bottom:1px}
+  .kid--3{--from:195px;--d:1.05s;--t:1.7s;--n:6;--w:.28s;--j:2.9s}
+  .kid--4{--from:215px;--d:1.4s;--t:1.75s;--n:6;--w:.3s;--j:3.7s;margin-bottom:-1px}
+  .arrive.show .kid{animation:kidWalk var(--t) var(--d) cubic-bezier(.2,.65,.3,1) forwards}
+  .arrive.show .kid__b{animation:kidWaddle var(--w) var(--d) ease-in-out var(--n) alternate, kidJoy var(--j) calc(var(--d) + var(--t) + .4s) ease-in-out infinite}
+  .arrive.show .kleg{animation:kidStep var(--w) var(--d) ease-in-out var(--n) alternate}
+  .arrive.show .kleg--far{animation-direction:alternate-reverse}
+  @keyframes kidWalk{0%{opacity:0;transform:translateX(var(--from))}12%{opacity:1}100%{opacity:1;transform:translateX(0)}}
+  @keyframes kidWaddle{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(6deg) translateY(-2px)}}
+  @keyframes kidStep{from{transform:rotate(22deg)}to{transform:rotate(-18deg)}}
+  @keyframes kidJoy{0%,70%,100%{transform:none}78%{transform:translateY(-5px) rotate(-4deg)}86%{transform:translateY(0) rotate(2deg)}92%{transform:rotate(0)}}
   @keyframes kidHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
   .arrive__msg{position:absolute;left:-46px;bottom:96px;white-space:nowrap;font-family:var(--display);font-size:clamp(20px,2vw,26px);line-height:1.15;color:var(--teal-800);text-align:center;opacity:0;transform:translateY(10px) scale(.9)}
   .arrive__msg b{font-weight:400;color:var(--gold-deep)}
   .arrive__sparks i{position:absolute;left:-3px;bottom:30px;width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:0}
   .arrive.show .arrive__glow{animation:glowIn .9s ease-out forwards, glowPulse 2.6s 1s ease-in-out infinite}
   .arrive.show .arrive__glow::after{animation:ring 2.6s 1s ease-out infinite}
-  .arrive.show .arrive__kids{animation:kidsIn 1.6s .5s cubic-bezier(.3,1.2,.5,1) forwards}
   .arrive.show .arrive__msg{animation:msgIn .7s 1.6s ease-out forwards}
   .arrive.show .arrive__sparks i{animation:spark 1.1s .15s ease-out forwards}
   .arrive__sparks i:nth-child(1){--a:0deg}.arrive__sparks i:nth-child(2){--a:45deg}.arrive__sparks i:nth-child(3){--a:90deg}.arrive__sparks i:nth-child(4){--a:135deg}.arrive__sparks i:nth-child(5){--a:180deg}.arrive__sparks i:nth-child(6){--a:225deg}.arrive__sparks i:nth-child(7){--a:270deg}.arrive__sparks i:nth-child(8){--a:315deg}
@@ -550,7 +565,8 @@
     .parade{height:120px}
     .parade__line{transform-origin:left bottom;animation-duration:26s}
     .parade__d--mom img{height:84px}
-    .parade__d--kids img{height:34px}
+    .parade__d--kid img{height:calc(var(--kh) * .27px)}
+    .parade__d--kid{margin-bottom:calc(19px - var(--kh) * .03px)}
     .arrive{display:none}
     .path{margin-top:40px}
     .cuppa{font-size:16px;padding:8px 16px 8px 12px;border-radius:22px;text-align:start}
@@ -692,8 +708,6 @@
 .pick__btn{cursor:pointer}
 .pick__btn.is-here{cursor:default}
 
-.arrive__kids img{display:block;height:42px;width:auto;max-width:none;filter:drop-shadow(0 2px 3px rgba(31,63,68,.12))}
-.arrive.show .arrive__kids img{animation:kidHop 1.3s 2.2s ease-in-out infinite}
 
 .only-word{font-size:1.3em;font-weight:800;color:#fff;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:4px}
 .turn-line{white-space:nowrap;font-size:clamp(15px,1.72vw,25px)}
