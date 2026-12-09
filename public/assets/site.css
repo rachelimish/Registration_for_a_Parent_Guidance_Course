@@ -580,8 +580,8 @@
     .parade__d--kid img{height:calc(var(--kh) * .23px)}
     .parade__d::after{width:80%;height:12px;bottom:calc(var(--dep) - 6px)}
     .parade__d--mom::after{width:50%;height:16px}
-    .parade__d{--dep:24px}.parade__d--kid{--dep:calc(12px + var(--kh) * .03px)}
-    .parade__d--kid{margin-bottom:calc(19px - var(--kh) * .03px)}
+    .parade__d{--dep:24px}.parade__d--kid{--dep:calc(6px + var(--kh) * .03px)}
+    .parade__d--kid{margin-bottom:calc(26px - var(--kh) * .03px)}
     .arrive{display:none}
     .path{margin-top:40px}
     .cuppa{font-size:16px;padding:8px 16px 8px 12px;border-radius:22px;text-align:start}
