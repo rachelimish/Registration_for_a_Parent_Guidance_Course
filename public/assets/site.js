@@ -408,6 +408,8 @@
       // הברווזה קופצת מעיגול לעיגול
       const pr = path.getBoundingClientRect(), sr = s.querySelector('i').getBoundingClientRect();
       walker.style.right = (pr.right - sr.right + (sr.width - walker.offsetWidth) / 2) + 'px';
+      // ולפי הגובה של כל עיגול - הרגליים נוחתות בדיוק על העיגול
+      walker.style.top = (sr.top - pr.top - walker.offsetWidth * 0.95) + 'px';
       walker.classList.remove('hop'); void walker.offsetWidth; walker.classList.add('hop');
       if (i === steps.length - 1) setTimeout(() => {
         // הגיעה למפגש ה-15: מתיישבת, והברווזונים מתאספים סביבה
@@ -415,6 +417,7 @@
         if (arrive) {
           const p2 = path.getBoundingClientRect(), s2 = s.querySelector('i').getBoundingClientRect();
           arrive.style.setProperty('--cx', (s2.left - p2.left + s2.width / 2) + 'px');
+          arrive.style.top = (s2.top - p2.top - walker.offsetWidth * 0.95 + 4) + 'px';
           arrive.classList.add('show');
         }
         // אחרי כמה שניות - המסלול מתחיל מחדש
@@ -423,7 +426,7 @@
           setTimeout(() => {
             walker.classList.add('reset');
             walker.classList.remove('done', 'hop', 'fade');
-            walker.style.right = '0px';
+            walker.style.right = '0px'; walker.style.top = '';
             arrive?.classList.remove('show', 'fade');
             steps.forEach(x => x.classList.remove('on'));
             void walker.offsetWidth;
