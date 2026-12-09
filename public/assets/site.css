@@ -740,10 +740,10 @@
 @keyframes paddle{from{transform:rotate(24deg)}to{transform:rotate(-20deg)}}
 
 /* מים אמיתיים: מרקם של אדוות בגוון טורקיז שזורם לאט, בצורת הגלים */
-.parade__sea{position:absolute;inset-inline:0;bottom:0;height:60px;pointer-events:none;opacity:.88;
-  background:url(water.jpg) 0 0/520px auto repeat;
+.parade__sea{position:absolute;inset-inline:0;bottom:0;height:60px;pointer-events:none;opacity:.86;
+  background:url(water-teal.jpg) 0 0/520px auto repeat;
   -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2024%20Q%2060%2012%20120%2024%20T%20240%2024%20T%20360%2024%20T%20480%2024%20T%20600%2024%20T%20720%2024%20T%20840%2024%20T%20960%2024%20T%201080%2024%20T%201200%2024%20T%201320%2024%20T%201440%2024%20V60%20H0Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2024%20Q%2060%2012%20120%2024%20T%20240%2024%20T%20360%2024%20T%20480%2024%20T%20600%2024%20T%20720%2024%20T%20840%2024%20T%20960%2024%20T%201080%2024%20T%201200%2024%20T%201320%2024%20T%201440%2024%20V60%20H0Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
   animation:seaFlow 70s linear infinite}
-.parade__sea::after{content:"";position:absolute;inset:0;background:url(water.jpg) 0 0/760px auto repeat;opacity:.32;mix-blend-mode:screen;animation:seaFlow2 45s linear infinite}
+.parade__sea::after{content:"";position:absolute;inset:0;background:url(water-teal.jpg) 0 0/760px auto repeat;opacity:.28;mix-blend-mode:screen;animation:seaFlow2 45s linear infinite}
 @keyframes seaFlow{from{background-position:0 0}to{background-position:-520px 0}}
 @keyframes seaFlow2{from{background-position:0 -40px}to{background-position:760px -40px}}
