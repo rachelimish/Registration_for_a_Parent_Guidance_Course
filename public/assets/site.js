@@ -581,7 +581,6 @@
     });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(false); });
     chip.addEventListener('click', open);
-    if (ses.get(SEEN)) { setTimeout(() => { if (document.documentElement.dataset.reg !== 'closed') chip.hidden = false; }, 800); }
-    else setTimeout(open, 1000);
+    setTimeout(open, 1000);
   }
 }
