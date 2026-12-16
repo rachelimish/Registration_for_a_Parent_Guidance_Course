@@ -484,6 +484,7 @@
 {
   const form = document.getElementById('registerForm');
   if (form) {
+    const SEEN = 'referSeen_' + (document.body.dataset.course === 'rech' ? 'rech' : 'ka');
     const ses = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
     const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="4" rx="1"/><path d="M5 12.5v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5M12 8.5V21M12 8.5c-1.5-3.5-6-4.5-6-1.5 0 1.6 2.6 1.5 6 1.5zM12 8.5c1.5-3.5 6-4.5 6-1.5 0 1.6-2.6 1.5-6 1.5z"/></svg>';
     const box = document.createElement('div');
@@ -545,7 +546,7 @@
       last = document.activeElement; box.hidden = false; chip.hidden = true;
       requestAnimationFrame(() => box.classList.add('is-on'));
       box.querySelector(".refer__card").focus({ preventScroll: true });
-      ses.set('referSeen', '1');
+      ses.set(SEEN, '1');
     };
     const close = (toForm) => {
       box.classList.remove('is-on');
@@ -559,7 +560,7 @@
     });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(false); });
     chip.addEventListener('click', open);
-    if (ses.get('referSeen')) { setTimeout(() => { if (document.documentElement.dataset.reg !== 'closed') chip.hidden = false; }, 800); }
+    if (ses.get(SEEN)) { setTimeout(() => { if (document.documentElement.dataset.reg !== 'closed') chip.hidden = false; }, 800); }
     else setTimeout(open, 1000);
   }
 }
