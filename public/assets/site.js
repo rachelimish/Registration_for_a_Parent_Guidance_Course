@@ -532,7 +532,7 @@
           <p class="refer__how"><b>איך?</b> בטופס ההרשמה יש שדה קטן, כותבים בו את שם החברה</p>
           <div class="refer__btns">
             <a class="btn btn--gold" href="#signup" data-go>להרשמה <span class="arr">←</span></a>
-            <button class="refer__later" type="button" data-x>אולי אחר כך</button>
+            <button class="refer__later" type="button" data-x>לא עכשיו</button>
           </div>
         </div>
       </div>`;
