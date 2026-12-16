@@ -538,7 +538,28 @@
       </div>`;
     const chip = document.createElement('button');
     chip.type = 'button'; chip.className = 'refer-chip'; chip.hidden = true;
-    chip.innerHTML = `${GIFT}<span>חברה מביאה חברה</span>`;
+    chip.setAttribute('aria-label', 'חברה מביאה חברה - הטבה לנרשמות');
+    chip.innerHTML = `<span class="refer-chip__gift"><svg viewBox="0 0 60 64"><defs>
+<linearGradient id="cBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c566"/><stop offset=".6" stop-color="#e2a33a"/><stop offset="1" stop-color="#c58222"/></linearGradient>
+<linearGradient id="cLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8d37e"/><stop offset="1" stop-color="#e5aa45"/></linearGradient>
+<linearGradient id="cRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f4a52"/><stop offset=".45" stop-color="#3d7c85"/><stop offset=".55" stop-color="#4b8a93"/><stop offset="1" stop-color="#1f4a52"/></linearGradient>
+<linearGradient id="cBow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b8a93"/><stop offset="1" stop-color="#21505a"/></linearGradient></defs>
+<ellipse cx="30" cy="61" rx="24" ry="2.6" fill="#7a5418" opacity=".18"/>
+<rect x="9" y="31" width="42" height="29" rx="3" fill="url(#cBox)"/>
+<rect x="9" y="31" width="42" height="5" fill="#a86c16" opacity=".25"/>
+<rect x="26.5" y="31" width="7" height="29" fill="url(#cRib)"/>
+<path d="M12 34v23" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/>
+<g class="rc-lid">
+<rect x="6" y="23" width="48" height="10" rx="2.5" fill="url(#cLid)"/>
+<rect x="6" y="31" width="48" height="2" fill="#b57a1d" opacity=".35"/>
+<rect x="26.5" y="23" width="7" height="10" fill="url(#cRib)"/>
+<path d="M30 23c-4-9-15-13-16-6-.6 4 6 6 16 6z" fill="url(#cBow)"/>
+<path d="M30 23c4-9 15-13 16-6 .6 4-6 6-16 6z" fill="url(#cBow)"/>
+<path d="M28 21c-3-4-8-6-10-4M32 21c3-4 8-6 10-4" fill="none" stroke="#9fd0d6" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M29 24l-6 7 3 .5 3-4zM31 24l6 7-3 .5-3-4z" fill="#2a5d66"/>
+<rect x="27" y="20" width="6" height="5.5" rx="2" fill="#2f6b73"/>
+<path d="M9 25h22" stroke="#fff" stroke-opacity=".45" stroke-width="1.3" stroke-linecap="round"/>
+</g></svg></span><span class="refer-chip__tip">חברה מביאה חברה</span>`;
     document.body.append(box, chip);
     let last = null;
     const open = () => {
