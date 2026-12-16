@@ -902,3 +902,12 @@
 .refer-chip:hover .refer-chip__tip,.refer-chip:focus-visible .refer-chip__tip{opacity:1;transform:translateY(-50%)}
 @keyframes rfWiggle{0%,86%,100%{transform:none}89%{transform:rotate(-10deg) translateY(-2px)}92%{transform:rotate(8deg)}95%{transform:rotate(-5deg)}98%{transform:rotate(2deg)}}
 @media (max-width:640px){.refer-chip{left:16px;bottom:140px;width:46px;height:46px}.refer-chip__gift{width:28px;height:30px}.refer-chip__tip{display:none}}
+/* כפתור הצד: לשונית אנכית בקצה המסך */
+.refer-chip{left:0;right:auto;bottom:auto;top:56%;width:auto;height:auto;padding:14px 9px 16px 8px;border-radius:0 16px 16px 0;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(160deg,var(--teal-800),var(--teal-950));border:1.5px solid #d9a441;border-left:0;box-shadow:6px 10px 24px -12px rgba(12,32,38,.7);transform:translateY(-50%) translateX(-4px);animation:rfPeek 8s 3s ease-in-out infinite;transition:transform .25s,padding .25s}
+.refer-chip:hover{transform:translateY(-50%) translateX(0);padding-left:14px;box-shadow:8px 12px 28px -12px rgba(12,32,38,.75)}
+.refer-chip__gift{width:30px;height:32px;animation:rfWiggle 8s 3s ease-in-out infinite}
+.refer-chip__tip{position:static;display:block;opacity:1;transform:none;background:none;padding:0;border-radius:0;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--display);font-weight:400;font-size:16px;letter-spacing:.5px;color:#fbefd2;white-space:nowrap}
+.refer-chip:hover .refer-chip__tip,.refer-chip:focus-visible .refer-chip__tip{transform:rotate(180deg)}
+@keyframes rfPeek{0%,84%,100%{transform:translateY(-50%) translateX(-4px)}88%{transform:translateY(-50%) translateX(6px)}92%{transform:translateY(-50%) translateX(-2px)}95%{transform:translateY(-50%) translateX(3px)}}
+@keyframes rfWiggle{0%,86%,100%{transform:none}89%{transform:rotate(-12deg) translateY(-2px)}92%{transform:rotate(9deg)}95%{transform:rotate(-5deg)}98%{transform:rotate(2deg)}}
+@media (max-width:640px){.refer-chip{left:0;bottom:auto;top:62%;width:auto;height:auto;padding:11px 7px 12px 6px;gap:6px}.refer-chip__gift{width:24px;height:26px}.refer-chip__tip{display:block;font-size:13.5px}}
