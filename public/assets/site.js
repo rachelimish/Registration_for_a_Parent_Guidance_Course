@@ -21,7 +21,7 @@
   {
     const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
     today.setHours(0, 0, 0, 0);
-    const [sy, sm, sd] = (document.body.dataset.start || '2026-12-15').split('-').map(Number);
+    const [sy, sm, sd] = (document.body.dataset.start || '2026-12-29').split('-').map(Number);
     const days = Math.round((new Date(sy, sm - 1, sd) - today) / 864e5);
     const cd = $('#countdown');
     if (!cd) {}
@@ -147,11 +147,16 @@
   const none = () => ({});
 
   // ----- אחרי הרשמה: הוספה ליומן, שיתוף וחגיגה -----
-  const EVENT = {
+  const EVENT = COURSE === 'rech' ? {
     title: 'קורס הנחיית הורים - מפגש ראשון',
-    details: 'קורס הנחיית הורים עם חנה שרה מישקובסקי. 15 מפגשים בימי שלישי בשעה 21:00.',
-    location: 'מרכז צעירים, מורדי הגטאות 24, קרית אתא',
-    start: '20261215T190000Z', end: '20261215T203000Z', // 21:00-22:30 שעון ישראל
+    details: 'קורס הנחיית הורים עם חנה שרה מישקובסקי. 15 מפגשים בימי שני בשעה 21:00.',
+    location: 'מתנ"ס רכסים',
+    start: '20261228T190000Z', end: '20261228T203000Z', // 21:00-22:30 שעון ישראל
+  } : {
+    title: 'קורס הנחיית הורים - מפגש ראשון',
+    details: 'קורס הנחיית הורים עם חנה שרה מישקובסקי. 15 מפגשים בימי שלישי בשעה 21:00. המיקום המדויק יעודכן בהמשך.',
+    location: 'קרית אתא',
+    start: '20261229T190000Z', end: '20261229T203000Z', // 21:00-22:30 שעון ישראל
   };
   const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + '&text=' + encodeURIComponent(EVENT.title) + '&dates=' + EVENT.start + '/' + EVENT.end

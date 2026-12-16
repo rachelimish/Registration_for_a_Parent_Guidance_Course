@@ -13,16 +13,16 @@ export const config = {
   lastSeatsFrom: Number(env.LAST_SEATS_FROM || 10),
 
   // תאריך ושעת סגירת ההרשמה (שעון ישראל). אחרי המועד הטפסים נסגרים.
-  deadline: env.REG_DEADLINE || '2026-12-15T21:00:00+02:00',
+  deadline: env.REG_DEADLINE || '2026-12-29T21:00:00+02:00',
 
-  // עד מתי אפשר לבטל דרך האתר (עד סוף 14/12). אחרי זה - רק דרך המייל
-  cancelUntil: env.CANCEL_UNTIL || '2026-12-15T00:00:00+02:00',
+  // עד מתי אפשר לבטל דרך האתר (עד סוף 28/12). אחרי זה - רק דרך המייל
+  cancelUntil: env.CANCEL_UNTIL || '2026-12-29T00:00:00+02:00',
 
   // סוף הקורס (המפגש ה-15). הקישורים האישיים במיילים פגים אחריו
-  courseEnd: env.COURSE_END || '2027-03-24T00:00:00+02:00',
+  courseEnd: env.COURSE_END || '2027-04-07T00:00:00+03:00',
 
   // חודש אחרי סוף הקורס: נשלח אלייך סיכום מלא, ואז כל הפרטים נמחקים
-  purgeAt: env.PURGE_AT || '2027-04-23T08:00:00+03:00',
+  purgeAt: env.PURGE_AT || '2027-05-07T08:00:00+03:00',
 
   // בקשה לייעוץ פרטני: אפשר לשלוח בקשה חדשה רק אחרי מספר הימים הזה
   consultCooldownDays: Number(env.CONSULT_COOLDOWN_DAYS || 10),
@@ -101,14 +101,14 @@ export const COURSES = {
     lastSeatsFrom: config.lastSeatsFrom,
     deadline: config.deadline,
     cancelUntil: config.cancelUntil,
-    cancelUntilText: '14/12',
+    cancelUntilText: '28/12',
     courseEnd: config.courseEnd,
     purgeAt: config.purgeAt,
     facts: [
-      ['פתיחה', "יום שלישי, ה' בטבת (15/12), בשעה 21:00"],
-      ['מקום', "מרכז צעירים, רח' מורדי הגטאות 24, קרית אתא"],
+      ['פתיחה', 'יום שלישי, י"ט בטבת (29/12), בשעה 21:00'],
+      ['מקום', 'קרית אתא - המיקום המדויק יעודכן בהמשך'],
       ['מפגשים', '15 מפגשים שבועיים, כל מפגש עד שעה וחצי, עם כיבוד קל'],
-      ['מחיר', '880 ש״ח, מחיר מסובסד בסבסוד עיריית קרית אתא'],
+      ['מחיר', '880 ש״ח לכל הקורס'],
     ],
     keys: { registrations: 'course:registrations', waitlist: 'course:waitlist', held: 'course:held', offered: 'course:offered' },
   },
@@ -119,15 +119,15 @@ export const COURSES = {
     page: '/rechasim.html',
     maxSeats: Number(env.RECH_MAX_SEATS || 10),
     lastSeatsFrom: Number(env.RECH_LAST_SEATS_FROM || 0),
-    // פתיחה: יום שני ד' בטבת 14/12/2026 · ההרשמה עד תחילת המפגש הראשון · ביטול עד 13/12 (יום לפני)
-    // 15 מפגשים -> המפגש האחרון 22/3/2027 · מחיקת הנתונים חודש אחרי (22/4/2027)
-    deadline: env.RECH_DEADLINE || '2026-12-14T21:00:00+02:00',
-    cancelUntil: env.RECH_CANCEL_UNTIL || '2026-12-14T00:00:00+02:00',
-    cancelUntilText: env.RECH_CANCEL_UNTIL_TEXT || '13/12',
-    courseEnd: env.RECH_COURSE_END || '2027-03-23T00:00:00+02:00',
-    purgeAt: env.RECH_PURGE_AT || '2027-04-22T08:00:00+03:00',
+    // פתיחה: יום שני י"ח בטבת 28/12/2026 · ההרשמה עד תחילת המפגש הראשון · ביטול עד 27/12 (יום לפני)
+    // 15 מפגשים -> המפגש האחרון 5/4/2027 · מחיקת הנתונים חודש אחרי (6/5/2027)
+    deadline: env.RECH_DEADLINE || '2026-12-28T21:00:00+02:00',
+    cancelUntil: env.RECH_CANCEL_UNTIL || '2026-12-28T00:00:00+02:00',
+    cancelUntilText: env.RECH_CANCEL_UNTIL_TEXT || '27/12',
+    courseEnd: env.RECH_COURSE_END || '2027-04-06T00:00:00+03:00',
+    purgeAt: env.RECH_PURGE_AT || '2027-05-06T08:00:00+03:00',
     facts: [
-      ['פתיחה', "יום שני, ד' בטבת (14/12), בשעה 21:00"],
+      ['פתיחה', 'יום שני, י"ח בטבת (28/12), בשעה 21:00'],
       ['מקום', 'מתנ"ס רכסים'],
       ['מפגשים', '15 מפגשים שבועיים, כל מפגש עד שעה וחצי, עם כיבוד קל'],
       ['מחיר', '880 ש״ח, מחיר מסובסד'],

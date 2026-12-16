@@ -1,5 +1,5 @@
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
-import { config, KEYS, COURSES, courseOf } from './_lib/config.js';
+import { config, KEYS, COURSES, courseOf, isClosedFor } from './_lib/config.js';
 import { redis, rateLimited } from './_lib/redis.js';
 import { esc } from './_lib/mail.js';
 import { hashRecords, listRecords, digits, cbId, csId, rgId, recKey, handledMap, getRecord, findByPhone, cancelAtomic, manualAddAtomic, editAtomic, promoteAtomic, newToken } from './_lib/store.js';
@@ -130,6 +130,8 @@ a.tb{text-decoration:none;display:inline-block}
 .stat span{font-weight:700;color:#3f6670}
 .stat em{display:block;font-style:normal;font-size:14px;color:#5b6d72;margin-top:2px}
 .stat.alert b{color:#b9811a}
+.regst{display:inline-block;margin:0 0 10px;padding:5px 12px;border-radius:99px;background:#e4f3e6;color:#2f6b3a;font-weight:700;font-size:14px}
+.regst--off{background:#f6e7e2;color:#9a4a32}
 .tabs{display:flex;gap:8px;margin:26px 0 14px;flex-wrap:wrap}
 .tab{font:inherit;font-weight:700;border:2px solid #d9c98f;background:transparent;color:#20414a;border-radius:999px;padding:8px 18px;cursor:pointer}
 .tab.on{background:#20414a;border-color:#20414a;color:#fff}
@@ -278,7 +280,13 @@ async function dashboard(k) {
   const cbOpen = cbs.filter((r) => !handled[cbId(r)]).length;
   const csOpen = cons.filter((r) => !handled[csId(r)]).length;
 
+  const regLine = (c) => {
+    if (isClosedFor(c)) return '<div class="regst regst--off">ההרשמה באתר נסגרה</div>';
+    const d = new Date(c.deadline).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return `<div class="regst">● ההרשמה באתר פתוחה, עד ${esc(d)}</div>`;
+  };
   const coursePane = (X, id) => `<div class="pane" id="${id}">
+    ${regLine(X.c)}
     <div class="phead"><h2>נרשמות <small>${X.reg.length} מתוך ${X.c.maxSeats}${X.held ? ` · ${X.held} מקומות שמורים לממתינות` : ''}${X.reg.length ? ` · ${X.regOpen} עוד לא חזרנו אליהן · ${X.reg.filter((r) => r.paid).length} שילמו` : ''}</small></h2>
     <div class="tools"><button class="addbtn" data-add="${X.c.id}">+ הוספת נרשמת</button><a class="tool" href="/api/panel?k=${encodeURIComponent(k)}&amp;export=${X.c.id}">⬇ הורדה לאקסל</a><button class="tool" data-bc="${X.c.id}">✉ מייל לקבוצה</button></div></div>
     ${courseRows(X.reg, { idOf: (r) => rgId(X.c, r), handled, c: X.c })}
