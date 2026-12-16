@@ -22,6 +22,7 @@ export function rowsOf(c, rec) {
     ['מייל', rec.email],
     ...(rec.resident ? [['תושבת קרית אתא', rec.manual ? 'כן' : 'כן (אישרה בטופס)']] : []),
     ...(rec.manual ? [['אופן ההרשמה', 'נוספה ידנית בלוח הניהול']] : []),
+    ...(rec.referred ? [['חברה מביאה חברה - המליצה על', rec.referred]] : []),
     ...(rec.notes ? [['הערות', rec.notes]] : []),
     ['תאריך', rec.registeredAtIsrael || ''],
   ];

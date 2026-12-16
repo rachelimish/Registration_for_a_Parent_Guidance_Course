@@ -67,6 +67,7 @@
     if ($('#stickyBtn')) $('#stickyBtn').textContent = text;
   }
   function applyState(s) {
+    document.documentElement.dataset.reg = s;
     state = s;
     const pill = $('#statusPill');
     pill.classList.remove('show');
@@ -184,7 +185,7 @@
   $('#registerForm')?.addEventListener('submit', e => {
     e.preventDefault();
     const card = $('#panel-register');
-    submit(e.target, '/api/register', () => ({ course: COURSE }), (code, data) => {
+    submit(e.target, '/api/register', () => ({ course: COURSE, referred: e.target.elements.referred?.value || '' }), (code, data) => {
       if (data?.token) mem.set(TKEY, data.token);
       if (code === 'OK') {
         showResult(card, 'ok', 'נרשמת בהצלחה!', 'מקומך בקורס שמור. שלחנו לך מייל אישור, ונתקשר אלייך בקרוב להסדרת התשלום.<br><small style="display:block;margin-top:8px">לא קיבלת מייל? בדקי בתיקיית הספאם וסמני "לא ספאם".</small>', false, afterRegisterHtml());
@@ -477,4 +478,88 @@
   addEventListener('resize', swim);
   swim();
   if ($('#steps')) stepsObs.observe($('#steps'));
+}
+
+// ----- חברה מביאה חברה: חלון קופץ בכניסה לעמודי הקורס -----
+{
+  const form = document.getElementById('registerForm');
+  if (form) {
+    const ses = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
+    const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="4" rx="1"/><path d="M5 12.5v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5M12 8.5V21M12 8.5c-1.5-3.5-6-4.5-6-1.5 0 1.6 2.6 1.5 6 1.5zM12 8.5c1.5-3.5 6-4.5 6-1.5 0 1.6-2.6 1.5-6 1.5z"/></svg>';
+    const box = document.createElement('div');
+    box.className = 'refer'; box.hidden = true;
+    box.innerHTML = `
+      <div class="refer__veil" data-x></div>
+      <div class="refer__card" role="dialog" aria-modal="true" aria-labelledby="referTitle" tabindex="-1">
+        <button class="refer__close" type="button" data-x aria-label="סגירה">×</button>
+        <div class="refer__art" aria-hidden="true">
+          <span class="refer__ground"></span>
+          <span class="refer__glow"></span>
+          <span class="refer__gift"><svg viewBox="0 0 60 64"><defs>
+<linearGradient id="gBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c566"/><stop offset=".6" stop-color="#e2a33a"/><stop offset="1" stop-color="#c58222"/></linearGradient>
+<linearGradient id="gLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8d37e"/><stop offset="1" stop-color="#e5aa45"/></linearGradient>
+<linearGradient id="gRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f4a52"/><stop offset=".45" stop-color="#3d7c85"/><stop offset=".55" stop-color="#4b8a93"/><stop offset="1" stop-color="#1f4a52"/></linearGradient>
+<linearGradient id="gBow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b8a93"/><stop offset="1" stop-color="#21505a"/></linearGradient></defs>
+<ellipse cx="30" cy="61" rx="24" ry="2.6" fill="#7a5418" opacity=".18"/>
+<rect x="9" y="31" width="42" height="29" rx="3" fill="url(#gBox)"/>
+<rect x="9" y="31" width="42" height="5" fill="#a86c16" opacity=".25"/>
+<rect x="26.5" y="31" width="7" height="29" fill="url(#gRib)"/>
+<path d="M12 34v23" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/>
+<g class="refer__lid">
+<rect x="6" y="23" width="48" height="10" rx="2.5" fill="url(#gLid)"/>
+<rect x="6" y="31" width="48" height="2" fill="#b57a1d" opacity=".35"/>
+<rect x="26.5" y="23" width="7" height="10" fill="url(#gRib)"/>
+<path d="M30 23c-4-9-15-13-16-6-.6 4 6 6 16 6z" fill="url(#gBow)"/>
+<path d="M30 23c4-9 15-13 16-6 .6 4-6 6-16 6z" fill="url(#gBow)"/>
+<path d="M28 21c-3-4-8-6-10-4M32 21c3-4 8-6 10-4" fill="none" stroke="#9fd0d6" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M29 24l-6 7 3 .5 3-4zM31 24l6 7-3 .5-3-4z" fill="#2a5d66"/>
+<rect x="27" y="20" width="6" height="5.5" rx="2" fill="#2f6b73"/>
+<path d="M9 25h22" stroke="#fff" stroke-opacity=".45" stroke-width="1.3" stroke-linecap="round"/>
+</g></svg></span>
+          <span class="refer__burst"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <i class="refer__spark s1"></i><i class="refer__spark s2"></i><i class="refer__spark s3"></i>
+          <span class="refer__kids"><span class="kid kid--1"><span class="kid__b"><svg class="kleg kleg--far" style="left:calc(73.1% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#cf7a2c"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#c26c22"/></svg><svg class="kleg kleg--near" style="left:calc(39.5% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#f09a45"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#e8852e"/></svg><img src="assets/duckling-1.png" alt="" style="height:28px"></span></span><span class="kid kid--2"><span class="kid__b"><svg class="kleg kleg--far" style="left:calc(70.8% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#cf7a2c"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#c26c22"/></svg><svg class="kleg kleg--near" style="left:calc(52.7% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#f09a45"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#e8852e"/></svg><img src="assets/duckling-2.png" alt="" style="height:37px"></span></span><span class="kid kid--3"><span class="kid__b"><svg class="kleg kleg--far" style="left:calc(72.8% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#cf7a2c"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#c26c22"/></svg><svg class="kleg kleg--near" style="left:calc(41.8% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#f09a45"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#e8852e"/></svg><img src="assets/duckling-3.png" alt="" style="height:37px"></span></span><span class="kid kid--4"><span class="kid__b"><svg class="kleg kleg--far" style="left:calc(73.3% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#cf7a2c"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#c26c22"/></svg><svg class="kleg kleg--near" style="left:calc(41.3% - 5px)" viewBox="0 0 14 12"><path d="M7.2 0L9 0L8.4 6.6Q8.3 7.3 7.6 7.3Q7 7.3 7 6.6Z" fill="#f09a45"/><path d="M8.3 6.4C5.6 6.5 3.2 7.3 1.6 8.8Q1.3 9.2 1.8 9.3L3.4 9L3.1 10.2Q3.1 10.7 3.6 10.6L5 9.7L5.5 10.9Q5.8 11.3 6.2 10.9L7.2 9.4C8.4 9.1 9.4 8.4 9.6 7.5Q9.6 6.5 8.3 6.4Z" fill="#e8852e"/></svg><img src="assets/duckling-4.png" alt="" style="height:30px"></span></span></span>
+          <span class="refer__steps-trail"><i style="--i:0"><svg viewBox="0 0 10 10"><path d="M5 9.5c-1.2 0-1.6-1-1.2-2L5 4l1.2 3.5c.4 1 0 2-1.2 2zM5 4 2.2 1.2M5 4l2.8-2.8M5 4V.5"/></svg></i><i style="--i:1"><svg viewBox="0 0 10 10"><path d="M5 9.5c-1.2 0-1.6-1-1.2-2L5 4l1.2 3.5c.4 1 0 2-1.2 2zM5 4 2.2 1.2M5 4l2.8-2.8M5 4V.5"/></svg></i><i style="--i:2"><svg viewBox="0 0 10 10"><path d="M5 9.5c-1.2 0-1.6-1-1.2-2L5 4l1.2 3.5c.4 1 0 2-1.2 2zM5 4 2.2 1.2M5 4l2.8-2.8M5 4V.5"/></svg></i><i style="--i:3"><svg viewBox="0 0 10 10"><path d="M5 9.5c-1.2 0-1.6-1-1.2-2L5 4l1.2 3.5c.4 1 0 2-1.2 2zM5 4 2.2 1.2M5 4l2.8-2.8M5 4V.5"/></svg></i><i style="--i:4"><svg viewBox="0 0 10 10"><path d="M5 9.5c-1.2 0-1.6-1-1.2-2L5 4l1.2 3.5c.4 1 0 2-1.2 2zM5 4 2.2 1.2M5 4l2.8-2.8M5 4V.5"/></svg></i><i style="--i:5"><svg viewBox="0 0 10 10"><path d="M5 9.5c-1.2 0-1.6-1-1.2-2L5 4l1.2 3.5c.4 1 0 2-1.2 2zM5 4 2.2 1.2M5 4l2.8-2.8M5 4V.5"/></svg></i></span>
+        </div>
+        <span class="note refer__hand" aria-hidden="true">כולן בדרך...<svg viewBox="0 0 50 34"><path d="M45 10 C 34 2, 16 4, 6 20"/><path d="M14 20l-8 1-1-8"/></svg></span>
+        <div class="refer__body">
+          <span class="eyebrow">מבצע לנרשמות לקורס</span>
+          <h2 id="referTitle" class="refer__title">חברה מביאה <span class="refer__ul">חברה<svg viewBox="0 0 60 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 15 2, 35 12, 58 4"/></svg></span></h2>
+          <p class="refer__lead">יש לך חברה שגם לה זה יעשה טוב? ספרי לה על הקורס. אם גם היא נרשמת, מחכה לך הטבה מיוחדת.</p>
+        </div>
+        <div class="refer__foot">
+          <p class="refer__how"><b>איך?</b> בטופס ההרשמה יש שדה קטן, כותבים בו את שם החברה</p>
+          <div class="refer__btns">
+            <a class="btn btn--gold" href="#signup" data-go>להרשמה <span class="arr">←</span></a>
+            <button class="refer__later" type="button" data-x>אולי אחר כך</button>
+          </div>
+        </div>
+      </div>`;
+    const chip = document.createElement('button');
+    chip.type = 'button'; chip.className = 'refer-chip'; chip.hidden = true;
+    chip.innerHTML = `${GIFT}<span>חברה מביאה חברה</span>`;
+    document.body.append(box, chip);
+    let last = null;
+    const open = () => {
+      if (document.documentElement.dataset.reg === 'closed') return;
+      last = document.activeElement; box.hidden = false; chip.hidden = true;
+      requestAnimationFrame(() => box.classList.add('is-on'));
+      box.querySelector(".refer__card").focus({ preventScroll: true });
+      ses.set('referSeen', '1');
+    };
+    const close = (toForm) => {
+      box.classList.remove('is-on');
+      setTimeout(() => { box.hidden = true; if (document.documentElement.dataset.reg !== 'closed') chip.hidden = false; }, 260);
+      if (toForm) setTimeout(() => document.getElementById('r-ref')?.closest('.field')?.classList.add('is-glow'), 900);
+      else last?.focus?.({ preventScroll: true });
+    };
+    box.addEventListener('click', e => {
+      if (e.target.closest('[data-go]')) return close(true);
+      if (e.target.closest('[data-x]')) close(false);
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(false); });
+    chip.addEventListener('click', open);
+    if (ses.get('referSeen')) { setTimeout(() => { if (document.documentElement.dataset.reg !== 'closed') chip.hidden = false; }, 800); }
+    else setTimeout(open, 1000);
+  }
 }

@@ -24,6 +24,8 @@ export default async function handler(req, res) {
   const email = normalizeEmail(body.email);
   const phone = normalizePhone(body.phone);
   const notes = clean(body.notes, 500);
+  // חברה מביאה חברה: על מי המליצה (לא חובה)
+  const referred = clean(body.referred, 160);
 
   const errors = {};
   if (name.length < 2) errors.name = 'נא למלא שם מלא';
@@ -48,6 +50,7 @@ export default async function handler(req, res) {
     const token = newToken();
     const record = {
       name, phone: formatPhone(phone), email, notes, token,
+      ...(referred ? { referred } : {}),
       ...(c.id === 'ka' ? { resident: true } : {}),
       registeredAt: new Date().toISOString(),
       registeredAtIsrael: israelTime(),
