@@ -917,3 +917,7 @@
 .perk-line a{font-weight:800;color:var(--teal-900);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
 .perk-line__ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold-deep)}
 .perk-line__ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button.perk-line{font:inherit;font-size:17px;background:none;border-left:0;border-right:0;cursor:pointer;width:100%;transition:background .2s}
+button.perk-line:hover{background:rgba(251,239,210,.6)}
+button.perk-line:hover b{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+button.perk-line:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
