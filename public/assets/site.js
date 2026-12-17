@@ -480,10 +480,11 @@
   if ($('#steps')) stepsObs.observe($('#steps'));
 }
 
-// ----- חברה מביאה חברה: חלון קופץ בכניסה לעמודי הקורס -----
+// ----- חברה מביאה חברה: חלון קופץ בכניסה לעמודי הקורס, ובעמוד הייעוץ בלחיצה -----
 {
   const form = document.getElementById('registerForm');
-  if (form) {
+  const trig = document.querySelectorAll('[data-refer-open]');
+  if (form || trig.length) {
     const SEEN = 'referSeen_' + (document.body.dataset.course === 'rech' ? 'rech' : 'ka');
     const ses = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
     const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="4" rx="1"/><path d="M5 12.5v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5M12 8.5V21M12 8.5c-1.5-3.5-6-4.5-6-1.5 0 1.6 2.6 1.5 6 1.5zM12 8.5c1.5-3.5 6-4.5 6-1.5 0 1.6-2.6 1.5-6 1.5z"/></svg>';
@@ -571,8 +572,8 @@
     };
     const close = (toForm) => {
       box.classList.remove('is-on');
-      setTimeout(() => { box.hidden = true; if (document.documentElement.dataset.reg !== 'closed') chip.hidden = false; }, 260);
-      if (toForm) setTimeout(() => document.getElementById('r-ref')?.closest('.field')?.classList.add('is-glow'), 900);
+      setTimeout(() => { box.hidden = true; if (form && document.documentElement.dataset.reg !== 'closed') chip.hidden = false; }, 260);
+      if (toForm && form) setTimeout(() => document.getElementById('r-ref')?.closest('.field')?.classList.add('is-glow'), 900);
       else last?.focus?.({ preventScroll: true });
     };
     box.addEventListener('click', e => {
@@ -581,6 +582,13 @@
     });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(false); });
     chip.addEventListener('click', open);
-    setTimeout(open, 1000);
+    trig.forEach(t => t.addEventListener('click', e => { e.preventDefault(); open(); }));
+    if (form) setTimeout(open, 1000);
+    else {
+      // בעמוד הייעוץ: הכפתור מוביל לבחירת הקבוצה
+      const go = box.querySelector('[data-go]');
+      go.setAttribute('href', '#groups'); go.innerHTML = 'לבחירת קבוצה <span class="arr">←</span>';
+      box.querySelector('.refer__how').innerHTML = '<b>איך?</b> בוחרות קבוצה, ובטופס ההרשמה כותבות את שם החברה';
+    }
   }
 }

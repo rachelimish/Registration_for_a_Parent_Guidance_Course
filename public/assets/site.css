@@ -911,3 +911,9 @@
 @keyframes rfPeek{0%,84%,100%{transform:translateY(-50%) translateX(-4px)}88%{transform:translateY(-50%) translateX(6px)}92%{transform:translateY(-50%) translateX(-2px)}95%{transform:translateY(-50%) translateX(3px)}}
 @keyframes rfWiggle{0%,86%,100%{transform:none}89%{transform:rotate(-12deg) translateY(-2px)}92%{transform:rotate(9deg)}95%{transform:rotate(-5deg)}98%{transform:rotate(2deg)}}
 @media (max-width:640px){.refer-chip{left:0;bottom:auto;top:62%;width:auto;height:auto;padding:11px 7px 12px 6px;gap:6px}.refer-chip__gift{width:24px;height:26px}.refer-chip__tip{display:block;font-size:13.5px}}
+
+.perk-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;margin:26px auto 0;max-width:780px;padding:12px 18px;font-size:17px;color:var(--ink);border-top:1.5px solid rgba(217,164,65,.55);border-bottom:1.5px solid rgba(217,164,65,.55)}
+.perk-line b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--gold-deep)}
+.perk-line a{font-weight:800;color:var(--teal-900);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.perk-line__ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold-deep)}
+.perk-line__ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
