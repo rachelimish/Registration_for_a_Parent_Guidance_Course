@@ -155,6 +155,7 @@ h2 small{font-family:Assistant,sans-serif;font-size:15px;color:#5b6d72;font-weig
 .t-gold{background:#fbefd2;color:#94620c}.t-green{background:#dcefe3;color:#24613d}
 .mk{font:inherit;font-weight:700;font-size:15px;border:2px solid #3f6670;background:#fff;color:#3f6670;border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
 .mk:hover{background:#e3eeee}
+.toreg{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:7px 14px;background:#e3a83a;color:#20414a;cursor:pointer;white-space:nowrap}.toreg:hover{background:#d99a24}
 .done .mk{background:#e6f4ea;border-color:#bfe0cb;color:#24613d;font-size:14px;padding:5px 16px}
 .done .mk:hover{background:#d6ecdd}
 .when{font-size:13px;color:#4f7a5d;font-weight:600;margin-top:3px}
@@ -300,7 +301,7 @@ async function dashboard(k) {
     ${markable(cbs, cbId, handled, (r) => `
       <span class="n">☎</span>
       <div><div class="nm">${esc(r.name)}${tagCity(r.city || 'קרית אתא')}${byPhone[digits(r.phone)] ? `<span class="tag t-green">${esc(byPhone[digits(r.phone)])}</span>` : ''}</div><div class="sub">${esc(r.requestedAtIsrael || '')}</div></div>
-      <div class="c3">${tel(r.phone)}</div><div class="c4"></div>`, { label: 'חזרנו אליה', whenPrefix: 'חזרנו: ', emptyText: 'עוד אין פניות' })}
+      <div class="c3">${tel(r.phone)}</div><div class="c4">${byPhone[digits(r.phone)] ? '' : `<button class="toreg" data-cb="${esc(cbId(r))}" data-course="${(r.city || 'קרית אתא') === 'רכסים' ? 'rech' : 'ka'}" data-name="${esc(r.name)}" data-phone="${esc(r.phone)}">+ לרשום לקורס</button>`}${handled[cbId(r)]?.registered ? '<div class="when">נרשמה דרך הניהול</div>' : ''}</div>`, { label: 'חזרנו אליה', whenPrefix: 'חזרנו: ', emptyText: 'עוד אין פניות' })}
   </div>`;
 
   const csPane = `<div class="pane" id="cs"><h2>בקשות לייעוץ פרטני <small>${csOpen} מחכות</small></h2>
@@ -453,10 +454,19 @@ const CITY = { ka: 'קרית אתא', rech: 'רכסים' };
 document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => b.closest('.modal').classList.remove('on'));
 document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('on'); }));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal.on').forEach((m) => m.classList.remove('on')); });
-let addCourse = 'ka', force = false;
+let addCourse = 'ka', force = false, fromCb = '';
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('.toreg'); if (!t) return;
+  addCourse = t.dataset.course; force = false; fromCb = t.dataset.cb;
+  $('addF').reset(); $('a_full').hidden = true; $('a_err').textContent = ''; $('a_go').textContent = 'רישום לקורס';
+  $('addT').textContent = 'רישום מפנייה - ' + CITY[addCourse];
+  $('a_resW').style.display = addCourse === 'ka' ? '' : 'none';
+  $('a_name').value = t.dataset.name || ''; $('a_phone').value = t.dataset.phone || '';
+  $('addM').classList.add('on'); setTimeout(() => $('a_email').focus(), 50);
+});
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('.addbtn'); if (!b) return;
-  addCourse = b.dataset.add; force = false;
+  addCourse = b.dataset.add; force = false; fromCb = '';
   $('addF').reset(); $('a_full').hidden = true; $('a_err').textContent = ''; $('a_go').textContent = 'הוספה';
   $('addT').textContent = 'הוספת נרשמת - ' + CITY[addCourse];
   $('a_resW').style.display = addCourse === 'ka' ? '' : 'none';
@@ -468,7 +478,7 @@ $('addF').onsubmit = async (ev) => {
   try {
     const d = await post({ action: 'add', course: addCourse, force,
       name: $('a_name').value, phone: $('a_phone').value, email: $('a_email').value, notes: $('a_notes').value,
-      target: document.querySelector('input[name=a_t]:checked').value, resident: $('a_res').checked, sendMail: $('a_send').checked });
+      target: document.querySelector('input[name=a_t]:checked').value, resident: $('a_res').checked, sendMail: $('a_send').checked, cbId: fromCb });
     if (d.ok) { $('addM').classList.remove('on'); location.reload(); return; }
     if (d.code === 'FULL') {
       force = true; $('a_full').hidden = false;
@@ -662,6 +672,13 @@ async function manualAdd(b) {
   if (email && b.sendMail === true) {
     if (status === 'OK') await sendRegisteredConfirmation(c, record);
     else await sendWaitlistConfirmation(c, record);
+  }
+  // נרשמה מתוך פנייה לשיחה חוזרת: הפנייה מסומנת כטופלה ונשארת ברשימה
+  const cb = String(b.cbId || '');
+  if (/^cb\|/.test(cb) && cb.length <= 200) {
+    const v = { at: new Date().toISOString(), atIsrael: israelTime() };
+    await redis('HSET', KEYS.handled, cb, JSON.stringify({ ...v, registered: true }));
+    if (status === 'OK') await redis('HSET', KEYS.handled, rgId(c, record), JSON.stringify(v));
   }
   return { ok: true, status, position };
 }
